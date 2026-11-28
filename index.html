@@ -482,6 +482,7 @@ const H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.
 function loadIn(w,src){ return new Promise((ok,no)=>{ if(w.html2canvas) return ok(); const s=w.document.createElement('script'); s.src=src; s.onload=()=>ok(); s.onerror=()=>no(new Error('h2c')); w.document.head.appendChild(s); }); }
 let evShot=null, evInfo=null, evCanvas=null;
 async function takeShot(){ const f=$('#gameFrame'), w=f.contentWindow, d=f.contentDocument;
+ if(!w||w.innerWidth<100||w.innerHeight<100) throw new Error('no size'); // a hidden or collapsed window has nothing to photograph (drawing it can freeze the page)
  // a 3D game draws on a canvas that can only be read right after drawing: ask the game for a fresh frame first
  const gl=w.THREE&&w.THREE.__snap?w.THREE.__snap():null;
  await limit(loadIn(w,H2C),15000);
