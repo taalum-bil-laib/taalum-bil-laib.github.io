@@ -119,6 +119,14 @@ td b{font-size:17px}
 #gameHold{position:fixed;z-index:55;top:50%;left:0;width:30px;height:64px;margin-top:-32px;padding:0;border-radius:0 14px 14px 0;border:1px solid rgba(255,255,255,.35);border-left:0;background:rgba(10,16,48,.45);font-size:15px;line-height:1;opacity:.4;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #gameHold.on{opacity:1;background:var(--gold);transition:background 1s linear}
 #gameStuck{z-index:80}
+/* Evidence camera (شاهد): a tab on the left edge above the stuck tab; it photographs the game with the student's name and the objective on top */
+#gameSnap{position:fixed;z-index:55;top:50%;left:0;width:34px;height:56px;margin-top:-108px;padding:0;border-radius:0 14px 14px 0;border:1px solid rgba(255,255,255,.45);border-left:0;background:rgba(10,16,48,.6);font-size:18px;line-height:1;opacity:.75}
+#gameSnap.busy{animation:sp 1s linear infinite;opacity:1}
+#evBox{z-index:85}#evBox .panel{width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;gap:10px}
+#evImg{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:#000}
+#evGoal{width:100%;min-height:58px;font-size:16px;line-height:1.5;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.06);resize:vertical}
+#evBox .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.evflash{position:fixed;inset:0;z-index:90;background:#fff;pointer-events:none;animation:evf .45s ease-out forwards}@keyframes evf{to{opacity:0}}
 #gameStuck .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .slow{text-align:center}
 .confirm{position:fixed;inset:0;z-index:70;background:rgba(5,8,25,.7);display:grid;place-items:center;padding:16px}
@@ -260,7 +268,8 @@ td b{font-size:17px}
 
 <div class="wrap"><p class="credits">مدير إدارة قسم ذوي الإعاقة: <b>أ. فيصل بن صالح الزهراني</b><br>مدارس الفيصلية الأهلية</p>
 <p class="copyright">© ٢٠٢٦ <b>أحمد حازم عبد الله</b> — جميع الحقوق محفوظة.<br>لا يجوز نسخ أو استخدام أو إعادة نشر أي جزء من هذه المنصة أو ألعابها أو محتواها أو أفكارها دون إذن مسبق من صاحبها.</p></div>
-<div id="gameWrap" hidden><iframe id="gameFrame" title="اللعبة" allow="gamepad; fullscreen; autoplay; microphone"></iframe><button id="gameHold" title="إذا علقت اللعبة: اضغط مطولًا" aria-label="إذا علقت اللعبة اضغط مطولًا">🔄</button></div>
+<div id="gameWrap" hidden><iframe id="gameFrame" title="اللعبة" allow="gamepad; fullscreen; autoplay; microphone"></iframe><button id="gameHold" title="إذا علقت اللعبة: اضغط مطولًا" aria-label="إذا علقت اللعبة اضغط مطولًا">🔄</button><button id="gameSnap" title="التقاط شاهد: صورة للعبة عليها اسم الطالب والهدف" aria-label="التقاط شاهد">📷</button></div>
+<div class="confirm" id="evBox" hidden><div class="panel"><h3>📷 الشاهد</h3><img id="evImg" alt="صورة الشاهد"><label class="note" for="evGoal">الهدف (يمكنك تعديله، ويُحفظ لهذه اللعبة):</label><textarea id="evGoal"></textarea><div class="row"><button class="btn primary" id="evSave">💾 حفظ الصورة</button><button class="btn" id="evShare" hidden>📤 مشاركة</button><button class="btn" id="evClose">إغلاق والعودة للعبة</button></div></div></div>
 <div class="confirm" id="gameStuck" hidden><div class="panel"><h3 id="stuckTitle">هل علقت اللعبة؟</h3><p class="note" id="stuckText" style="margin:10px 0 14px">تقدّم الطالب محفوظ، ولن يضيع شيء.</p><div class="row"><button class="btn primary" id="stuckRetry">🔄 أعد تشغيل اللعبة</button><button class="btn" id="stuckBack">↩️ ارجع إلى الألعاب</button><button class="btn" id="stuckStay">أكمل اللعب</button></div></div></div>
 <div class="update" id="updateBar" hidden>🔄 يوجد تحديث جديد للألعاب <button class="btn sm" id="btnUpdate" style="background:#fff;color:#14532d">تحديث الآن</button></div>
 <div class="confirm" id="confirmBox" hidden><div class="panel"><h3 id="cTitle"></h3><p id="cText" class="note"></p><div style="display:flex;gap:10px;justify-content:center"><button class="btn danger" id="cYes">نعم، احذف</button><button class="btn" id="cNo">إلغاء</button></div></div></div>
@@ -435,7 +444,8 @@ function showHubProgress(){ const data={}; for(const g in GAMEKEYS) data[g]=snap
  set('huroof',`⭐ ${AR(s.huroof)} / ٢٨ حرفًا`); set('ayn',`الدرس ${AR(s.aynLesson)}/٤ · سباق ${AR(s.aynRace)} حرفًا`); set('harakat',`⭐ ${AR(s.harakat)} حرفًا · 🏅 ${AR(s.hMedals)}`); set('math2',`📏 ${AR(s.longshort)}/٤ أنشطة`); set('math3',`🐘 ${AR(s.bigsmall)}/٤ أنشطة`); for(const u in s.units) set('u-'+u,`⭐ ${AR(s.units[u][0])}/${AR(s.units[u][1])} مرحلة`); set('num',`🔢 ${AR(s.num)}/١٢ مرحلة`); for(const gm in s.cpt) set(gm,`⭐ ${AR(s.cpt[gm][0])}/${AR(s.cpt[gm][1])} أنشطة`); set('fahm',`🎭 ${AR(s.fahm)}/١٤ مرحلة`); set('math1',`🎨 ${AR(s.colors)}/١٠ ألوان · 🔷 ${AR(s.shapes)}/٩ أشكال`); set('blend',`${AR(s.blend)}/٣ مراحل · 🏅 ${AR(s.bMedals)}`); }
 $('#btnSwitch').onclick=async()=>{ const wasGuest=player&&player.guest; await stopPlayer(); if(wasGuest&&!me) view('vAuth'); else home(); };
 $('#btnGuest').onclick=()=>startPlayer({guest:true,name:'لاعب ضيف'});
-$$('.game').forEach(b=>b.onclick=()=>openGame(b.dataset.game,b.dataset.u));
+let curCard=null;
+$$('.game').forEach(b=>b.onclick=()=>{ curCard=b; openGame(b.dataset.game,b.dataset.u); });
 // two sections (لغتي and الرياضيات), each split into levels; the last chosen section and level are remembered on this device
 const LVDEF={ar:'1',ma:'0'};
 function showLv(box,lv){ box.querySelectorAll('.lvbtn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lv===lv))); box.querySelectorAll('.games').forEach(g=>g.hidden=g.dataset.lv!==lv); try{ localStorage.setItem('hub_lv_'+box.id,lv); }catch(e){} }
@@ -449,7 +459,7 @@ function loadFrame(){ const f=$('#gameFrame'); clearTimeout(loadT); loadedAt=0; 
 function gameFailed(){ if(!frameOpen) return; clearTimeout(loadT); if(!retried){ retried=true; loadFrame(); return; } showStuck('اللعبة لم تفتح','قد يكون الإنترنت ضعيفًا الآن. تقدّم الطالب محفوظ، ولن يضيع شيء.',false); }
 function showStuck(t,x,canStay){ $('#stuckTitle').textContent=t; $('#stuckText').textContent=x; $('#stuckStay').hidden=!canStay; $('#gameStuck').hidden=false; }
 function openGame(g,u){ const f=$('#gameFrame'); gameUrl=g+'.html?v='+encodeURIComponent(VERSION)+(u?'&u='+u:''); retried=false; try{ sessionStorage.removeItem('__guardCrash'); }catch(e){} loadFrame(); $('#gameWrap').hidden=false; frameOpen=true; document.body.style.overflow='hidden'; setTimeout(()=>{ try{ f.focus(); }catch(e){} },300); }
-function closeGame(){ if(!frameOpen) return; frameOpen=false; clearTimeout(loadT); $('#gameStuck').hidden=true; const f=$('#gameFrame'); f.src='about:blank'; $('#gameWrap').hidden=true; document.body.style.overflow=''; syncNow(); if(player) showHubProgress(); }
+function closeGame(){ if(!frameOpen) return; frameOpen=false; $('#evBox').hidden=true; clearTimeout(loadT); $('#gameStuck').hidden=true; const f=$('#gameFrame'); f.src='about:blank'; $('#gameWrap').hidden=true; document.body.style.overflow=''; syncNow(); if(player) showHubProgress(); }
 $('#gameFrame').addEventListener('load',()=>{ if(frameOpen&&$('#gameFrame').src.indexOf(gameUrl)>=0){ clearTimeout(loadT); loadedAt=Date.now(); } });
 addEventListener('message',e=>{ if(e.source!==$('#gameFrame').contentWindow) return; if(e.data==='ayn-close') closeGame();
  else if(e.data&&e.data.t==='game-stuck') showStuck('الجهاز مشغول الآن','أغلق النوافذ الأخرى ثم أعد تشغيل اللعبة، أو فعّل «الوضع الخفيف» من صفحة الألعاب. تقدّم الطالب محفوظ.',false);
@@ -460,6 +470,52 @@ $('#stuckStay').onclick=()=>{ $('#gameStuck').hidden=true; };
 (function(){ const b=$('#gameHold'); let t=0; const end=()=>{ clearTimeout(t); b.classList.remove('on'); };
  b.addEventListener('pointerdown',e=>{ e.preventDefault(); b.classList.add('on'); t=setTimeout(()=>{ end(); showStuck('هل علقت اللعبة؟','تقدّم الطالب محفوظ، ولن يضيع شيء.',true); },1000); });
  ['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,end)); b.addEventListener('contextmenu',e=>e.preventDefault()); })();
+/* ---------- evidence (شاهد): a photo of the game with the student's name and the objective written on top ---------- */
+// the objective of each game, worded like the school skill lists; the teacher can change it, and her wording is kept on this device
+const GOALS={huroof:'أن يتعرف الطالب على الحرف وينطقه ويميّزه بين الحروف',ayn:'أن يحدد الطالب موضع الحرف في الكلمة (أولها، وسطها، آخرها)',harakat:'أن يقرأ الطالب الحرف بالحركات الثلاث (الفتحة، الضمة، الكسرة)',blend:'أن يقرأ الطالب كلمات بالفتحة بدمج مقاطعها',
+ 'noor:fatha':'أن يقرأ الطالب الحروف والكلمات والجمل بالفتحة','noor:kasra':'أن يقرأ الطالب الحروف والكلمات والجمل بالكسرة','noor:damma':'أن يقرأ الطالب الحروف والكلمات والجمل بالضمة ويميّز الحركات الثلاث','noor:madd':'أن يقرأ الطالب المدود بالألف والياء والواو','noor:sukun':'أن يقرأ الطالب كلمات فيها السكون والشدة','noor:tanween':'أن يقرأ الطالب كلمات فيها التنوين',fahm:'أن يفهم الطالب الجملة المقروءة ويجيب عنها',
+ math1:'أن يميّز الطالب الألوان والأشكال الهندسية',math2:'أن يميّز الطالب بين الطويل والقصير',math3:'أن يميّز الطالب بين الكبير والصغير',math4:'أن يميّز الطالب بين الثقيل والخفيف',math5:'أن يميّز الطالب بين القريب والبعيد',math6:'أن يميّز الطالب الاتجاهات (فوق، تحت، أمام، خلف، يمين، يسار)',math7:'أن يصنّف الطالب الأشياء حسب اللون والشكل والحجم والنوع',math8:'أن يميّز الطالب النهار والليل وأيام الأسبوع والشهور الهجرية',
+ num:'أن يتعرف الطالب على الأعداد من ١ إلى ١٠ ويقرأها',math9:'أن ينسخ الطالب الأعداد ويكتبها بمفرده',math10:'أن يقرأ الطالب ويكتب الأعداد من ١١ إلى ٢٠',math11:'أن يرتب الطالب الأعداد تصاعديًا وتنازليًا',math12:'أن يقارن الطالب بين الأعداد',math13:'أن يتعرف الطالب على الأعداد من ٠ إلى ١٠ ويميّز الزوجي والفردي',math14:'أن يعرف الطالب مكونات الأعداد',math15:'أن يعرف الطالب مفهوم الجمع ويجمع عددين ناتجهما أقل من ١٠',math16:'أن يعرف الطالب مفهوم الطرح ويطرح عددين ناتجهما أقل من ١٠',math17:'أن يقرأ الطالب ويكتب الأعداد من ٢١ إلى ٥٠ ويعرف الآحاد والعشرات',math18:'أن يجمع الطالب عددين ناتجهما أكبر من ١٠',math19:'أن يجمع الطالب ويطرح عددين من رقمين'};
+const gKey=()=>curCard?(curCard.dataset.game+(curCard.dataset.u?':'+curCard.dataset.u:'')):'';
+const goalOf=k=>{ try{ return localStorage.getItem('ev_goal_'+k)||GOALS[k]||''; }catch(e){ return GOALS[k]||''; } };
+const H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+function loadIn(w,src){ return new Promise((ok,no)=>{ if(w.html2canvas) return ok(); const s=w.document.createElement('script'); s.src=src; s.onload=()=>ok(); s.onerror=()=>no(new Error('h2c')); w.document.head.appendChild(s); }); }
+let evShot=null, evInfo=null, evCanvas=null;
+async function takeShot(){ const f=$('#gameFrame'), w=f.contentWindow, d=f.contentDocument;
+ // a 3D game draws on a canvas that can only be read right after drawing: ask the game for a fresh frame first
+ const gl=w.THREE&&w.THREE.__snap?w.THREE.__snap():null;
+ await limit(loadIn(w,H2C),15000);
+ const sc=Math.min(2,Math.max(1,(w.devicePixelRatio||1)));
+ return await w.html2canvas(d.body,{scale:sc,useCORS:true,logging:false,backgroundColor:'#0a1030',width:w.innerWidth,height:w.innerHeight,windowWidth:w.innerWidth,windowHeight:w.innerHeight,x:w.scrollX,y:w.scrollY,
+  ignoreElements:e=>e.id==='touch'||e.classList&&e.classList.contains('evskip'),
+  onclone:cd=>{ if(!gl) return; const c=cd.querySelector('canvas#gl')||cd.querySelector('canvas'); if(c){ const im=cd.createElement('img'); im.src=gl; im.style.cssText=c.style.cssText+';position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover'; c.replaceWith(im); } } }); }
+function actName(){ try{ const d=$('#gameFrame').contentDocument; for(const s of ['#goal span','#cQ','#iTitle','#hint']){ const e=d.querySelector(s); if(e&&e.offsetParent!==null&&e.textContent.trim()) return e.textContent.trim().slice(0,60); } }catch(e){} return ''; }
+let LOGO=null; (()=>{ const i=new Image(); i.onload=()=>LOGO=i; i.src='logo.png'; })();
+// the header band: student, objective, game and date, the school logo on the left
+function compose(){ const shot=evShot, I=evInfo, W=shot.width, s=W/1100, pad=28*s, x0=W-pad; const goal=$('#evGoal').value.trim();
+ const tmp=document.createElement('canvas').getContext('2d'); const fGoal=`700 ${30*s}px "Baloo Bhaijaan 2", Tahoma, sans-serif`; tmp.font=fGoal; const lines=[]; let cur='';
+ ('الهدف: '+goal).split(/\s+/).forEach(wd=>{ const t=cur?cur+' '+wd:wd; if(tmp.measureText(t).width>W-pad*2-150*s&&cur){ lines.push(cur); cur=wd; } else cur=t; }); if(cur) lines.push(cur); lines.splice(3);
+ const H0=Math.round((86+lines.length*40+46)*s); const c=document.createElement('canvas'); c.width=W; c.height=shot.height+H0; const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,H0); g.addColorStop(0,'#0a1030'); g.addColorStop(1,'#24307a'); x.fillStyle=g; x.fillRect(0,0,W,H0); x.fillStyle='#ffc83a'; x.fillRect(0,H0-5*s,W,5*s);
+ x.direction='rtl'; x.textAlign='right'; x.textBaseline='alphabetic';
+ x.fillStyle='#ffc83a'; x.font=`800 ${46*s}px "Lalezar","Baloo Bhaijaan 2", Tahoma, sans-serif`; x.fillText('الطالب: '+I.name,x0,64*s);
+ x.fillStyle='#ffffff'; x.font=fGoal; lines.forEach((l,k)=>x.fillText(l,x0,(64+46+k*40)*s));
+ x.fillStyle='#b9c0ea'; x.font=`600 ${22*s}px "Baloo Bhaijaan 2", Tahoma, sans-serif`; x.fillText([I.game+(I.act?' — '+I.act:''),I.date,I.by].filter(Boolean).join('   ·   '),x0,H0-20*s);
+ if(LOGO){ const lh=Math.min(H0-30*s,110*s), lw=lh*LOGO.width/LOGO.height; x.drawImage(LOGO,pad,(H0-lh)/2-2*s,lw,lh); }
+ x.drawImage(shot,0,H0); evCanvas=c; $('#evImg').src=c.toDataURL('image/jpeg',.9); }
+const evName=()=>{ const d=new Date(), p=n=>String(n).padStart(2,'0'); return `شاهد_${(evInfo.name||'طالب').replace(/\s+/g,'_')}_${(evInfo.game||'').replace(/\s+/g,'_')}_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.jpg`; };
+const evBlob=()=>new Promise(r=>evCanvas.toBlob(r,'image/jpeg',.92));
+$('#gameSnap').onclick=async()=>{ const b=$('#gameSnap'); if(b.classList.contains('busy')) return; b.classList.add('busy');
+ try{ const k=gKey(), now=new Date();
+  evInfo={name:(player&&player.name)||'—',game:curCard?curCard.querySelector('h3').textContent.trim():'',act:actName(),date:now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{year:'numeric',month:'long',day:'numeric'})+' ('+now.toLocaleDateString('ar-EG',{year:'numeric',month:'numeric',day:'numeric'})+')',by:me&&me.teacher?'المعلم: '+me.name:''};
+  evShot=await takeShot(); const fl=document.createElement('div'); fl.className='evflash'; document.body.appendChild(fl); setTimeout(()=>fl.remove(),500);
+  $('#evGoal').value=goalOf(k); compose(); $('#evShare').hidden=!(navigator.canShare&&navigator.share); $('#evBox').hidden=false; }
+ catch(e){ console.warn('[evidence]',e); alert('تعذّر التقاط الصورة الآن. تأكد من الإنترنت ثم حاول مرة أخرى.'); }
+ b.classList.remove('busy'); };
+let evT=0; $('#evGoal').addEventListener('input',()=>{ clearTimeout(evT); evT=setTimeout(()=>{ compose(); try{ localStorage.setItem('ev_goal_'+gKey(),$('#evGoal').value.trim()); }catch(e){} },350); });
+$('#evSave').onclick=async()=>{ compose(); const bl=await evBlob(), u=URL.createObjectURL(bl), a=document.createElement('a'); a.href=u; a.download=evName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); };
+$('#evShare').onclick=async()=>{ compose(); try{ const f=new File([await evBlob()],evName(),{type:'image/jpeg'}); if(navigator.canShare({files:[f]})) await navigator.share({files:[f],title:'شاهد: '+evInfo.name}); }catch(e){} };
+$('#evClose').onclick=()=>{ $('#evBox').hidden=true; };
 // «الوضع الخفيف» for an old device: remembered on this device only, read by every 3D game when it opens
 (function(){ const b=$('#btnLite'); const on=()=>{ try{ return localStorage.getItem('huroof_lite')==='1'; }catch(e){ return false; } }; const show=()=>{ b.textContent=on()?'⚡ الوضع الخفيف: يعمل':'⚡ الوضع الخفيف: متوقف'; b.setAttribute('aria-pressed',String(on())); }; show();
  b.onclick=()=>{ try{ if(on()) localStorage.removeItem('huroof_lite'); else localStorage.setItem('huroof_lite','1'); }catch(e){} show(); }; })();

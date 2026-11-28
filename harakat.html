@@ -231,7 +231,10 @@ i.ps svg{width:20px;height:20px}
  if(floor>tier) tier=floor;
  addEventListener('pagehide',()=>{ leaving=true; try{ if(R) R.forceContextLoss(); }catch(e){} });
  addEventListener('pageshow',e=>{ if(e.persisted) location.reload(); }); // came back from the browser's page memory with no picture
- function Guarded(o){ const r=new R0(o); R=r; THREE.__R=r; const render=r.render.bind(r); r.render=function(s,c){ SC=s; if(shadowsWanted==null){ shadowsWanted=r.shadowMap.enabled; if(tier>=3) apply(); } return render(s,c); };
+ function Guarded(o){ const r=new R0(o); R=r; THREE.__R=r; const render=r.render.bind(r); let CAM=null;
+  // the hub's evidence camera: draw one fresh frame and read it at once (the picture is only readable right after drawing)
+  THREE.__snap=()=>{ try{ if(SC&&CAM){ render(SC,CAM); return r.domElement.toDataURL('image/jpeg',.92); } }catch(e){} return null; };
+  r.render=function(s,c){ SC=s; CAM=c; if(shadowsWanted==null){ shadowsWanted=r.shadowMap.enabled; if(tier>=3) apply(); } return render(s,c); };
   // the games pick their own quality; the guard only lowers it while the device is struggling (three r128 defines these per instance)
   r.__setPR=r.setPixelRatio.bind(r); r.setPixelRatio=v=>{ want=v; r.__setPR(Math.min(v,cap())); }; r.setPixelRatio(devicePixelRatio||1);
   r.domElement.addEventListener('webglcontextlost',e=>{ e.preventDefault(); lost(); },false);
