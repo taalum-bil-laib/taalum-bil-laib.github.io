@@ -106,9 +106,20 @@ td b{font-size:17px}
 .game h3{font-size:26px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
 .game p{font-size:14px;color:#f0f0ff;line-height:1.5}
 .game .pr{font-size:14px;font-weight:800;background:rgba(0,0,0,.25);padding:3px 10px;border-radius:999px}
-.player{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.player .av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--c,#ff9a1f)}
-.player b{font-size:26px}
+.player{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}
+.player .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--c,#ff9a1f)}
+.player b{font-size:21px}
+/* a small tab row under the header: games / students / progress, so the student list never fills the games page */
+.ttabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ttabs button{font-family:var(--body);font-weight:800;font-size:15px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--glass2);cursor:pointer}
+.ttabs button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#2a1600}
+.slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.scard{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;border:2px solid var(--line);background:rgba(255,255,255,.05);min-width:0}
+.scard.on{border-color:var(--gold);background:rgba(255,200,58,.12)}
+.scard .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--c,#ff9a1f)}
+.scard .nm{flex:1;min-width:0}.scard .nm b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scard .nm small{color:var(--muted);font-size:12px}
+.scard .acts{display:flex;gap:6px;flex:none}.scard .acts .btn{padding:6px 10px}
+.addbox{margin-top:12px}.addbox summary{cursor:pointer;font-weight:800;color:var(--gold)}
 .sync{font-size:14px;color:var(--muted)}
 .sync.on{color:var(--good)}
 #gameWrap{position:fixed;inset:0;z-index:50;background:var(--night)}
@@ -140,9 +151,10 @@ td b{font-size:17px}
 <div class="wrap">
   <header class="top">
     <div class="brand"><span class="schoolbox"><img class="school" src="logo.png" alt="شعار مدارس الفيصلية الأهلية" onerror="this.parentElement.hidden=true;this.parentElement.nextElementSibling.hidden=false"></span><div class="logo" hidden>أ</div><div><b>التعلم باللعب</b><small class="sch">مدارس الفيصلية الأهلية</small></div></div>
-    <div class="who" id="who" hidden><span id="whoName"></span><button class="btn sm" id="btnHome">🏠 الرئيسية</button><button class="btn sm" id="btnAdmin" hidden>🛡️ الإدارة</button><button class="btn sm" id="btnLogout">خروج</button></div>
+    <div class="who" id="who" hidden><span id="whoName"></span><button class="btn sm" id="btnHome" hidden>🏠 الرئيسية</button><button class="btn sm" id="btnAdmin" hidden>🛡️ الإدارة</button><button class="btn sm" id="btnLogout">خروج</button></div>
   </header>
   <p class="byline">إعداد المعلم: <b>أحمد حازم عبد الله</b> · تحت إشراف: <b>د. خالد محروس بكري</b></p>
+  <nav class="ttabs" id="ttabs" role="tablist" hidden><button role="tab" data-tab="games">🎮 الألعاب</button><button role="tab" data-tab="students" id="tabStudents">👥 الطلاب</button><button role="tab" data-tab="progress" id="tabProgress">📊 تقدّم الطلاب</button></nav>
 
   <div id="vLoading"><div class="spin" role="status" aria-label="جارٍ التحميل"></div><div class="panel slow" id="slowBox" hidden><p>التحميل تأخر، وقد يكون الإنترنت ضعيفًا الآن.</p><p style="margin-top:12px"><button class="btn primary" onclick="location.reload()">🔄 حاول مرة أخرى</button></p></div></div>
 
@@ -184,12 +196,17 @@ td b{font-size:17px}
 
   <!-- teacher home -->
   <section id="vTeacher" hidden>
-    <div class="panel">
+    <div class="panel" id="tStudents">
       <div class="sec-h"><h2>طلابي</h2><button class="btn sm" id="btnRefresh">↻ تحديث</button></div>
-      <form class="inline" id="fAdd"><div class="field"><label for="inStudent">اسم الطالب الأول</label><input id="inStudent" maxlength="30" placeholder="مثال: سارة"></div><button class="btn primary" id="btnAdd">➕ إضافة طالب</button></form>
+      <div class="msg" id="pickMsg" hidden style="margin-bottom:10px"></div>
+      <div class="slist" id="sList"></div>
+      <details class="addbox"><summary>➕ إضافة طالب جديد</summary>
+        <form class="inline" id="fAdd" style="margin-top:10px"><div class="field"><label for="inStudent">اسم الطالب الأول</label><input id="inStudent" maxlength="30" placeholder="مثال: سارة"></div><button class="btn primary" id="btnAdd">إضافة</button></form>
+      </details>
       <div class="msg" id="addMsg" hidden style="margin-top:10px"></div>
     </div>
-    <div class="panel">
+    <div class="panel" id="tProgress" hidden>
+      <div class="sec-h"><h2>📊 تقدّم الطلاب في الألعاب</h2><button class="btn sm" id="btnRefresh2">↻ تحديث</button></div>
       <div class="tbl-wrap"><table>
         <thead><tr><th>الطالب</th><th>رمز الدعوة لولي الأمر</th><th>مغامرات الحروف</th><th>أين يسكن الحرف</th><th>أبطال الحركات</th><th>فتحة يقرأ</th><th>القراءة بالحركات</th><th>مسرح الفهم</th><th>الألوان</th><th>الأشكال</th><th>طويل وقصير</th><th>كبير وصغير</th><th>الأرقام</th><th>مفاهيم: أوزان ومسافات واتجاهات وتصنيف وزمن</th><th>الأعداد ١–٢٠: كتابة وترتيب ومقارنة ومكونات وجمع وطرح</th><th>الأوسمة</th><th></th></tr></thead>
         <tbody id="tBody"></tbody>
@@ -287,7 +304,7 @@ const VERSION=window.HUROOF_VERSION||'1';
 const VIEWS=['vLoading','vAuth','vParent','vTeacher','vHub','vAdmin'];
 // the waiting spinner never spins forever: after 20 s it offers a way forward
 let slowT=0;
-function view(id){ VIEWS.forEach(v=>$('#'+v).hidden=v!==id); window.scrollTo(0,0); clearTimeout(slowT); const sb=$('#slowBox'); if(sb){ sb.hidden=true; if(id==='vLoading') slowT=setTimeout(()=>sb.hidden=false,20000); } }
+function view(id){ VIEWS.forEach(v=>$('#'+v).hidden=v!==id); window.scrollTo(0,0); const tt=$('#ttabs'); if(tt) tt.hidden=!(me&&['vHub','vTeacher','vParent'].includes(id)); clearTimeout(slowT); const sb=$('#slowBox'); if(sb){ sb.hidden=true; if(id==='vLoading') slowT=setTimeout(()=>sb.hidden=false,20000); } }
 slowT=setTimeout(()=>{ const sb=$('#slowBox'); if(sb) sb.hidden=false; },20000);
 // a request to the cloud can wait forever on a weak network (writes never answer while offline), so nothing waits on one without a limit
 const limit=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:'unavailable'}),ms))]);
@@ -323,10 +340,10 @@ $('#fAuth').addEventListener('submit',async e=>{ e.preventDefault(); const email
  btn.disabled=false; });
 $('#btnForgot').onclick=async()=>{ const email=$('#inEmail').value.trim(); if(!email){ msg($('#authErr'),'اكتب بريدك الإلكتروني أولًا ثم اضغط «نسيت كلمة المرور».'); return; } try{ auth.languageCode='ar'; await auth.sendPasswordResetEmail(email); msg($('#authOk'),'أرسلنا رابط تغيير كلمة المرور إلى بريدك.',true); msg($('#authErr')); }catch(err){ msg($('#authErr'),errText(err)); } };
 $('#btnLogout').onclick=async()=>{ await stopPlayer(); await auth.signOut(); };
-$('#btnHome').onclick=async()=>{ await stopPlayer(); home(); };
+$('#btnHome').onclick=()=>{ closeGame(); showTab(player?'games':'students'); };
 
 let signingUp=false;
-auth.onAuthStateChanged(u=>{ if(signingUp) return; if(u) route(u); else { me=null; $('#who').hidden=true; if(player&&player.guest) return; view('vAuth'); setMode('in'); if(blockedMsg){ msg($('#authErr'),blockedMsg); blockedMsg=''; } } });
+auth.onAuthStateChanged(u=>{ if(signingUp) return; if(u) route(u); else { me=null; resumed=false; $('#who').hidden=true; if(player&&player.guest) return; view('vAuth'); setMode('in'); if(blockedMsg){ msg($('#authErr'),blockedMsg); blockedMsg=''; } } });
 let blockedMsg='';
 async function route(u){ view('vLoading'); let teacher=false, admin=false, blocked=false, noNet=false;
  try{ blocked=(await limit(db.doc('blocked/'+u.uid).get(),15000)).exists; }catch(e){}
@@ -338,7 +355,19 @@ async function route(u){ view('vLoading'); let teacher=false, admin=false, block
  // keep the e-mail on the profile so the admin can tell accounts apart (not awaited: a write never answers while offline)
  (teacher?db.doc('teachers/'+u.uid).update({email:u.email}):db.doc('users/'+u.uid).set({email:u.email,name:u.displayName||''},{merge:true})).catch(()=>{});
  me={uid:u.uid,name:u.displayName||u.email,teacher,admin}; $('#whoName').textContent=(admin?'🛡️ ':teacher?'🧑‍🏫 ':'👨‍👩‍👧 ')+me.name; $('#who').hidden=false; $('#btnAdmin').hidden=!admin; $('#adminClaim').hidden=admin; home(); }
-function home(){ if(!me){ view('vAuth'); return; } if(me.teacher){ view('vTeacher'); loadTeacher(); } else { view('vParent'); loadParent(); } }
+// the signed-in home is a small tab row: 🎮 games (the main page), 👥 students, 📊 progress (teachers only)
+let tab='games', resumed=false;
+const lastKey=()=>'last_student_'+(me?me.uid:'');
+function home(){ if(!me){ view('vAuth'); return; }
+ $('#tabStudents').textContent=me.teacher?'👥 الطلاب':'👨‍👩‍👧 أطفالي'; $('#tabProgress').hidden=!me.teacher;
+ // right after signing in, go straight back to the student who played last on this device
+ if(!player&&!resumed){ resumed=true; let last=null; try{ last=JSON.parse(localStorage.getItem(lastKey())||'null'); }catch(e){} if(last&&last.sid){ startPlayer(last); return; } }
+ showTab(player?'games':'students'); }
+function showTab(t){ if(!me) return; if(t==='progress'&&!me.teacher) t='students'; tab=t; $$('#ttabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+ if(t==='games'){ if(player){ view('vHub'); showHubProgress(); return; } tab='students'; $$('#ttabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab==='students'))); t='students'; setTimeout(()=>{ const m=me.teacher?$('#pickMsg'):$('#linkMsg'); msg(m,'اختر طالبًا أولًا، ثم تظهر الألعاب 👇',true); },50); }
+ if(me.teacher){ view('vTeacher'); $('#tStudents').hidden=t!=='students'; $('#tProgress').hidden=t!=='progress'; if(t==='progress') loadProgress(); else loadStudents(); }
+ else { view('vParent'); loadParent(); } }
+$$('#ttabs [data-tab]').forEach(b=>b.onclick=()=>{ closeGame(); msg($('#pickMsg')); showTab(b.dataset.tab); });
 
 /* ---------- progress summaries ---------- */
 const GAMEKEYS={huroof:['huroof_progress'],ayn:['ayn_progress'],harakat:['hrk2_progress','hrk2_medals'],blend:['blend_progress','blend_medals'],math1:['math1_progress'],math2:['math2_progress'],math3:['math3_progress'],noor:['noor_progress','noor_medals'],fahm:['fahm_progress','fahm_medals'],num:['num_progress','num_medals'],math4:['math4_progress'],math5:['math5_progress'],math6:['math6_progress'],math7:['math7_progress'],math8:['math8_progress'],math9:['math9_progress'],math10:['math10_progress'],math11:['math11_progress'],math12:['math12_progress'],math13:['math13_progress'],math14:['math14_progress'],math15:['math15_progress'],math16:['math16_progress'],math17:['math17_progress'],math18:['math18_progress'],math19:['math19_progress']};
@@ -367,7 +396,14 @@ const bar=(n,of)=>`<div class="bar" title="${AR(n)} من ${AR(of)}"><i style="wi
 async function readProgress(sid){ const out={}; const docs=await limit(Promise.all(Object.keys(GAMEKEYS).map(g=>db.doc(`students/${sid}/progress/${g}`).get())),20000); docs.forEach(d=>{ if(d.exists) out[d.id]=(d.data().data)||{}; }); return out; }
 
 /* ---------- teacher ---------- */
-async function loadTeacher(){ const tb=$('#tBody'); tb.innerHTML='<tr><td colspan="17"><div class="spin"></div></td></tr>';
+// the students tab: small cards (names only, so it opens fast); the full progress table lives in its own tab
+async function loadStudents(){ const box=$('#sList'); box.innerHTML='<div class="spin"></div>';
+ try{ const qs=await limit(db.collection('students').where('teacherUid','==',me.uid).get(),20000); const rows=qs.docs.map(d=>({id:d.id,name:d.data().name,parents:(d.data().parentUids||[]).length})).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+  box.innerHTML=rows.length?rows.map(r=>{ const a=avatarOf(r.id), on=player&&player.sid===r.id; return `<div class="scard${on?' on':''}"><span class="av" style="--c:${a.c}">${a.e}</span><div class="nm"><b>${esc(r.name)}</b><small>${on?'يلعب الآن':r.parents?`مرتبط بـ ${AR(r.parents)} ولي أمر`:`🔗 <span dir="ltr" style="white-space:nowrap">${fmtCode(r.id)}</span>`}</small></div><div class="acts"><button class="btn sm primary" data-play="${r.id}" data-name="${esc(r.name)}" title="العب باسم ${esc(r.name)}">▶</button><button class="btn sm" data-copy="${r.id}" title="نسخ رمز الدعوة لولي الأمر">🔗</button><button class="btn sm danger" data-del="${r.id}" data-name="${esc(r.name)}" title="حذف">🗑</button></div></div>`; }).join(''):'<p class="note">أضف طلابك ليظهروا هنا. لكل طالب رمز دعوة ترسله لولي أمره ليتابع تقدّمه من البيت.</p>';
+  if(!rows.length) $('.addbox').open=true;
+ }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
+const loadTeacher=()=>tab==='progress'?loadProgress():loadStudents();
+async function loadProgress(){ const tb=$('#tBody'); tb.innerHTML='<tr><td colspan="17"><div class="spin"></div></td></tr>';
  try{ const qs=await limit(db.collection('students').where('teacherUid','==',me.uid).get(),20000); const rows=await Promise.all(qs.docs.map(async d=>{ const st=d.data(); const pr=await readProgress(d.id).catch(()=>({})); return {id:d.id,name:st.name,parents:(st.parentUids||[]).length,s:summarize(pr)}; }));
   rows.sort((a,b)=>a.name.localeCompare(b.name,'ar')); $('#teacherEmpty').hidden=rows.length>0;
   tb.innerHTML=rows.map(r=>{ const a=avatarOf(r.id); return `<tr><td><b>${a.e} ${esc(r.name)}</b><br><small class="note">${r.parents?`مرتبط بـ ${AR(r.parents)} ولي أمر`:'لم يرتبط ولي أمر بعد'}</small></td>
@@ -378,11 +414,12 @@ async function loadTeacher(){ const tb=$('#tBody'); tb.innerHTML='<tr><td colspa
 $('#fAdd').addEventListener('submit',async e=>{ e.preventDefault(); const name=$('#inStudent').value.trim(); if(!name){ msg($('#addMsg'),'اكتب اسم الطالب.'); return; } $('#btnAdd').disabled=true;
  try{ const id=genCode(10); await limit(db.doc('students/'+id).set({name,teacherUid:me.uid,parentUids:[],createdAt:TS()}),15000); $('#inStudent').value=''; msg($('#addMsg'),`أُضيف ${name}. رمز الدعوة لولي أمره: ${fmtCode(id)}`,true); loadTeacher(); }catch(err){ msg($('#addMsg'),errText(err)); }
  $('#btnAdd').disabled=false; });
-$('#btnRefresh').onclick=loadTeacher;
-$('#tBody').addEventListener('click',async e=>{ const c=e.target.closest('[data-copy]'), p=e.target.closest('[data-play]'), d=e.target.closest('[data-del]');
- if(c){ const t='رمز الدعوة لمنصة التعلم باللعب: '+fmtCode(c.dataset.copy); try{ await navigator.clipboard.writeText(t); c.textContent='✓ نُسخ'; }catch(_){ c.textContent=fmtCode(c.dataset.copy); } setTimeout(()=>c.textContent='نسخ',2000); }
+$('#btnRefresh').onclick=()=>loadStudents(); $('#btnRefresh2').onclick=()=>loadProgress();
+const onStudentClick=async e=>{ const c=e.target.closest('[data-copy]'), p=e.target.closest('[data-play]'), d=e.target.closest('[data-del]');
+ if(c){ const old=c.textContent, t='رمز الدعوة لمنصة التعلم باللعب: '+fmtCode(c.dataset.copy); try{ await navigator.clipboard.writeText(t); c.textContent='✓'; msg($('#addMsg'),'نُسخ رمز الدعوة: '+fmtCode(c.dataset.copy),true); }catch(_){ msg($('#addMsg'),'رمز الدعوة: '+fmtCode(c.dataset.copy),true); } setTimeout(()=>c.textContent=old,2000); }
  if(p) startPlayer({sid:p.dataset.play,name:p.dataset.name});
- if(d){ if(await ask('حذف '+d.dataset.name+'؟','سيُحذف الطالب وكل تقدّمه، ولن يستطيع ولي الأمر رؤيته بعد ذلك. لا يمكن التراجع.')){ try{ for(const g of Object.keys(GAMEKEYS)) await db.doc(`students/${d.dataset.del}/progress/${g}`).delete(); await db.doc('students/'+d.dataset.del).delete(); loadTeacher(); }catch(err){ alertMsg(errText(err)); } } } });
+ if(d){ if(await ask('حذف '+d.dataset.name+'؟','سيُحذف الطالب وكل تقدّمه، ولن يستطيع ولي الأمر رؤيته بعد ذلك. لا يمكن التراجع.')){ try{ for(const g of Object.keys(GAMEKEYS)) await db.doc(`students/${d.dataset.del}/progress/${g}`).delete(); await db.doc('students/'+d.dataset.del).delete(); if(player&&player.sid===d.dataset.del){ await stopPlayer(); try{ localStorage.removeItem(lastKey()); }catch(_){} } loadTeacher(); }catch(err){ alertMsg(errText(err)); } } } };
+$('#tBody').addEventListener('click',onStudentClick); $('#sList').addEventListener('click',onStudentClick);
 function ask(t,x){ return new Promise(res=>{ $('#cTitle').textContent=t; $('#cText').textContent=x; $('#confirmBox').hidden=false; $('#cNo').focus(); $('#cYes').onclick=()=>{ $('#confirmBox').hidden=true; res(true); }; $('#cNo').onclick=()=>{ $('#confirmBox').hidden=true; res(false); }; }); }
 function alertMsg(t){ msg($('#addMsg'),t); }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -433,7 +470,7 @@ async function startPlayer(p){ await stopPlayer(); view('vLoading');
  try{ if(p.guest){ for(const k of ALLKEYS){ const v=localStorage.getItem('guest_'+k); if(v!=null) localStorage.setItem(k,v); else localStorage.removeItem(k); } lastSaved={}; }
   else { clearKeys(); const pr=await readProgress(p.sid); for(const g in pr) for(const k in pr[g]) if(GAMEKEYS[g]&&GAMEKEYS[g].includes(k)) localStorage.setItem(k,pr[g][k]); lastSaved={}; for(const g in GAMEKEYS) lastSaved[g]=JSON.stringify(snapshot(g)); }
  }catch(e){ console.error('[huroof] startPlayer',e); if(me) home(); else view('vAuth'); setTimeout(()=>{ const t='تعذّر فتح ملف الطالب: '+errText(e); if(me&&!me.teacher) msg($('#linkMsg'),t); else alertMsg(t); },300); return; }
- player=p; const a=avatarOf(p.sid||'guest'); $('#pAv').textContent=a.e; $('#pAv').style.setProperty('--c',a.c); $('#pName').textContent=p.name; setSync(p.guest?'يُحفظ على هذا الجهاز فقط':'☁️ متصل: التقدّم يُحفظ في السحابة',!p.guest); showHubProgress(); view('vHub');
+ player=p; const a=avatarOf(p.sid||'guest'); $('#pAv').textContent=a.e; $('#pAv').style.setProperty('--c',a.c); $('#pName').textContent=p.name; setSync(p.guest?'يُحفظ على هذا الجهاز فقط':'☁️ متصل: التقدّم يُحفظ في السحابة',!p.guest); showHubProgress(); if(me&&!p.guest){ try{ localStorage.setItem(lastKey(),JSON.stringify({sid:p.sid,name:p.name})); }catch(e){} } if(me) showTab('games'); else view('vHub');
  if(!p.guest) syncTimer=setInterval(syncNow,6000); }
 function setSync(t,on){ const s=$('#syncState'); s.textContent=t; s.classList.toggle('on',!!on); }
 async function syncNow(){ if(!player||player.guest) return; const jobs=[]; for(const g in GAMEKEYS){ const snap=snapshot(g), js=JSON.stringify(snap); if(js!==lastSaved[g]){ lastSaved[g]=js; jobs.push(db.doc(`students/${player.sid}/progress/${g}`).set({data:snap,updatedAt:TS()}).catch(e=>{ lastSaved[g]=null; setSync('⚠️ لم يُحفظ آخر تقدّم، سنحاول مرة أخرى',false); })); } }
@@ -442,7 +479,7 @@ async function stopPlayer(){ closeGame(); if(!player) return; clearInterval(sync
 function showHubProgress(){ const data={}; for(const g in GAMEKEYS) data[g]=snapshot(g); const s=summarize(data);
  const set=(g,t)=>{ const el=$(`[data-pr="${g}"]`); if(el) el.textContent=t; };
  set('huroof',`⭐ ${AR(s.huroof)} / ٢٨ حرفًا`); set('ayn',`الدرس ${AR(s.aynLesson)}/٤ · سباق ${AR(s.aynRace)} حرفًا`); set('harakat',`⭐ ${AR(s.harakat)} حرفًا · 🏅 ${AR(s.hMedals)}`); set('math2',`📏 ${AR(s.longshort)}/٤ أنشطة`); set('math3',`🐘 ${AR(s.bigsmall)}/٤ أنشطة`); for(const u in s.units) set('u-'+u,`⭐ ${AR(s.units[u][0])}/${AR(s.units[u][1])} مرحلة`); set('num',`🔢 ${AR(s.num)}/١٢ مرحلة`); for(const gm in s.cpt) set(gm,`⭐ ${AR(s.cpt[gm][0])}/${AR(s.cpt[gm][1])} أنشطة`); set('fahm',`🎭 ${AR(s.fahm)}/١٤ مرحلة`); set('math1',`🎨 ${AR(s.colors)}/١٠ ألوان · 🔷 ${AR(s.shapes)}/٩ أشكال`); set('blend',`${AR(s.blend)}/٣ مراحل · 🏅 ${AR(s.bMedals)}`); }
-$('#btnSwitch').onclick=async()=>{ const wasGuest=player&&player.guest; await stopPlayer(); if(wasGuest&&!me) view('vAuth'); else home(); };
+$('#btnSwitch').onclick=async()=>{ const wasGuest=player&&player.guest; if(me&&!wasGuest){ closeGame(); showTab('students'); return; } await stopPlayer(); if(wasGuest&&!me) view('vAuth'); else home(); };
 $('#btnGuest').onclick=()=>startPlayer({guest:true,name:'لاعب ضيف'});
 let curCard=null;
 $$('.game').forEach(b=>b.onclick=()=>{ curCard=b; openGame(b.dataset.game,b.dataset.u); });
