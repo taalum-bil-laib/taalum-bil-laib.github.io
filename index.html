@@ -110,15 +110,26 @@ td b{font-size:17px}
 .player .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--c,#ff9a1f)}
 .player b{font-size:21px}
 /* a small tab row under the header: games / students / progress, so the student list never fills the games page */
-.ttabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.ttabs button{font-family:var(--body);font-weight:800;font-size:15px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--glass2);cursor:pointer}
-.ttabs button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#2a1600}
-.slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.scard{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;border:2px solid var(--line);background:rgba(255,255,255,.05);min-width:0}
+/* the top navigation bar (like the school's own system): icon + word, the open one in gold */
+.ttabs{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:6px;border-radius:18px;background:linear-gradient(180deg,#141c4a,#0d1438);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.ttabs button{display:flex;align-items:center;gap:6px;font-family:var(--body);font-weight:800;font-size:15px;padding:8px 14px;border-radius:12px;border:0;background:none;color:var(--ink);cursor:pointer}
+.ttabs button:hover{background:rgba(255,255,255,.07)}
+.ttabs button[aria-selected="true"]{background:var(--gold);color:#2a1600}
+/* students one under another: the photo on the right, the name beside it, the buttons on the left */
+.slist{display:flex;flex-direction:column;gap:8px}
+.scard{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;border:2px solid var(--line);background:rgba(255,255,255,.05);min-width:0}
 .scard.on{border-color:var(--gold);background:rgba(255,200,58,.12)}
-.scard .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--c,#ff9a1f)}
-.scard .nm{flex:1;min-width:0}.scard .nm b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scard .nm small{color:var(--muted);font-size:12px}
-.scard .acts{display:flex;gap:6px;flex:none}.scard .acts .btn{padding:6px 10px}
+.ph{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--c,#ff9a1f);object-fit:cover;border:3px solid rgba(255,255,255,.25)}
+.scard .nm{flex:1;min-width:0}.scard .nm b{display:block;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scard .nm small{color:var(--muted);font-size:13px}
+.scard .acts{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}.scard .acts .btn{padding:7px 12px}
+.player img.ph,.player .ph{width:44px;height:44px;font-size:24px}
+@media (max-width:600px){ .scard{flex-wrap:wrap} .scard .acts{width:100%;justify-content:flex-start} .ttabs button{font-size:14px;padding:7px 10px} }
+.evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.evc{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer;text-align:right;color:var(--ink);font-family:var(--body)}
+.evc img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#000}.evc b{font-size:15px}.evc small{color:var(--muted);font-size:12px;line-height:1.5}
+.evc:hover{border-color:var(--gold)}
+#evStudent{font-family:var(--body);font-size:16px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--night2);color:var(--ink)}
+#evView{z-index:86}#evView .panel{width:min(900px,100%);max-height:calc(100vh - 32px);overflow:auto;gap:10px}#evView img{width:100%;border-radius:12px}
 .addbox{margin-top:12px}.addbox summary{cursor:pointer;font-weight:800;color:var(--gold)}
 .sync{font-size:14px;color:var(--muted)}
 .sync.on{color:var(--good)}
@@ -154,7 +165,7 @@ td b{font-size:17px}
     <div class="who" id="who" hidden><span id="whoName"></span><button class="btn sm" id="btnHome" hidden>🏠 الرئيسية</button><button class="btn sm" id="btnAdmin" hidden>🛡️ الإدارة</button><button class="btn sm" id="btnLogout">خروج</button></div>
   </header>
   <p class="byline">إعداد المعلم: <b>أحمد حازم عبد الله</b> · تحت إشراف: <b>د. خالد محروس بكري</b></p>
-  <nav class="ttabs" id="ttabs" role="tablist" hidden><button role="tab" data-tab="games">🎮 الألعاب</button><button role="tab" data-tab="students" id="tabStudents">👥 الطلاب</button><button role="tab" data-tab="progress" id="tabProgress">📊 تقدّم الطلاب</button></nav>
+  <nav class="ttabs" id="ttabs" role="tablist" hidden><button role="tab" data-tab="games">🎮 الألعاب</button><button role="tab" data-tab="students" id="tabStudents">👥 الطلاب</button><button role="tab" data-tab="evidence">📁 سجل الشواهد</button><button role="tab" data-tab="parents" id="tabParents">👨‍👩‍👧 أولياء الأمور</button><button role="tab" data-tab="progress" id="tabProgress">📊 تقدّم الطلاب</button></nav>
 
   <div id="vLoading"><div class="spin" role="status" aria-label="جارٍ التحميل"></div><div class="panel slow" id="slowBox" hidden><p>التحميل تأخر، وقد يكون الإنترنت ضعيفًا الآن.</p><p style="margin-top:12px"><button class="btn primary" onclick="location.reload()">🔄 حاول مرة أخرى</button></p></div></div>
 
@@ -205,6 +216,12 @@ td b{font-size:17px}
       </details>
       <div class="msg" id="addMsg" hidden style="margin-top:10px"></div>
     </div>
+    <div class="panel" id="tParents" hidden>
+      <div class="sec-h"><h2>👨‍👩‍👧 أولياء الأمور</h2></div>
+      <p class="note" style="margin-bottom:12px">لكل طالب رمز ربط. أرسله لولي الأمر، فينشئ حسابًا في المنصة ويكتب الرمز، فيرى تقدّم ابنه وشواهده من البيت.</p>
+      <div class="slist" id="pList"></div>
+      <div class="msg" id="parMsg" hidden style="margin-top:10px"></div>
+    </div>
     <div class="panel" id="tProgress" hidden>
       <div class="sec-h"><h2>📊 تقدّم الطلاب في الألعاب</h2><button class="btn sm" id="btnRefresh2">↻ تحديث</button></div>
       <div class="tbl-wrap"><table>
@@ -228,6 +245,15 @@ td b{font-size:17px}
     <div class="panel"><div class="sec-h"><h2>أولياء الأمور</h2></div><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الأطفال المرتبطون</th><th></th></tr></thead><tbody id="aParents"></tbody></table></div></div>
     <div class="panel"><div class="sec-h"><h2>الحسابات الموقوفة</h2></div><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>النوع</th><th></th></tr></thead><tbody id="aBlocked"></tbody></table></div></div>
   </section>
+
+  <!-- the evidence log: the photos saved from the games, per student -->
+  <section id="vEvidence" hidden>
+    <div class="panel">
+      <div class="sec-h"><h2>📁 سجل الشواهد</h2><select id="evStudent" aria-label="اختر الطالب"></select></div>
+      <div class="evgrid" id="evGrid"></div>
+    </div>
+  </section>
+  <input type="file" id="photoIn" accept="image/*" hidden>
 
   <!-- the games hub for the chosen student -->
   <section id="vHub" hidden>
@@ -286,7 +312,8 @@ td b{font-size:17px}
 <div class="wrap"><p class="credits">مدير إدارة قسم ذوي الإعاقة: <b>أ. فيصل بن صالح الزهراني</b><br>مدارس الفيصلية الأهلية</p>
 <p class="copyright">© ٢٠٢٦ <b>أحمد حازم عبد الله</b> — جميع الحقوق محفوظة.<br>لا يجوز نسخ أو استخدام أو إعادة نشر أي جزء من هذه المنصة أو ألعابها أو محتواها أو أفكارها دون إذن مسبق من صاحبها.</p></div>
 <div id="gameWrap" hidden><iframe id="gameFrame" title="اللعبة" allow="gamepad; fullscreen; autoplay; microphone"></iframe><button id="gameHold" title="إذا علقت اللعبة: اضغط مطولًا" aria-label="إذا علقت اللعبة اضغط مطولًا">🔄</button><button id="gameSnap" title="التقاط شاهد: صورة للعبة عليها اسم الطالب والهدف" aria-label="التقاط شاهد">📷</button></div>
-<div class="confirm" id="evBox" hidden><div class="panel"><h3>📷 الشاهد</h3><img id="evImg" alt="صورة الشاهد"><label class="note" for="evGoal">الهدف (يمكنك تعديله، ويُحفظ لهذه اللعبة):</label><textarea id="evGoal"></textarea><div class="row"><button class="btn primary" id="evSave">💾 حفظ الصورة</button><button class="btn" id="evShare" hidden>📤 مشاركة</button><button class="btn" id="evClose">إغلاق والعودة للعبة</button></div></div></div>
+<div class="confirm" id="evBox" hidden><div class="panel"><h3>📷 الشاهد</h3><img id="evImg" alt="صورة الشاهد"><label class="note" for="evGoal">الهدف (يمكنك تعديله، ويُحفظ لهذه اللعبة):</label><textarea id="evGoal"></textarea><div class="row"><button class="btn primary" id="evKeep" hidden>📁 حفظ في سجل الشواهد</button><button class="btn" id="evSave">💾 حفظ في الجهاز</button><button class="btn" id="evShare" hidden>📤 مشاركة</button><button class="btn" id="evClose">إغلاق والعودة للعبة</button></div><div class="msg" id="evMsg" hidden></div></div></div>
+<div class="confirm" id="evView" hidden><div class="panel"><h3 id="evvTitle"></h3><p class="note" id="evvMeta"></p><img id="evvImg" alt="الشاهد"><div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn primary" id="evvSave">💾 حفظ في الجهاز</button><button class="btn danger" id="evvDel" hidden>🗑 حذف من السجل</button><button class="btn" id="evvClose">إغلاق</button></div></div></div>
 <div class="confirm" id="gameStuck" hidden><div class="panel"><h3 id="stuckTitle">هل علقت اللعبة؟</h3><p class="note" id="stuckText" style="margin:10px 0 14px">تقدّم الطالب محفوظ، ولن يضيع شيء.</p><div class="row"><button class="btn primary" id="stuckRetry">🔄 أعد تشغيل اللعبة</button><button class="btn" id="stuckBack">↩️ ارجع إلى الألعاب</button><button class="btn" id="stuckStay">أكمل اللعب</button></div></div></div>
 <div class="update" id="updateBar" hidden>🔄 يوجد تحديث جديد للألعاب <button class="btn sm" id="btnUpdate" style="background:#fff;color:#14532d">تحديث الآن</button></div>
 <div class="confirm" id="confirmBox" hidden><div class="panel"><h3 id="cTitle"></h3><p id="cText" class="note"></p><div style="display:flex;gap:10px;justify-content:center"><button class="btn danger" id="cYes">نعم، احذف</button><button class="btn" id="cNo">إلغاء</button></div></div></div>
@@ -301,10 +328,10 @@ td b{font-size:17px}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const AR=n=>Number(n).toLocaleString('ar-EG');
 const VERSION=window.HUROOF_VERSION||'1';
-const VIEWS=['vLoading','vAuth','vParent','vTeacher','vHub','vAdmin'];
+const VIEWS=['vLoading','vAuth','vParent','vTeacher','vHub','vAdmin','vEvidence'];
 // the waiting spinner never spins forever: after 20 s it offers a way forward
 let slowT=0;
-function view(id){ VIEWS.forEach(v=>$('#'+v).hidden=v!==id); window.scrollTo(0,0); const tt=$('#ttabs'); if(tt) tt.hidden=!(me&&['vHub','vTeacher','vParent'].includes(id)); clearTimeout(slowT); const sb=$('#slowBox'); if(sb){ sb.hidden=true; if(id==='vLoading') slowT=setTimeout(()=>sb.hidden=false,20000); } }
+function view(id){ VIEWS.forEach(v=>$('#'+v).hidden=v!==id); window.scrollTo(0,0); const tt=$('#ttabs'); if(tt) tt.hidden=!(me&&['vHub','vTeacher','vParent','vEvidence'].includes(id)); clearTimeout(slowT); const sb=$('#slowBox'); if(sb){ sb.hidden=true; if(id==='vLoading') slowT=setTimeout(()=>sb.hidden=false,20000); } }
 slowT=setTimeout(()=>{ const sb=$('#slowBox'); if(sb) sb.hidden=false; },20000);
 // a request to the cloud can wait forever on a weak network (writes never answer while offline), so nothing waits on one without a limit
 const limit=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:'unavailable'}),ms))]);
@@ -359,13 +386,14 @@ async function route(u){ view('vLoading'); let teacher=false, admin=false, block
 let tab='games', resumed=false;
 const lastKey=()=>'last_student_'+(me?me.uid:'');
 function home(){ if(!me){ view('vAuth'); return; }
- $('#tabStudents').textContent=me.teacher?'👥 الطلاب':'👨‍👩‍👧 أطفالي'; $('#tabProgress').hidden=!me.teacher;
+ $('#tabStudents').textContent=me.teacher?'👥 الطلاب':'👨‍👩‍👧 أطفالي'; $('#tabProgress').hidden=!me.teacher; $('#tabParents').hidden=!me.teacher;
  // right after signing in, go straight back to the student who played last on this device
  if(!player&&!resumed){ resumed=true; let last=null; try{ last=JSON.parse(localStorage.getItem(lastKey())||'null'); }catch(e){} if(last&&last.sid){ startPlayer(last); return; } }
  showTab(player?'games':'students'); }
-function showTab(t){ if(!me) return; if(t==='progress'&&!me.teacher) t='students'; tab=t; $$('#ttabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+function showTab(t){ if(!me) return; if((t==='progress'||t==='parents')&&!me.teacher) t='students';
+ if(t==='evidence'){ tab=t; $$('#ttabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t))); view('vEvidence'); loadEvidenceTab(); return; } tab=t; $$('#ttabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
  if(t==='games'){ if(player){ view('vHub'); showHubProgress(); return; } tab='students'; $$('#ttabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab==='students'))); t='students'; setTimeout(()=>{ const m=me.teacher?$('#pickMsg'):$('#linkMsg'); msg(m,'اختر طالبًا أولًا، ثم تظهر الألعاب 👇',true); },50); }
- if(me.teacher){ view('vTeacher'); $('#tStudents').hidden=t!=='students'; $('#tProgress').hidden=t!=='progress'; if(t==='progress') loadProgress(); else loadStudents(); }
+ if(me.teacher){ view('vTeacher'); $('#adminClaim').hidden=me.admin||t!=='students'; $('#tStudents').hidden=t!=='students'; $('#tProgress').hidden=t!=='progress'; $('#tParents').hidden=t!=='parents'; if(t==='progress') loadProgress(); else if(t==='parents') loadParents(); else loadStudents(); }
  else { view('vParent'); loadParent(); } }
 $$('#ttabs [data-tab]').forEach(b=>b.onclick=()=>{ closeGame(); msg($('#pickMsg')); showTab(b.dataset.tab); });
 
@@ -396,12 +424,29 @@ const bar=(n,of)=>`<div class="bar" title="${AR(n)} من ${AR(of)}"><i style="wi
 async function readProgress(sid){ const out={}; const docs=await limit(Promise.all(Object.keys(GAMEKEYS).map(g=>db.doc(`students/${sid}/progress/${g}`).get())),20000); docs.forEach(d=>{ if(d.exists) out[d.id]=(d.data().data)||{}; }); return out; }
 
 /* ---------- teacher ---------- */
-// the students tab: small cards (names only, so it opens fast); the full progress table lives in its own tab
+// every student the page knows about: name, photo, linked parents (filled by the students, parents and children lists)
+const STU={};
+const phHTML=(id,photo)=>{ const a=avatarOf(id||'guest'); return photo?`<img class="ph" src="${photo}" alt="">`:`<span class="ph" style="--c:${a.c}">${a.e}</span>`; };
+function setPlayerAv(){ const el=$('#pAv'); if(!el||!player) return; const s=STU[player.sid], a=avatarOf(player.sid||'guest'); if(s&&s.photo){ el.innerHTML=`<img class="ph" src="${s.photo}" alt="">`; el.style.background='none'; } else { el.textContent=a.e; el.style.background=''; el.style.setProperty('--c',a.c); } }
+async function fetchMyStudents(){ const qs=await limit(db.collection('students').where(me.teacher?'teacherUid':'parentUids',me.teacher?'==':'array-contains',me.uid).get(),20000);
+ return qs.docs.map(d=>{ const x=d.data(), r={id:d.id,name:x.name,photo:x.photo||'',parents:(x.parentUids||[]).length}; STU[d.id]=r; return r; }).sort((a,b)=>a.name.localeCompare(b.name,'ar')); }
+// the students tab: one row each, the photo on the right of the name, the buttons on the left
 async function loadStudents(){ const box=$('#sList'); box.innerHTML='<div class="spin"></div>';
- try{ const qs=await limit(db.collection('students').where('teacherUid','==',me.uid).get(),20000); const rows=qs.docs.map(d=>({id:d.id,name:d.data().name,parents:(d.data().parentUids||[]).length})).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
-  box.innerHTML=rows.length?rows.map(r=>{ const a=avatarOf(r.id), on=player&&player.sid===r.id; return `<div class="scard${on?' on':''}"><span class="av" style="--c:${a.c}">${a.e}</span><div class="nm"><b>${esc(r.name)}</b><small>${on?'يلعب الآن':r.parents?`مرتبط بـ ${AR(r.parents)} ولي أمر`:`🔗 <span dir="ltr" style="white-space:nowrap">${fmtCode(r.id)}</span>`}</small></div><div class="acts"><button class="btn sm primary" data-play="${r.id}" data-name="${esc(r.name)}" title="العب باسم ${esc(r.name)}">▶</button><button class="btn sm" data-copy="${r.id}" title="نسخ رمز الدعوة لولي الأمر">🔗</button><button class="btn sm danger" data-del="${r.id}" data-name="${esc(r.name)}" title="حذف">🗑</button></div></div>`; }).join(''):'<p class="note">أضف طلابك ليظهروا هنا. لكل طالب رمز دعوة ترسله لولي أمره ليتابع تقدّمه من البيت.</p>';
-  if(!rows.length) $('.addbox').open=true;
+ try{ const rows=await fetchMyStudents();
+  box.innerHTML=rows.length?rows.map(r=>{ const on=player&&player.sid===r.id; return `<div class="scard${on?' on':''}">${phHTML(r.id,r.photo)}<div class="nm"><b>${esc(r.name)}</b><small>${on?'🎮 يلعب الآن':r.parents?`👨‍👩‍👧 مرتبط بـ ${AR(r.parents)} ولي أمر`:'لم يرتبط ولي أمر بعد'}</small></div><div class="acts"><button class="btn sm primary" data-play="${r.id}" data-name="${esc(r.name)}">▶ العب</button><button class="btn sm" data-photo="${r.id}" title="صورة الطالب">📷 الصورة</button><button class="btn sm danger" data-del="${r.id}" data-name="${esc(r.name)}" title="حذف الطالب">🗑</button></div></div>`; }).join(''):'<p class="note">أضف طلابك ليظهروا هنا.</p>';
+  if(!rows.length) $('.addbox').open=true; setPlayerAv();
  }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
+// the student's photo: made small (a square of 160 px) and kept in the student's own record, seen only by the teacher and the linked parents
+let photoFor=null;
+function squareJPEG(file,size){ return new Promise((ok,no)=>{ const im=new Image(), u=URL.createObjectURL(file); im.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=size; const x=c.getContext('2d'), s=Math.min(im.width,im.height); x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,size,size); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg',.82)); }; im.onerror=()=>{ URL.revokeObjectURL(u); no(new Error('img')); }; im.src=u; }); }
+$('#photoIn').addEventListener('change',async e=>{ const f=e.target.files[0], sid=photoFor; e.target.value=''; if(!f||!sid) return;
+ try{ const ph=await squareJPEG(f,160); await limit(db.doc('students/'+sid).update({photo:ph}),15000); if(STU[sid]) STU[sid].photo=ph; msg($('#addMsg'),'حُفظت صورة الطالب ✅',true); setPlayerAv(); loadStudents(); }catch(err){ msg($('#addMsg'),'تعذّر حفظ الصورة: '+errText(err)); } });
+// the parents tab: the joining code of each student, and a ready WhatsApp message
+async function loadParents(){ const box=$('#pList'); box.innerHTML='<div class="spin"></div>';
+ try{ const rows=await fetchMyStudents();
+  box.innerHTML=rows.length?rows.map(r=>`<div class="scard">${phHTML(r.id,r.photo)}<div class="nm"><b>${esc(r.name)}</b><small>رمز الربط: <span dir="ltr" style="white-space:nowrap;font-weight:800;color:var(--gold)">${fmtCode(r.id)}</span> · ${r.parents?`مرتبط بـ ${AR(r.parents)} ولي أمر ✅`:'لم يرتبط أحد بعد'}</small></div><div class="acts"><button class="btn sm" data-copy="${r.id}">🔗 نسخ الرمز</button><a class="btn sm primary" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`السلام عليكم ورحمة الله، هذا رمز ربط الطالب ${r.name} في منصة التعلم باللعب: ${fmtCode(r.id)}\nافتح الموقع https://taalum-bil-laib.github.io ثم أنشئ حساب ولي أمر، واكتب الرمز في «ربط طفل جديد» لتتابع تقدّمه وشواهده.`)}">📲 واتساب</a></div></div>`).join(''):'<p class="note">أضف طلابك أولًا من تبويب الطلاب.</p>';
+ }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
+$('#pList').addEventListener('click',async e=>{ const c=e.target.closest('[data-copy]'); if(!c) return; const t='رمز الدعوة لمنصة التعلم باللعب: '+fmtCode(c.dataset.copy); try{ await navigator.clipboard.writeText(t); msg($('#parMsg'),'نُسخ الرمز: '+fmtCode(c.dataset.copy),true); }catch(_){ msg($('#parMsg'),'الرمز: '+fmtCode(c.dataset.copy),true); } });
 const loadTeacher=()=>tab==='progress'?loadProgress():loadStudents();
 async function loadProgress(){ const tb=$('#tBody'); tb.innerHTML='<tr><td colspan="17"><div class="spin"></div></td></tr>';
  try{ const qs=await limit(db.collection('students').where('teacherUid','==',me.uid).get(),20000); const rows=await Promise.all(qs.docs.map(async d=>{ const st=d.data(); const pr=await readProgress(d.id).catch(()=>({})); return {id:d.id,name:st.name,parents:(st.parentUids||[]).length,s:summarize(pr)}; }));
@@ -415,10 +460,12 @@ $('#fAdd').addEventListener('submit',async e=>{ e.preventDefault(); const name=$
  try{ const id=genCode(10); await limit(db.doc('students/'+id).set({name,teacherUid:me.uid,parentUids:[],createdAt:TS()}),15000); $('#inStudent').value=''; msg($('#addMsg'),`أُضيف ${name}. رمز الدعوة لولي أمره: ${fmtCode(id)}`,true); loadTeacher(); }catch(err){ msg($('#addMsg'),errText(err)); }
  $('#btnAdd').disabled=false; });
 $('#btnRefresh').onclick=()=>loadStudents(); $('#btnRefresh2').onclick=()=>loadProgress();
-const onStudentClick=async e=>{ const c=e.target.closest('[data-copy]'), p=e.target.closest('[data-play]'), d=e.target.closest('[data-del]');
+const onStudentClick=async e=>{ const c=e.target.closest('[data-copy]'), p=e.target.closest('[data-play]'), d=e.target.closest('[data-del]'), ph=e.target.closest('[data-photo]');
+ if(ph){ photoFor=ph.dataset.photo; $('#photoIn').click(); return; }
  if(c){ const old=c.textContent, t='رمز الدعوة لمنصة التعلم باللعب: '+fmtCode(c.dataset.copy); try{ await navigator.clipboard.writeText(t); c.textContent='✓'; msg($('#addMsg'),'نُسخ رمز الدعوة: '+fmtCode(c.dataset.copy),true); }catch(_){ msg($('#addMsg'),'رمز الدعوة: '+fmtCode(c.dataset.copy),true); } setTimeout(()=>c.textContent=old,2000); }
  if(p) startPlayer({sid:p.dataset.play,name:p.dataset.name});
- if(d){ if(await ask('حذف '+d.dataset.name+'؟','سيُحذف الطالب وكل تقدّمه، ولن يستطيع ولي الأمر رؤيته بعد ذلك. لا يمكن التراجع.')){ try{ for(const g of Object.keys(GAMEKEYS)) await db.doc(`students/${d.dataset.del}/progress/${g}`).delete(); await db.doc('students/'+d.dataset.del).delete(); if(player&&player.sid===d.dataset.del){ await stopPlayer(); try{ localStorage.removeItem(lastKey()); }catch(_){} } loadTeacher(); }catch(err){ alertMsg(errText(err)); } } } };
+ if(d){ if(await ask('حذف '+d.dataset.name+'؟','سيُحذف الطالب وكل تقدّمه وشواهده، ولن يستطيع ولي الأمر رؤيته بعد ذلك. لا يمكن التراجع.')){ try{ for(const g of Object.keys(GAMEKEYS)) await db.doc(`students/${d.dataset.del}/progress/${g}`).delete();
+   try{ const ev=await db.collection(`students/${d.dataset.del}/evidence`).get(); for(const x of ev.docs){ await db.doc(`students/${d.dataset.del}/evidenceImg/${x.id}`).delete(); await x.ref.delete(); } }catch(_){} await db.doc('students/'+d.dataset.del).delete(); if(player&&player.sid===d.dataset.del){ await stopPlayer(); try{ localStorage.removeItem(lastKey()); }catch(_){} } loadTeacher(); }catch(err){ alertMsg(errText(err)); } } } };
 $('#tBody').addEventListener('click',onStudentClick); $('#sList').addEventListener('click',onStudentClick);
 function ask(t,x){ return new Promise(res=>{ $('#cTitle').textContent=t; $('#cText').textContent=x; $('#confirmBox').hidden=false; $('#cNo').focus(); $('#cYes').onclick=()=>{ $('#confirmBox').hidden=true; res(true); }; $('#cNo').onclick=()=>{ $('#confirmBox').hidden=true; res(false); }; }); }
 function alertMsg(t){ msg($('#addMsg'),t); }
@@ -428,7 +475,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 async function loadParent(){ const box=$('#parentKids'); box.innerHTML='<div class="spin"></div>';
  try{ const qs=await limit(db.collection('students').where('parentUids','array-contains',me.uid).get(),20000); $('#parentEmpty').hidden=qs.size>0;
   const cards=await Promise.all(qs.docs.map(async d=>{ const st=d.data(); const s=summarize(await readProgress(d.id).catch(()=>({}))); const a=avatarOf(d.id);
-   return `<button class="kid" data-play="${d.id}" data-name="${esc(st.name)}" style="--c:${a.c}"><span class="av">${a.e}</span><b>${esc(st.name)}</b><small>🦁 ${AR(s.huroof)}/٢٨ حرفًا · 🏅 ${AR(s.medals)}</small><span class="btn sm primary">▶ العب</span></button>`; }));
+   STU[d.id]={id:d.id,name:st.name,photo:st.photo||'',parents:(st.parentUids||[]).length};
+   return `<button class="kid" data-play="${d.id}" data-name="${esc(st.name)}" style="--c:${a.c}">${phHTML(d.id,st.photo)}<b>${esc(st.name)}</b><small>🦁 ${AR(s.huroof)}/٢٨ حرفًا · 🏅 ${AR(s.medals)}</small><span class="btn sm primary">▶ العب</span></button>`; }));
   box.innerHTML=cards.join(''); }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
 $('#parentKids').addEventListener('click',e=>{ const p=e.target.closest('[data-play]'); if(p) startPlayer({sid:p.dataset.play,name:p.dataset.name}); });
 $('#fLink').addEventListener('submit',async e=>{ e.preventDefault(); const code=normCode($('#inLink').value); const m=$('#linkMsg'); if(code.length<10){ msg(m,'الرمز قصير. اكتبه كما أرسله المعلم.'); return; } $('#btnLink').disabled=true;
@@ -470,7 +518,7 @@ async function startPlayer(p){ await stopPlayer(); view('vLoading');
  try{ if(p.guest){ for(const k of ALLKEYS){ const v=localStorage.getItem('guest_'+k); if(v!=null) localStorage.setItem(k,v); else localStorage.removeItem(k); } lastSaved={}; }
   else { clearKeys(); const pr=await readProgress(p.sid); for(const g in pr) for(const k in pr[g]) if(GAMEKEYS[g]&&GAMEKEYS[g].includes(k)) localStorage.setItem(k,pr[g][k]); lastSaved={}; for(const g in GAMEKEYS) lastSaved[g]=JSON.stringify(snapshot(g)); }
  }catch(e){ console.error('[huroof] startPlayer',e); if(me) home(); else view('vAuth'); setTimeout(()=>{ const t='تعذّر فتح ملف الطالب: '+errText(e); if(me&&!me.teacher) msg($('#linkMsg'),t); else alertMsg(t); },300); return; }
- player=p; const a=avatarOf(p.sid||'guest'); $('#pAv').textContent=a.e; $('#pAv').style.setProperty('--c',a.c); $('#pName').textContent=p.name; setSync(p.guest?'يُحفظ على هذا الجهاز فقط':'☁️ متصل: التقدّم يُحفظ في السحابة',!p.guest); showHubProgress(); if(me&&!p.guest){ try{ localStorage.setItem(lastKey(),JSON.stringify({sid:p.sid,name:p.name})); }catch(e){} } if(me) showTab('games'); else view('vHub');
+ player=p; setPlayerAv(); $('#pName').textContent=p.name; setSync(p.guest?'يُحفظ على هذا الجهاز فقط':'☁️ متصل: التقدّم يُحفظ في السحابة',!p.guest); showHubProgress(); if(me&&!p.guest){ try{ localStorage.setItem(lastKey(),JSON.stringify({sid:p.sid,name:p.name})); }catch(e){} } if(me) showTab('games'); else view('vHub');
  if(!p.guest) syncTimer=setInterval(syncNow,6000); }
 function setSync(t,on){ const s=$('#syncState'); s.textContent=t; s.classList.toggle('on',!!on); }
 async function syncNow(){ if(!player||player.guest) return; const jobs=[]; for(const g in GAMEKEYS){ const snap=snapshot(g), js=JSON.stringify(snap); if(js!==lastSaved[g]){ lastSaved[g]=js; jobs.push(db.doc(`students/${player.sid}/progress/${g}`).set({data:snap,updatedAt:TS()}).catch(e=>{ lastSaved[g]=null; setSync('⚠️ لم يُحفظ آخر تقدّم، سنحاول مرة أخرى',false); })); } }
@@ -517,7 +565,7 @@ const gKey=()=>curCard?(curCard.dataset.game+(curCard.dataset.u?':'+curCard.data
 const goalOf=k=>{ try{ return localStorage.getItem('ev_goal_'+k)||GOALS[k]||''; }catch(e){ return GOALS[k]||''; } };
 const H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
 function loadIn(w,src){ return new Promise((ok,no)=>{ if(w.html2canvas) return ok(); const s=w.document.createElement('script'); s.src=src; s.onload=()=>ok(); s.onerror=()=>no(new Error('h2c')); w.document.head.appendChild(s); }); }
-let evShot=null, evInfo=null, evCanvas=null;
+let evShot=null, evInfo=null, evCanvas=null, evPh=null;
 async function takeShot(){ const f=$('#gameFrame'), w=f.contentWindow, d=f.contentDocument;
  if(!w||w.innerWidth<100||w.innerHeight<100) throw new Error('no size'); // a hidden or collapsed window has nothing to photograph (drawing it can freeze the page)
  // a 3D game draws on a canvas that can only be read right after drawing: ask the game for a fresh frame first
@@ -536,7 +584,7 @@ function compose(){ const shot=evShot, I=evInfo, W=shot.width, s=W/1100, pad=28*
  const H0=Math.round((86+lines.length*40+46)*s); const c=document.createElement('canvas'); c.width=W; c.height=shot.height+H0; const x=c.getContext('2d');
  const g=x.createLinearGradient(0,0,0,H0); g.addColorStop(0,'#0a1030'); g.addColorStop(1,'#24307a'); x.fillStyle=g; x.fillRect(0,0,W,H0); x.fillStyle='#ffc83a'; x.fillRect(0,H0-5*s,W,5*s);
  x.direction='rtl'; x.textAlign='right'; x.textBaseline='alphabetic';
- x.fillStyle='#ffc83a'; x.font=`800 ${46*s}px "Lalezar","Baloo Bhaijaan 2", Tahoma, sans-serif`; x.fillText('الطالب: '+I.name,x0,64*s);
+ x.fillStyle='#ffc83a'; x.font=`800 ${46*s}px "Lalezar","Baloo Bhaijaan 2", Tahoma, sans-serif`; let nx=x0; if(evPh){ const ps=74*s, px=W-pad-ps, py=12*s; x.save(); x.beginPath(); x.arc(px+ps/2,py+ps/2,ps/2,0,Math.PI*2); x.closePath(); x.clip(); x.drawImage(evPh,px,py,ps,ps); x.restore(); x.strokeStyle='#ffc83a'; x.lineWidth=3*s; x.beginPath(); x.arc(px+ps/2,py+ps/2,ps/2,0,Math.PI*2); x.stroke(); nx=px-14*s; } x.fillText('الطالب: '+I.name,nx,64*s);
  x.fillStyle='#ffffff'; x.font=fGoal; lines.forEach((l,k)=>x.fillText(l,x0,(64+46+k*40)*s));
  x.fillStyle='#b9c0ea'; x.font=`600 ${22*s}px "Baloo Bhaijaan 2", Tahoma, sans-serif`; x.fillText([I.game+(I.act?' — '+I.act:''),I.date,I.by].filter(Boolean).join('   ·   '),x0,H0-20*s);
  if(LOGO){ const lh=Math.min(H0-30*s,110*s), lw=lh*LOGO.width/LOGO.height; x.drawImage(LOGO,pad,(H0-lh)/2-2*s,lw,lh); }
@@ -546,7 +594,7 @@ const evBlob=()=>new Promise(r=>evCanvas.toBlob(r,'image/jpeg',.92));
 $('#gameSnap').onclick=async()=>{ const b=$('#gameSnap'); if(b.classList.contains('busy')) return; b.classList.add('busy');
  try{ const k=gKey(), now=new Date();
   evInfo={name:(player&&player.name)||'—',game:curCard?curCard.querySelector('h3').textContent.trim():'',act:actName(),date:now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{year:'numeric',month:'long',day:'numeric'})+' ('+now.toLocaleDateString('ar-EG',{year:'numeric',month:'numeric',day:'numeric'})+')',by:me&&me.teacher?'المعلم: '+me.name:''};
-  evShot=await takeShot(); const fl=document.createElement('div'); fl.className='evflash'; document.body.appendChild(fl); setTimeout(()=>fl.remove(),500);
+  evShot=await takeShot(); evPh=null; const sp=player&&STU[player.sid]; if(sp&&sp.photo){ evPh=await new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=sp.photo; }); } $('#evKeep').hidden=!(me&&player&&!player.guest); msg($('#evMsg')); const fl=document.createElement('div'); fl.className='evflash'; document.body.appendChild(fl); setTimeout(()=>fl.remove(),500);
   $('#evGoal').value=goalOf(k); compose(); $('#evShare').hidden=!(navigator.canShare&&navigator.share); $('#evBox').hidden=false; }
  catch(e){ console.warn('[evidence]',e); alert('تعذّر التقاط الصورة الآن. تأكد من الإنترنت ثم حاول مرة أخرى.'); }
  b.classList.remove('busy'); };
@@ -554,6 +602,36 @@ let evT=0; $('#evGoal').addEventListener('input',()=>{ clearTimeout(evT); evT=se
 $('#evSave').onclick=async()=>{ compose(); const bl=await evBlob(), u=URL.createObjectURL(bl), a=document.createElement('a'); a.href=u; a.download=evName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); };
 $('#evShare').onclick=async()=>{ compose(); try{ const f=new File([await evBlob()],evName(),{type:'image/jpeg'}); if(navigator.canShare({files:[f]})) await navigator.share({files:[f],title:'شاهد: '+evInfo.name}); }catch(e){} };
 $('#evClose').onclick=()=>{ $('#evBox').hidden=true; };
+// 📁 the evidence log: each photo goes into the student's record in the cloud (a small picture for the list, the full one apart)
+function jpegUnder(canvas,maxW,maxBytes){ let w=Math.min(maxW,canvas.width), q=.78, out='';
+ for(let k=0;k<8;k++){ const c=document.createElement('canvas'); c.width=w; c.height=Math.round(canvas.height*w/canvas.width); c.getContext('2d').drawImage(canvas,0,0,c.width,c.height); out=c.toDataURL('image/jpeg',q); if(out.length<maxBytes) return out; if(q>.55) q-=.1; else w=Math.round(w*.8); }
+ return out; }
+$('#evKeep').onclick=async()=>{ const b=$('#evKeep'); if(!player||player.guest||!me) return; b.disabled=true; msg($('#evMsg'),'جارٍ الحفظ في سجل الشواهد…',true);
+ try{ compose(); const id=Date.now().toString(36)+genCode(4), img=jpegUnder(evCanvas,1100,850000), thumb=jpegUnder(evCanvas,320,60000);
+  await limit(db.doc(`students/${player.sid}/evidenceImg/${id}`).set({img}),25000);
+  await limit(db.doc(`students/${player.sid}/evidence/${id}`).set({at:Date.now(),game:evInfo.game||'',act:evInfo.act||'',goal:$('#evGoal').value.trim(),date:evInfo.date||'',by:me.name||'',thumb}),20000);
+  msg($('#evMsg'),'✅ حُفظ الشاهد في سجل '+player.name+'. تجده في تبويب «سجل الشواهد».',true); }
+ catch(e){ msg($('#evMsg'),'تعذّر الحفظ في السجل: '+errText(e)+'. يمكنك حفظه في الجهاز.'); }
+ b.disabled=false; };
+async function loadEvidenceTab(){ const sel=$('#evStudent'), grid=$('#evGrid'); grid.innerHTML='<div class="spin"></div>';
+ try{ const rows=Object.keys(STU).length?Object.values(STU).sort((a,b)=>a.name.localeCompare(b.name,'ar')):await fetchMyStudents();
+  if(!rows.length){ sel.innerHTML=''; grid.innerHTML='<p class="note">لا يوجد طلاب بعد.</p>'; return; }
+  const cur=sel.value||(player&&!player.guest&&STU[player.sid]?player.sid:rows[0].id); sel.innerHTML=rows.map(r=>`<option value="${r.id}"${r.id===cur?' selected':''}>${esc(r.name)}</option>`).join(''); loadEvidence(sel.value);
+ }catch(e){ grid.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
+let EVL=[];
+async function loadEvidence(sid){ const grid=$('#evGrid'); grid.innerHTML='<div class="spin"></div>';
+ try{ const qs=await limit(db.collection(`students/${sid}/evidence`).get(),20000); EVL=qs.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.at||0)-(a.at||0));
+  grid.innerHTML=EVL.length?EVL.map((v,i)=>`<button class="evc" data-ev="${i}"><img src="${v.thumb}" alt=""><b>${esc(v.game||'')}</b><small>${esc(v.goal||'')}</small><small>📅 ${esc(v.date||'')}</small></button>`).join(''):'<p class="note">لا توجد شواهد محفوظة لهذا الطالب بعد. التقطها أثناء اللعب بزر 📷 ثم اضغط «📁 حفظ في سجل الشواهد».</p>';
+ }catch(e){ grid.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
+$('#evStudent').onchange=e=>loadEvidence(e.target.value);
+let evOpen=null;
+$('#evGrid').addEventListener('click',async e=>{ const c=e.target.closest('[data-ev]'); if(!c) return; const v=EVL[+c.dataset.ev], sid=$('#evStudent').value; evOpen={v,sid};
+ $('#evvTitle').textContent=(STU[sid]?STU[sid].name+' — ':'')+(v.game||''); $('#evvMeta').textContent=[v.goal,v.date,v.by].filter(Boolean).join(' · '); $('#evvImg').src=v.thumb; $('#evvDel').hidden=!me.teacher; $('#evView').hidden=false;
+ try{ const d=await limit(db.doc(`students/${sid}/evidenceImg/${v.id}`).get(),20000); if(d.exists&&evOpen&&evOpen.v===v) $('#evvImg').src=d.data().img; }catch(_){} });
+$('#evvClose').onclick=()=>{ $('#evView').hidden=true; evOpen=null; };
+$('#evvSave').onclick=()=>{ if(!evOpen) return; const a=document.createElement('a'); a.href=$('#evvImg').src; a.download=`شاهد_${(STU[evOpen.sid]||{name:'طالب'}).name.replace(/\s+/g,'_')}_${(evOpen.v.game||'').replace(/\s+/g,'_')}_${new Date(evOpen.v.at||Date.now()).toISOString().slice(0,10)}.jpg`; document.body.appendChild(a); a.click(); a.remove(); };
+$('#evvDel').onclick=async()=>{ if(!evOpen) return; const {v,sid}=evOpen; $('#evView').hidden=true; if(!await ask('حذف هذا الشاهد؟','سيُحذف من سجل الطالب نهائيًا. لا يمكن التراجع.')) { $('#evView').hidden=false; return; }
+ try{ await db.doc(`students/${sid}/evidenceImg/${v.id}`).delete(); await db.doc(`students/${sid}/evidence/${v.id}`).delete(); evOpen=null; loadEvidence(sid); }catch(err){ alert('تعذّر الحذف: '+errText(err)); } };
 // «الوضع الخفيف» for an old device: remembered on this device only, read by every 3D game when it opens
 (function(){ const b=$('#btnLite'); const on=()=>{ try{ return localStorage.getItem('huroof_lite')==='1'; }catch(e){ return false; } }; const show=()=>{ b.textContent=on()?'⚡ الوضع الخفيف: يعمل':'⚡ الوضع الخفيف: متوقف'; b.setAttribute('aria-pressed',String(on())); }; show();
  b.onclick=()=>{ try{ if(on()) localStorage.removeItem('huroof_lite'); else localStorage.setItem('huroof_lite','1'); }catch(e){} show(); }; })();
