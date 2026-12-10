@@ -37,7 +37,7 @@ button,input{font-family:var(--body);color:inherit}
 .heroLogo{--b:130px;box-shadow:0 0 0 4px rgba(255,200,58,.7),0 10px 30px rgba(0,0,0,.35)}
 .sch{display:block;font-size:14px;color:var(--muted);font-weight:700}
 /* the public platform (window.HUROOF_PUBLIC): nothing of the school, and the Arabic reading columns it does not have */
-.pub .schoolbox,.pub .sch,.pub .sup,.pub .credits{display:none!important}
+.pub .schoolbox,.pub .sch,.pub .sup,.pub .credits,.noclaim #adminClaim{display:none!important}
 .pub #tProgress th:nth-child(n+4):nth-child(-n+8),.pub #tProgress td:nth-child(n+4):nth-child(-n+8){display:none}
 .credits{text-align:center;color:var(--muted);font-size:14px;line-height:1.8;padding-top:6px}
 .credits b{color:var(--ink)}
@@ -332,6 +332,9 @@ td b{font-size:17px}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const AR=n=>Number(n).toLocaleString('ar-EG');
 const VERSION=window.HUROOF_VERSION||'1';
+// the box that turns on admin rights shows only when the page is opened with the owner's link (…/?modir); teachers never see it
+try{ if(new URLSearchParams(location.search).has('modir')) sessionStorage.setItem('modir','1'); }catch(e){}
+if(!(function(){ try{ return sessionStorage.getItem('modir')==='1'; }catch(e){ return false; } })()) document.documentElement.classList.add('noclaim');
 // the public platform: chosen games only, open sign-up for teachers (no school code), no school name or logo
 const PUB=!!window.HUROOF_PUBLIC, PUBGAMES=['huroof','math1','math2','math3','num','math4','math5','math6','math7','math8','math9','math10','math11','math12','math13','math14','math15','math16','math17','math18','math19','math20'];
 if(PUB){ document.body.classList.add('pub'); $$('.brand .logo').forEach(e=>e.hidden=false);
