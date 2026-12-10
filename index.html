@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <!-- © ٢٠٢٦ أحمد حازم عبد الله — جميع الحقوق محفوظة. لا يجوز نسخ أو استخدام أو إعادة نشر أي جزء من هذه المنصة أو ألعابها أو محتواها دون إذن مسبق من صاحبها. -->
 <html lang="ar" dir="rtl">
 <head>
@@ -36,6 +36,9 @@ button,input{font-family:var(--body);color:inherit}
 .byline b{color:var(--ink)}
 .heroLogo{--b:130px;box-shadow:0 0 0 4px rgba(255,200,58,.7),0 10px 30px rgba(0,0,0,.35)}
 .sch{display:block;font-size:14px;color:var(--muted);font-weight:700}
+/* the public platform (window.HUROOF_PUBLIC): nothing of the school, and the Arabic reading columns it does not have */
+.pub .schoolbox,.pub .sch,.pub .sup,.pub .credits{display:none!important}
+.pub #tProgress th:nth-child(n+4):nth-child(-n+8),.pub #tProgress td:nth-child(n+4):nth-child(-n+8){display:none}
 .credits{text-align:center;color:var(--muted);font-size:14px;line-height:1.8;padding-top:6px}
 .credits b{color:var(--ink)}
 .copyright{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;padding:10px 14px 18px;border-top:1px solid var(--line);margin-top:4px}
@@ -164,14 +167,14 @@ td b{font-size:17px}
     <div class="brand"><span class="schoolbox"><img class="school" src="logo.png" alt="شعار مدارس الفيصلية الأهلية" onerror="this.parentElement.hidden=true;this.parentElement.nextElementSibling.hidden=false"></span><div class="logo" hidden>أ</div><div><b>التعلم باللعب</b><small class="sch">مدارس الفيصلية الأهلية</small></div></div>
     <div class="who" id="who" hidden><span id="whoName"></span><button class="btn sm" id="btnHome" hidden>🏠 الرئيسية</button><button class="btn sm" id="btnAdmin" hidden>🛡️ الإدارة</button><button class="btn sm" id="btnLogout">خروج</button></div>
   </header>
-  <p class="byline">إعداد المعلم: <b>أحمد حازم عبد الله</b> · تحت إشراف: <b>د. خالد محروس بكري</b></p>
+  <p class="byline">إعداد المعلم: <b>أحمد حازم عبد الله</b><span class="sup"> · تحت إشراف: <b>د. خالد محروس بكري</b></span></p>
   <nav class="ttabs" id="ttabs" role="tablist" hidden><button role="tab" data-tab="games">🎮 الألعاب</button><button role="tab" data-tab="students" id="tabStudents">👥 الطلاب</button><button role="tab" data-tab="evidence">📁 سجل الشواهد</button><button role="tab" data-tab="parents" id="tabParents">👨‍👩‍👧 أولياء الأمور</button><button role="tab" data-tab="progress" id="tabProgress">📊 تقدّم الطلاب</button></nav>
 
   <div id="vLoading"><div class="spin" role="status" aria-label="جارٍ التحميل"></div><div class="panel slow" id="slowBox" hidden><p>التحميل تأخر، وقد يكون الإنترنت ضعيفًا الآن.</p><p style="margin-top:12px"><button class="btn primary" onclick="location.reload()">🔄 حاول مرة أخرى</button></p></div></div>
 
   <!-- sign in / sign up -->
   <section id="vAuth" hidden>
-    <div class="hero"><span class="schoolbox heroLogo"><img class="school" src="logo.png" alt="شعار مدارس الفيصلية الأهلية" onerror="this.parentElement.hidden=true"></span><h1>التعلم باللعب</h1><p>ألعاب للغة العربية والرياضيات: الحروف والحركات والقراءة والفهم القرائي، والأرقام والمفاهيم الرياضية. يُحفظ تقدّم كل طالب في السحابة ويظهر على أي جهاز.</p></div>
+    <div class="hero"><span class="schoolbox heroLogo"><img class="school" src="logo.png" alt="شعار مدارس الفيصلية الأهلية" onerror="this.parentElement.hidden=true"></span><h1>التعلم باللعب</h1><p id="heroText">ألعاب للغة العربية والرياضيات: الحروف والحركات والقراءة والفهم القرائي، والأرقام والمفاهيم الرياضية. يُحفظ تقدّم كل طالب في السحابة ويظهر على أي جهاز.</p></div>
     <div class="auth panel form">
       <div class="tabs" role="tablist"><button role="tab" id="tabIn" aria-selected="true">تسجيل الدخول</button><button role="tab" id="tabUp" aria-selected="false">حساب جديد</button></div>
       <form id="fAuth" class="form" novalidate>
@@ -304,6 +307,7 @@ td b{font-size:17px}
         <button class="game" data-game="math17" style="--a:#e09a00;--b:#1e6fd9"><span class="ic">🟨</span><h3>العشرات والآحاد</h3><p>الأعداد من ٢١ إلى ٥٠ بعصي الخرز الذهبية: اصنع العدد، واقرأه، ولوحة الأعداد.</p><span class="pr" data-pr="math17"></span></button>
         <button class="game" data-game="math18" style="--a:#26a69a;--b:#ffb300"><span class="ic">🐍</span><h3>ثعبان العشرة</h3><p>جمع ناتجه أكبر من ١٠ بلعبة الثعبان من مونتسوري: عُدّ حتى عشرة، ونكمل العشرة.</p><span class="pr" data-pr="math18"></span></button>
         <button class="game" data-game="math19" style="--a:#2e9d3a;--b:#e53935"><span class="ic">🧮</span><h3>خرز الجمع والطرح</h3><p>جمع وطرح عددين من رقمين بالخرز الذهبي، والمسألة العمودية: الآحاد أولًا ثم العشرات.</p><span class="pr" data-pr="math19"></span></button>
+        <button class="game" data-game="math20" style="--a:#e09a00;--b:#2e9d3a"><span class="ic">🔁</span><h3>الجمع بالحمل</h3><p>عشر خرزات تصبح عصا عشرة نحملها إلى العشرات، ثم المسألة العمودية بالحمل.</p><span class="pr" data-pr="math20"></span></button>
       </div>
     </div>
   </section>
@@ -328,6 +332,14 @@ td b{font-size:17px}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const AR=n=>Number(n).toLocaleString('ar-EG');
 const VERSION=window.HUROOF_VERSION||'1';
+// the public platform: chosen games only, open sign-up for teachers (no school code), no school name or logo
+const PUB=!!window.HUROOF_PUBLIC, PUBGAMES=['huroof','math1','math2','math3','num','math4','math5','math6','math7','math8','math9','math10','math11','math12','math13','math14','math15','math16','math17','math18','math19','math20'];
+if(PUB){ document.body.classList.add('pub'); $$('.brand .logo').forEach(e=>e.hidden=false);
+ $('#heroText').textContent='ألعاب تعليمية ممتعة: مغامرات الحروف، والرياضيات من المفاهيم الأولى حتى الجمع والطرح. يُحفظ تقدّم كل طالب في السحابة ويظهر على أي جهاز.';
+ $$('.game').forEach(g=>{ if(!PUBGAMES.includes(g.dataset.game)) g.remove(); });
+ // a level left without games disappears; a section left with one level loses its level buttons
+ $$('.sectbox').forEach(box=>{ box.querySelectorAll('.games[data-lv]').forEach(gr=>{ if(!gr.querySelector('.game')){ const b=box.querySelector(`.lvbtn[data-lv="${gr.dataset.lv}"]`); if(b) b.remove(); gr.remove(); } }); const lv=box.querySelector('.lvls'); if(lv&&lv.querySelectorAll('.lvbtn').length<2) lv.hidden=true; });
+ const ar=$('.sectbtn[data-sect="ar"] small'); if(ar) ar.textContent='مغامرات الحروف'; }
 const VIEWS=['vLoading','vAuth','vParent','vTeacher','vHub','vAdmin','vEvidence'];
 // the waiting spinner never spins forever: after 20 s it offers a way forward
 let slowT=0;
@@ -351,14 +363,14 @@ const errText=e=>ERR[e&&e.code]||('حدث خطأ: '+((e&&e.message)||e));
 
 /* ---------- auth screen ---------- */
 let mode='in', role='parent', me=null;
-function setMode(m){ mode=m; $('#tabIn').setAttribute('aria-selected',String(m==='in')); $('#tabUp').setAttribute('aria-selected',String(m==='up')); $('#fName').hidden=m==='in'; $('#fRole').hidden=m==='in'; $('#fCode').hidden=m==='in'||role!=='teacher'; $('#passHint').hidden=m==='in'; $('#btnAuth').textContent=m==='in'?'دخول':'إنشاء الحساب'; $('#inPass').autocomplete=m==='in'?'current-password':'new-password'; msg($('#authErr')); msg($('#authOk')); }
+function setMode(m){ mode=m; $('#tabIn').setAttribute('aria-selected',String(m==='in')); $('#tabUp').setAttribute('aria-selected',String(m==='up')); $('#fName').hidden=m==='in'; $('#fRole').hidden=m==='in'; $('#fCode').hidden=PUB||m==='in'||role!=='teacher'; $('#passHint').hidden=m==='in'; $('#btnAuth').textContent=m==='in'?'دخول':'إنشاء الحساب'; $('#inPass').autocomplete=m==='in'?'current-password':'new-password'; msg($('#authErr')); msg($('#authOk')); }
 $('#tabIn').onclick=()=>setMode('in'); $('#tabUp').onclick=()=>setMode('up');
 $$('.role').forEach(b=>b.onclick=()=>{ role=b.dataset.role; $$('.role').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); setMode('up'); });
 $('#fAuth').addEventListener('submit',async e=>{ e.preventDefault(); const email=$('#inEmail').value.trim(), pass=$('#inPass').value, btn=$('#btnAuth'); msg($('#authErr')); btn.disabled=true;
  try{
   if(mode==='in'){ await auth.signInWithEmailAndPassword(email,pass); }
   else { const name=$('#inName').value.trim(); if(!name){ throw {message:'اكتب اسمك.'}; } const code=$('#inCode').value.trim().toUpperCase();
-   if(role==='teacher'&&!code) throw {message:'اكتب رمز المعلم.'};
+   if(role==='teacher'&&!code&&!PUB) throw {message:'اكتب رمز المعلم.'};
    signingUp=true; const cred=await auth.createUserWithEmailAndPassword(email,pass); await cred.user.updateProfile({displayName:name});
    if(role==='teacher'){ try{ await db.doc('teachers/'+cred.user.uid).set({code,name,createdAt:TS()}); }catch(err){ await cred.user.delete().catch(()=>{}); signingUp=false; throw {message:'رمز المعلم غير صحيح. لم يُنشأ الحساب.'}; } }
    else await db.doc('users/'+cred.user.uid).set({name,role:'parent',createdAt:TS()});
@@ -398,10 +410,10 @@ function showTab(t){ if(!me) return; if((t==='progress'||t==='parents')&&!me.tea
 $$('#ttabs [data-tab]').forEach(b=>b.onclick=()=>{ closeGame(); msg($('#pickMsg')); showTab(b.dataset.tab); });
 
 /* ---------- progress summaries ---------- */
-const GAMEKEYS={huroof:['huroof_progress'],ayn:['ayn_progress'],harakat:['hrk2_progress','hrk2_medals'],blend:['blend_progress','blend_medals'],math1:['math1_progress'],math2:['math2_progress'],math3:['math3_progress'],noor:['noor_progress','noor_medals'],fahm:['fahm_progress','fahm_medals'],num:['num_progress','num_medals'],math4:['math4_progress'],math5:['math5_progress'],math6:['math6_progress'],math7:['math7_progress'],math8:['math8_progress'],math9:['math9_progress'],math10:['math10_progress'],math11:['math11_progress'],math12:['math12_progress'],math13:['math13_progress'],math14:['math14_progress'],math15:['math15_progress'],math16:['math16_progress'],math17:['math17_progress'],math18:['math18_progress'],math19:['math19_progress']};
+const GAMEKEYS={huroof:['huroof_progress'],ayn:['ayn_progress'],harakat:['hrk2_progress','hrk2_medals'],blend:['blend_progress','blend_medals'],math1:['math1_progress'],math2:['math2_progress'],math3:['math3_progress'],noor:['noor_progress','noor_medals'],fahm:['fahm_progress','fahm_medals'],num:['num_progress','num_medals'],math4:['math4_progress'],math5:['math5_progress'],math6:['math6_progress'],math7:['math7_progress'],math8:['math8_progress'],math9:['math9_progress'],math10:['math10_progress'],math11:['math11_progress'],math12:['math12_progress'],math13:['math13_progress'],math14:['math14_progress'],math15:['math15_progress'],math16:['math16_progress'],math17:['math17_progress'],math18:['math18_progress'],math19:['math19_progress'],math20:['math20_progress']};
 // the reading lessons, shown on the hub unit by unit (lesson id, number of stages)
 const UNITS={fatha:[['fl',5],['fw',3],['fs',2]],kasra:[['kl',5],['fk',2],['kw',2],['ks',2]],damma:[['dl',5],['mx',2],['dw',2],['rv',2]],madd:[['ma',2],['my',2],['mw',2]],sukun:[['sk',3],['sh',2],['ss',1]],tanween:[['tn',3],['tx',2],['tw',2]]};
-const CPT=[['math4',3],['math5',3],['math6',3],['math7',4],['math8',5]], NUMG=[['math9',5],['math10',3],['math11',3],['math12',3],['math13',3],['math14',3],['math15',3],['math16',3],['math17',3],['math18',3],['math19',3]];
+const CPT=[['math4',3],['math5',3],['math6',3],['math7',4],['math8',5]], NUMG=[['math9',5],['math10',3],['math11',3],['math12',3],['math13',3],['math14',3],['math15',3],['math16',3],['math17',3],['math18',3],['math19',3],['math20',3]];
 const parse=v=>{ try{ return v?JSON.parse(v):null; }catch(e){ return null; } };
 function summarize(data){ // data: {game:{key:jsonString}}
  const g=k=>data[k]||{}; const s={};
@@ -444,7 +456,7 @@ $('#photoIn').addEventListener('change',async e=>{ const f=e.target.files[0], si
 // the parents tab: the joining code of each student, and a ready WhatsApp message
 async function loadParents(){ const box=$('#pList'); box.innerHTML='<div class="spin"></div>';
  try{ const rows=await fetchMyStudents();
-  box.innerHTML=rows.length?rows.map(r=>`<div class="scard">${phHTML(r.id,r.photo)}<div class="nm"><b>${esc(r.name)}</b><small>رمز الربط: <span dir="ltr" style="white-space:nowrap;font-weight:800;color:var(--gold)">${fmtCode(r.id)}</span> · ${r.parents?`مرتبط بـ ${AR(r.parents)} ولي أمر ✅`:'لم يرتبط أحد بعد'}</small></div><div class="acts"><button class="btn sm" data-copy="${r.id}">🔗 نسخ الرمز</button><a class="btn sm primary" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`السلام عليكم ورحمة الله، هذا رمز ربط الطالب ${r.name} في منصة التعلم باللعب: ${fmtCode(r.id)}\nافتح الموقع https://taalum-bil-laib.github.io ثم أنشئ حساب ولي أمر، واكتب الرمز في «ربط طفل جديد» لتتابع تقدّمه وشواهده.`)}">📲 واتساب</a></div></div>`).join(''):'<p class="note">أضف طلابك أولًا من تبويب الطلاب.</p>';
+  box.innerHTML=rows.length?rows.map(r=>`<div class="scard">${phHTML(r.id,r.photo)}<div class="nm"><b>${esc(r.name)}</b><small>رمز الربط: <span dir="ltr" style="white-space:nowrap;font-weight:800;color:var(--gold)">${fmtCode(r.id)}</span> · ${r.parents?`مرتبط بـ ${AR(r.parents)} ولي أمر ✅`:'لم يرتبط أحد بعد'}</small></div><div class="acts"><button class="btn sm" data-copy="${r.id}">🔗 نسخ الرمز</button><a class="btn sm primary" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`السلام عليكم ورحمة الله، هذا رمز ربط الطالب ${r.name} في منصة التعلم باللعب: ${fmtCode(r.id)}\nافتح الموقع ${location.origin} ثم أنشئ حساب ولي أمر، واكتب الرمز في «ربط طفل جديد» لتتابع تقدّمه وشواهده.`)}">📲 واتساب</a></div></div>`).join(''):'<p class="note">أضف طلابك أولًا من تبويب الطلاب.</p>';
  }catch(e){ box.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`; } }
 $('#pList').addEventListener('click',async e=>{ const c=e.target.closest('[data-copy]'); if(!c) return; const t='رمز الدعوة لمنصة التعلم باللعب: '+fmtCode(c.dataset.copy); try{ await navigator.clipboard.writeText(t); msg($('#parMsg'),'نُسخ الرمز: '+fmtCode(c.dataset.copy),true); }catch(_){ msg($('#parMsg'),'الرمز: '+fmtCode(c.dataset.copy),true); } });
 const loadTeacher=()=>tab==='progress'?loadProgress():loadStudents();
@@ -560,7 +572,7 @@ $('#stuckStay').onclick=()=>{ $('#gameStuck').hidden=true; };
 const GOALS={huroof:'أن يتعرف الطالب على الحرف وينطقه ويميّزه بين الحروف',ayn:'أن يحدد الطالب موضع الحرف في الكلمة (أولها، وسطها، آخرها)',harakat:'أن يقرأ الطالب الحرف بالحركات الثلاث (الفتحة، الضمة، الكسرة)',blend:'أن يقرأ الطالب كلمات بالفتحة بدمج مقاطعها',
  'noor:fatha':'أن يقرأ الطالب الحروف والكلمات والجمل بالفتحة','noor:kasra':'أن يقرأ الطالب الحروف والكلمات والجمل بالكسرة','noor:damma':'أن يقرأ الطالب الحروف والكلمات والجمل بالضمة ويميّز الحركات الثلاث','noor:madd':'أن يقرأ الطالب المدود بالألف والياء والواو','noor:sukun':'أن يقرأ الطالب كلمات فيها السكون والشدة','noor:tanween':'أن يقرأ الطالب كلمات فيها التنوين',fahm:'أن يفهم الطالب الجملة المقروءة ويجيب عنها',
  math1:'أن يميّز الطالب الألوان والأشكال الهندسية',math2:'أن يميّز الطالب بين الطويل والقصير',math3:'أن يميّز الطالب بين الكبير والصغير',math4:'أن يميّز الطالب بين الثقيل والخفيف',math5:'أن يميّز الطالب بين القريب والبعيد',math6:'أن يميّز الطالب الاتجاهات (فوق، تحت، أمام، خلف، يمين، يسار)',math7:'أن يصنّف الطالب الأشياء حسب اللون والشكل والحجم والنوع',math8:'أن يميّز الطالب النهار والليل وأيام الأسبوع والشهور الهجرية',
- num:'أن يتعرف الطالب على الأعداد من ١ إلى ١٠ ويقرأها',math9:'أن ينسخ الطالب الأعداد ويكتبها بمفرده',math10:'أن يقرأ الطالب ويكتب الأعداد من ١١ إلى ٢٠',math11:'أن يرتب الطالب الأعداد تصاعديًا وتنازليًا',math12:'أن يقارن الطالب بين الأعداد',math13:'أن يتعرف الطالب على الأعداد من ٠ إلى ١٠ ويميّز الزوجي والفردي',math14:'أن يعرف الطالب مكونات الأعداد',math15:'أن يعرف الطالب مفهوم الجمع ويجمع عددين ناتجهما أقل من ١٠',math16:'أن يعرف الطالب مفهوم الطرح ويطرح عددين ناتجهما أقل من ١٠',math17:'أن يقرأ الطالب ويكتب الأعداد من ٢١ إلى ٥٠ ويعرف الآحاد والعشرات',math18:'أن يجمع الطالب عددين ناتجهما أكبر من ١٠',math19:'أن يجمع الطالب ويطرح عددين من رقمين'};
+ num:'أن يتعرف الطالب على الأعداد من ١ إلى ١٠ ويقرأها',math9:'أن ينسخ الطالب الأعداد ويكتبها بمفرده',math10:'أن يقرأ الطالب ويكتب الأعداد من ١١ إلى ٢٠',math11:'أن يرتب الطالب الأعداد تصاعديًا وتنازليًا',math12:'أن يقارن الطالب بين الأعداد',math13:'أن يتعرف الطالب على الأعداد من ٠ إلى ١٠ ويميّز الزوجي والفردي',math14:'أن يعرف الطالب مكونات الأعداد',math15:'أن يعرف الطالب مفهوم الجمع ويجمع عددين ناتجهما أقل من ١٠',math16:'أن يعرف الطالب مفهوم الطرح ويطرح عددين ناتجهما أقل من ١٠',math17:'أن يقرأ الطالب ويكتب الأعداد من ٢١ إلى ٥٠ ويعرف الآحاد والعشرات',math18:'أن يجمع الطالب عددين ناتجهما أكبر من ١٠',math19:'أن يجمع الطالب ويطرح عددين من رقمين',math20:'أن يجمع الطالب عددين من رقمين مع الحمل'};
 const gKey=()=>curCard?(curCard.dataset.game+(curCard.dataset.u?':'+curCard.dataset.u:'')):'';
 const goalOf=k=>{ try{ return localStorage.getItem('ev_goal_'+k)||GOALS[k]||''; }catch(e){ return GOALS[k]||''; } };
 const H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
@@ -576,7 +588,7 @@ async function takeShot(){ const f=$('#gameFrame'), w=f.contentWindow, d=f.conte
   ignoreElements:e=>e.id==='touch'||e.classList&&e.classList.contains('evskip'),
   onclone:cd=>{ if(!gl) return; const c=cd.querySelector('canvas#gl')||cd.querySelector('canvas'); if(c){ const im=cd.createElement('img'); im.src=gl; im.style.cssText=c.style.cssText+';position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover'; c.replaceWith(im); } } }); }
 function actName(){ try{ const d=$('#gameFrame').contentDocument; for(const s of ['#goal span','#cQ','#iTitle','#hint']){ const e=d.querySelector(s); if(e&&e.offsetParent!==null&&e.textContent.trim()) return e.textContent.trim().slice(0,60); } }catch(e){} return ''; }
-let LOGO=null; (()=>{ const i=new Image(); i.onload=()=>LOGO=i; i.src='logo.png'; })();
+let LOGO=null; if(!PUB){ const i=new Image(); i.onload=()=>LOGO=i; i.src='logo.png'; }
 // the header band: student, objective, game and date, the school logo on the left
 function compose(){ const shot=evShot, I=evInfo, W=shot.width, s=W/1100, pad=28*s, x0=W-pad; const goal=$('#evGoal').value.trim();
  const tmp=document.createElement('canvas').getContext('2d'); const fGoal=`700 ${30*s}px "Baloo Bhaijaan 2", Tahoma, sans-serif`; tmp.font=fGoal; const lines=[]; let cur='';
