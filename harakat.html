@@ -88,6 +88,12 @@ i.ps svg{width:20px;height:20px}
 .lt{display:flex;flex-direction:column;align-items:center;padding:8px 4px 6px;border-radius:18px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);cursor:pointer}
 .lt b{font-family:var(--display);font-size:46px;font-weight:400;line-height:1.2}
 .lt.mix b{font-size:26px;padding-block:12px}
+.lt.mine b{font-size:22px;padding-block:8px}.lt.mine small.ls{font-family:var(--display);font-size:18px;letter-spacing:2px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lt.sel{border-color:#ffc83a;background:rgba(255,200,58,.25);box-shadow:0 0 0 3px #ffc83a}.picking .lt:not(.mix):not(.mine){border-style:dashed}.picking .lt.mix,.picking .lt.mine{opacity:.35;pointer-events:none}
+.hmodes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;font-weight:800}
+.hmodes button{font:inherit;font-weight:800;padding:6px 14px;border-radius:999px;border:2px solid var(--c);background:transparent;color:inherit;cursor:pointer}.hmodes button b{font-family:var(--display);font-size:22px;font-weight:400}
+.hmodes button[aria-pressed="true"]{background:var(--c);color:#fff}
+.setbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}#selNote{font-weight:700;opacity:.85}
 .stars{font-size:14px;letter-spacing:2px;color:rgba(255,255,255,.3)}
 .stars b{color:var(--gold);font-weight:400}
 /* HUD */
@@ -162,6 +168,8 @@ i.ps svg{width:20px;height:20px}
 <section id="pick" class="screen dim" hidden dir="rtl">
   <div class="wrap panel">
     <div class="head"><h2>اختر الحرف</h2><button class="btn sm" data-act="back"><i class="ps" data-b="o"></i>رجوع</button></div>
+    <div class="hmodes" id="hmodes"><span>الحركة:</span><button data-hm="fa" style="--c:var(--fa)">فتحة فقط <b>بَ</b></button><button data-hm="da" style="--c:var(--da)">ضمة فقط <b>بُ</b></button><button data-hm="ka" style="--c:var(--ka)">كسرة فقط <b>بِ</b></button><button data-hm="all" style="--c:#8e6bd8">الثلاث معًا</button></div>
+    <div class="setbar"><button class="btn sm" id="selBtn">✏️ اختر حروفًا للطالب</button><span id="selNote"></span><button class="btn sm primary" id="selGo" hidden>▶ ابدأ بالحروف المختارة</button></div>
     <div class="grid" id="pgrid"></div>
   </div>
 </section>
@@ -288,7 +296,21 @@ function moveFocus(dx,dy){ const bs=visibleButtons(); if(!bs.length) return; con
 function toast(t){ const e=$('#toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>e.hidden=true,2600); }
 const starsHTML=n=>[0,1,2].map(i=>i<n?'<b>★</b>':'★').join('');
 function selectHero(k,quiet){ chosen=k; store.set('hero',k); $$('.hcard').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.pick===k))); showcaseJump=k; showcaseT=0; if(!quiet){ Snd.play('swap'); Speech.say(H[k].n+'. '+['بَ','بُ','بِ'][H[k].k],.75); } }
-function openPick(){ $('#pgrid').innerHTML=`<button class="lt mix" data-letter="*"><b>كل الحروف</b><small class="stars">${starsHTML(PR['*']||0)}</small></button>`+LETTERS.map(L=>`<button class="lt" data-letter="${L}" aria-label="حرف ${L}"><b>${L}</b><small class="stars">${starsHTML(PR[L]||0)}</small></button>`).join(''); show('pick'); }
+// which haraka is practised (one alone, or the three together) and the teacher's own letter set for this student
+let HMODE=store.get('hmode','all'), MYSET=store.get('myset',[]), picking=false, draft=[];
+if(!['fa','da','ka','all'].includes(HMODE)) HMODE='all'; MYSET=MYSET.filter(L=>LETTERS.includes(L));
+const PK=L=>HMODE==='all'?L:L+'_'+HMODE;   // stars are kept separately for each haraka
+function openPick(){ const g=$('#pgrid'); g.classList.toggle('picking',picking);
+ g.innerHTML=`<button class="lt mix" data-letter="*"><b>كل الحروف</b><small class="stars">${starsHTML(PR[PK('*')]||0)}</small></button>`
+  +(MYSET.length?`<button class="lt mix mine" data-letter="#"><b>حروف الطالب</b><small class="ls">${MYSET.join(' ')}</small><small class="stars">${starsHTML(PR[PK('#')]||0)}</small></button>`:'')
+  +LETTERS.map(L=>`<button class="lt${picking&&draft.includes(L)?' sel':''}" data-letter="${L}" aria-label="حرف ${L}"><b>${L}</b><small class="stars">${starsHTML(PR[PK(L)]||0)}</small></button>`).join('');
+ $$('#hmodes [data-hm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hm===HMODE)));
+ $('#selBtn').textContent=picking?'✔ حفظ الحروف':'✏️ اختر حروفًا للطالب'; $('#selGo').hidden=!picking||!draft.length;
+ $('#selNote').textContent=picking?(draft.length?`اخترت ${AR(draft.length)}: ${draft.join(' ')}`:'اضغط الحروف التي يتدرّب عليها الطالب'):'';
+ if(state!=='pick') show('pick'); }
+function setMode(m){ HMODE=m; store.set('hmode',m); if(m!=='all') selectHero(m,true); openPick(); Speech.say(m==='all'?'الفتحة والضمة والكسرة':H[m].n,.8); }
+function toggleDraft(L){ const i=draft.indexOf(L); if(i<0) draft.push(L); else draft.splice(i,1); openPick(); }
+function saveSet(){ MYSET=LETTERS.filter(L=>draft.includes(L)); store.set('myset',MYSET); picking=false; openPick(); if(MYSET.length) toast('حُفظت حروف الطالب: '+MYSET.join(' ')); }
 
 /* ---------- renderer: filmic tone mapping, sRGB, environment reflections ---------- */
 const canvas=$('#gl');
@@ -430,10 +452,13 @@ function makeGate(L){ const g=new THREE.Group(); const FR=mat('#3a4560',{m:.4,r:
 const SPEED={slow:9,normal:12,fast:16};
 const GS={on:false,L:null,mix:false,q:[],round:0,total:9,first:0,stars:0,medals:0,lane:1,x:0,y:0,hero:'fa',phase:'run',t:0,gate:null,act:null,miss:false,placed:false,placing:null,swapT:1,pose:'run'};
 function setHero(k,silent){ if(GS.hero===k) return; GS.hero=k; GS.swapT=0; HK.forEach(h=>{ heroes[h].g.visible=h===k; handMark[h].visible=h===k; }); $$('.hb').forEach(b=>b.classList.toggle('on',b.dataset.h===k)); if(!silent){ Snd.play('swap'); burst(new THREE.Vector3(GS.x,1.6,0),H[k].glow,40); } }
-function startGame(L){ Snd.init(); GS.mix=L==='*'; GS.L=L; const ls=GS.mix?shuffle(LETTERS.slice()):[L]; GS.q=shuffle([0,1,2,0,1,2,0,1,2].map((v,i)=>({L:ls[i%ls.length],h:HK[v]}))); Object.assign(GS,{on:true,round:0,total:9,first:0,stars:0,medals:0,lane:1,phase:'run',t:0,miss:false,y:0,act:null,placed:false,placing:null}); if(GS.gate){ world.remove(GS.gate); GS.gate=null; } clearStars(); for(let z=22;z<85;z+=20) addStarRow(z);
- GS.hero=null; setHero(chosen,true); HK.forEach(h=>{ heroes[h].g.rotation.y=0; handMark[h].scale.setScalar(.5); }); show('play'); updHud(); $('#cue').classList.add('dim'); $('#cSyl').textContent='…'; $('#cQ').textContent='اجمع النجوم ⭐'; if(S.diff==='hard'&&!Speech.voice) toast('لا يوجد صوت عربي في الجهاز، سيظهر المقطع مكتوبًا'); }
+function startGame(L){ Snd.init(); if(L==='#'&&!MYSET.length) L='*'; GS.mix=L==='*'||L==='#'; GS.L=L; GS.mode=HMODE;
+ const ls=L==='*'?shuffle(LETTERS.slice()):L==='#'?shuffle(MYSET.slice()):[L], hs=HMODE==='all'?[0,1,2,0,1,2,0,1,2]:Array(9).fill(HK.indexOf(HMODE));
+ // every letter of the set comes up before any repeats, then the order is shuffled
+ GS.q=shuffle(hs.map((v,i)=>({L:ls[i%ls.length],h:HK[v]}))); if(HMODE!=='all') chosen=HMODE; Object.assign(GS,{on:true,round:0,total:9,first:0,stars:0,medals:0,lane:1,phase:'run',t:0,miss:false,y:0,act:null,placed:false,placing:null}); if(GS.gate){ world.remove(GS.gate); GS.gate=null; } clearStars(); for(let z=22;z<85;z+=20) addStarRow(z);
+ GS.hero=null; setHero(chosen,true); HK.forEach(h=>{ heroes[h].g.rotation.y=0; handMark[h].scale.setScalar(.5); }); $$('.hb').forEach(b=>b.style.display=HMODE==='all'||b.dataset.h===HMODE?'':'none'); show('play'); updHud(); $('#cue').classList.add('dim'); $('#cSyl').textContent='…'; $('#cQ').textContent='اجمع النجوم ⭐'; if(S.diff==='hard'&&!Speech.voice) toast('لا يوجد صوت عربي في الجهاز، سيظهر المقطع مكتوبًا'); }
 function updHud(){ $('#sMedal').textContent='🏅 '+AR(GS.medals); $('#sStars').textContent='⭐ '+AR(GS.stars); $('#sRound').textContent=`${AR(Math.min(GS.round+1,GS.total))} / ${AR(GS.total)}`; }
-function cue(){ const it=GS.q[0], s=syl(it.L,it.h), listen=S.diff==='hard'&&Speech.voice; $('#cSyl').textContent=listen?'🔊':s; $('#cQ').textContent=listen?'اسمع واختر البطل':'أي بطل يصنع هذا الصوت؟'; $('#cue').classList.remove('dim'); $$('.hb').forEach(b=>b.classList.toggle('hint',S.diff==='easy'&&b.dataset.h===it.h)); Speech.say(s,.7); GS.gate=makeGate(it.L); GS.phase='cue'; GS.placed=false; }
+function cue(){ const it=GS.q[0], s=syl(it.L,it.h), listen=S.diff==='hard'&&Speech.voice; $('#cSyl').textContent=listen?'🔊':s; $('#cQ').textContent=GS.mode!=='all'?(listen?'اسمع وردّد مع البطل':`اقرأ مع ${H[GS.mode].n}`):listen?'اسمع واختر البطل':'أي بطل يصنع هذا الصوت؟'; $('#cue').classList.remove('dim'); $$('.hb').forEach(b=>b.classList.toggle('hint',S.diff==='easy'&&b.dataset.h===it.h)); Speech.say(s,.7); GS.gate=makeGate(it.L); GS.phase='cue'; GS.placed=false; }
 function pop(html,ms){ const p=$('#pop'); p.innerHTML=html; p.hidden=false; p.style.animation='none'; void p.offsetWidth; p.style.animation=''; clearTimeout(pop.t); pop.t=setTimeout(()=>p.hidden=true,ms||2200); }
 function lockChoice(){ GS.act=GS.hero; GS.lane=1; $$('.hb').forEach(b=>b.classList.remove('hint')); Snd.play(GS.act==='ka'?'slide':'jump'); }
 const V1=new THREE.Vector3(), V2=new THREE.Vector3();
@@ -442,8 +467,8 @@ function judge(){ const it=GS.q[0], h=GS.act, ok=h===it.h, made=syl(it.L,h); con
  if(ok){ if(!it.retry) GS.first++; GS.medals++; MEDALS++; store.set('medals',MEDALS); Snd.play('medal'); rumble(260,.35,.8); flyMedal(GS.gate.localToWorld(new THREE.Vector3(0,5.2,0))); const el=$('#sMedal'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); pop(`<div class="big">${made}</div>🏅 وسام! ${H[h].n} وضع ال${H[h].n} ${H[h].where} الحرف`,2400); Speech.say(made+'. أحسنت',.75); GS.q.shift(); GS.round++; }
  else { Snd.play('no'); rumble(90,.1,.1); pop(`<div class="big">${made}</div>🙂 صار الصوت ${made}، والمطلوب ${syl(it.L,it.h)}. سنجرّبه مرة أخرى`,3000); Speech.say(made+'. المطلوب '+syl(it.L,it.h),.75); const again=GS.q.shift(); again.retry=1; GS.q.splice(Math.min(2,GS.q.length),0,again); }
  updHud(); GS.phase='after'; GS.t=0; }
-function finish(){ GS.on=false; const r=GS.first/GS.total, st=r>=.85?3:r>=.6?2:1; PR[GS.L]=Math.max(PR[GS.L]||0,st); store.set('progress',PR); Snd.play('win');
- const ni=GS.mix?'*':LETTERS[(LETTERS.indexOf(GS.L)+1)%28]; $('#eTitle').textContent='أبطال رائعون! 🦸'; $('#eStars').innerHTML=starsHTML(st); $('#eMedals').textContent='🏅'.repeat(Math.min(GS.medals,12)); $('#eMsg').textContent=`حصلت على ${AR(GS.medals)} أوسمة وجمعت ${AR(GS.stars)} نجمة. مجموع أوسمتك: ${AR(MEDALS)}.`;
+function finish(){ GS.on=false; const r=GS.first/GS.total, st=r>=.85?3:r>=.6?2:1, key=PK(GS.L); PR[key]=Math.max(PR[key]||0,st); store.set('progress',PR); Snd.play('win');
+ const ni=GS.mix?GS.L:LETTERS[(LETTERS.indexOf(GS.L)+1)%28]; $('#eTitle').textContent='أبطال رائعون! 🦸'; $('#eStars').innerHTML=starsHTML(st); $('#eMedals').textContent='🏅'.repeat(Math.min(GS.medals,12)); $('#eMsg').textContent=`حصلت على ${AR(GS.medals)} أوسمة وجمعت ${AR(GS.stars)} نجمة. مجموع أوسمتك: ${AR(MEDALS)}.`;
  $('#eBtns').innerHTML=`<button class="btn primary" data-go="${ni}"><i class="ps">${PS.x}</i>${GS.mix?'جولة جديدة':'الحرف التالي: '+ni}</button><button class="btn" data-go="${GS.L}">العب مرة أخرى</button><button class="btn" data-act="heroes">غيّر البطل</button><button class="btn" data-act="menu">القائمة</button>`; show('end'); Speech.say('أبطال رائعون'); }
 
 let showcaseJump=null, showcaseT=0; const CL=new THREE.Vector3(0,2,10);
@@ -452,7 +477,7 @@ function update(dt,t,I){ const playing=state==='play'&&GS.on; const sp=state==='
  for(let i=stars.length-1;i>=0;i--){ const s=stars[i]; s.position.z-=sp*dt; s.children[0].rotation.y=t*3+i; if(playing&&Math.abs(s.position.z)<1.2&&Math.abs(s.position.x-GS.x)<1.4&&GS.y<2){ GS.stars++; Snd.play('star'); world.remove(s); stars.splice(i,1); updHud(); continue; } if(s.position.z<-10){ world.remove(s); stars.splice(i,1); } }
  if(playing){
   if(I.leftE&&!GS.act) GS.lane=clamp(GS.lane+1,0,2); if(I.rightE&&!GS.act) GS.lane=clamp(GS.lane-1,0,2);
-  if(!GS.act||GS.phase==='after'){ if(I.upE) setHero('fa'); if(I.midE) setHero('da'); if(I.downE) setHero('ka'); }
+  if(GS.mode==='all'&&(!GS.act||GS.phase==='after')){ if(I.upE) setHero('fa'); if(I.midE) setHero('da'); if(I.downE) setHero('ka'); }
   if(I.repE&&GS.q[0]) Speech.say(syl(GS.q[0].L,GS.q[0].h),.7);
   GS.t+=dt;
   if(GS.phase==='run'&&GS.t>2.6){ if(GS.round>=GS.total||!GS.q.length) finish(); else cue(); }
@@ -496,7 +521,7 @@ addEventListener('keydown',e=>{ Snd.init(); keys[e.code]=true; if(state==='play'
 addEventListener('keyup',e=>{ keys[e.code]=false; });
 (function(){ let sx=null,sy=null; canvas.addEventListener('pointerdown',e=>{ sx=e.clientX; sy=e.clientY; }); canvas.addEventListener('pointerup',e=>{ if(sx==null||state!=='play') return; const dx=e.clientX-sx, dy=e.clientY-sy; if(Math.max(Math.abs(dx),Math.abs(dy))>40){ if(Math.abs(dx)>Math.abs(dy)) tq[dx<0?'l':'r']=1; else tq[dy<0?'u':'d']=1; } sx=null; }); })();
 function pauseGame(){ if(state!=='play') return; show('pause'); }
-function back(){ if(state==='heroes'||state==='settings'||state==='end'){ GS.on=false; show('menu'); } else if(state==='pick') show('heroes'); else if(state==='pause') show('play'); }
+function back(){ if(state==='heroes'||state==='settings'||state==='end'){ GS.on=false; show('menu'); } else if(state==='pick'){ picking=false; show('heroes'); } else if(state==='pause') show('play'); }
 
 document.addEventListener('click',e=>{ Snd.init();
  const ml=e.target.closest('#mainLink'); if(ml&&window.parent!==window){ e.preventDefault(); try{speechSynthesis.cancel();}catch(_){} window.parent.postMessage('ayn-close','*'); return; }
@@ -504,7 +529,10 @@ document.addEventListener('click',e=>{ Snd.init();
  const hc=e.target.closest('.hcard'); if(hc){ if(chosen===hc.dataset.pick&&hc.getAttribute('aria-pressed')==='true'){ openPick(); } else { selectHero(hc.dataset.pick); setTimeout(openPick,900); } return; }
  const hb=e.target.closest('.hb'); if(hb){ ({fa:()=>tq.u=1,da:()=>tq.m=1,ka:()=>tq.d=1})[hb.dataset.h](); return; }
  const ln=e.target.closest('.lanes [data-lane]'); if(ln){ tq[ln.dataset.lane]=1; return; }
- const lt=e.target.closest('.lt'); if(lt){ Snd.play('click'); startGame(lt.dataset.letter); return; }
+ const hm=e.target.closest('[data-hm]'); if(hm){ Snd.play('click'); setMode(hm.dataset.hm); return; }
+ if(e.target.closest('#selBtn')){ Snd.play('click'); if(picking) saveSet(); else { picking=true; draft=MYSET.slice(); openPick(); } return; }
+ if(e.target.closest('#selGo')){ saveSet(); startGame('#'); return; }
+ const lt=e.target.closest('.lt'); if(lt){ Snd.play('click'); if(picking&&LETTERS.includes(lt.dataset.letter)){ toggleDraft(lt.dataset.letter); Speech.say(lt.dataset.letter,.8); return; } startGame(lt.dataset.letter); return; }
  const go=e.target.closest('[data-go]'); if(go){ startGame(go.dataset.go); return; }
  const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act; Snd.play('click');
  if(a==='heroes'){ GS.on=false; selectHero(chosen,true); show('heroes'); } else if(a==='settings'){ syncSet(); show('settings'); } else if(a==='back') back();

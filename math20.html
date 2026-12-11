@@ -320,7 +320,8 @@ const TCOL='#e09a00', OCOL='#1e6fd9', CCOL='#2e9d3a';
 const TENW=['','عشرة','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
 const NN=n=>n<=20?NNAME[n]:n%10?`${NNAME[n%10]} و${TENW[(n/10)|0]}`:TENW[n/10];
 const TT=['صفر','عشرة واحدة','عشرتان','ثلاث عشرات','أربع عشرات','خمس عشرات','ست عشرات','سبع عشرات','ثماني عشرات','تسع عشرات'];
-const BEADS=n=>n===1?'خرزة واحدة':n===2?'خرزتان':n<=10?NNAME[n]+' خرزات':NNAME[n]+' خرزة';
+const FEM=['','واحدة','اثنتان','ثلاث','أربع','خمس','ست','سبع','ثماني','تسع','عشر','إحدى عشرة','اثنتا عشرة','ثلاث عشرة','أربع عشرة','خمس عشرة','ست عشرة','سبع عشرة','ثماني عشرة','تسع عشرة'];
+const BEADS=n=>n===1?'خرزة واحدة':n===2?'خرزتان':n<=10?FEM[n]+' خرزات':FEM[n]+' خرزة';
 const bdz=()=>Math.round(Math.max(14,Math.min(26,innerHeight*.032,innerWidth<700?innerWidth*.055:innerWidth*.026)));
 // one bead mat: the tens on the left, the ones on the right (as the number is written)
 function mat20(t,u,cap,id){ return `<div class="mat20" data-id="${id||''}">${cap?`<span class="cap">${cap}</span>`:''}<div class="c20"><div class="t20">${Array.from({length:t},()=>`<span class="tb">${'<i class="bd"></i>'.repeat(10)}</span>`).join('')}</div><small>عشرات</small></div><div class="c20"><div class="o20">${'<i class="bd"></i>'.repeat(u)}</div><small>آحاد</small></div></div>`; }
