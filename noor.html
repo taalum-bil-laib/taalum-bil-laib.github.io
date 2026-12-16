@@ -158,7 +158,7 @@ i.ps svg{width:20px;height:20px}
   <div class="wrap panel">
     <div class="head"><h2>الإعدادات</h2><button class="btn sm" data-act="back"><i class="ps" data-b="o"></i>رجوع</button></div>
     <div class="set-grid">
-      <div class="set"><h3>صعوبة السباق</h3><div class="seg" data-key="diff"><button data-v="easy">سهل</button><button data-v="medium">متوسط</button><button data-v="hard">متقدم</button></div><small>سهل: البوابة الصحيحة تضيء والمقاطع تلتحم أمامه. متوسط: تبقى الكلمة مقطّعة (هجاء). متقدم: هجاء بلا ألوان ولا نطق.</small></div>
+      <div class="set"><h3>صعوبة السباق</h3><div class="seg" data-key="diff"><button data-v="easy">سهل</button><button data-v="medium">متوسط</button><button data-v="hard">متقدم</button></div><small>سهل: البوابة الصحيحة تضيء في أول ثلاث مرات والمقاطع تلتحم أمامه. متوسط: تبقى الكلمة مقطّعة (هجاء). متقدم: هجاء بلا ألوان ولا نطق.</small></div>
       <div class="set"><h3>سرعة السحب والجري</h3><div class="seg" data-key="speed"><button data-v="slow">بطيء</button><button data-v="normal">عادي</button><button data-v="fast">سريع</button></div></div>
       <div class="set"><h3>فتح كل الدروس (للمعلم)</h3><div class="seg" data-key="open"><button data-v="false">بالترتيب</button><button data-v="true">مفتوحة</button></div><small>بالترتيب: كما في الكتاب، لا يُفتح الدرس إلا بعد إتمام الذي قبله.</small></div>
       <div class="set"><h3>الوضع الهادئ</h3><div class="seg" data-key="calm"><button data-v="false">عادي</button><button data-v="true">هادئ</button></div><small>أصوات أخفض ومؤثرات أقل.</small></div>
@@ -400,7 +400,8 @@ const easeIO=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const MARKS=/[ً-ْ]/g;
 const baseOf=s=>s.replace(MARKS,'');
 const lastBase=s=>{ const b=baseOf(s); return b[b.length-1]; };
-const clusters=w=>w.match(/[^ً-ْ][ً-ْ]*/g)||[];
+// the alif that carries fathatan belongs to its letter: بًا is one piece
+const clusters=w=>w.match(/[^ً-ْ](?:[ً-ْ]*ً[اى](?![ً-ْ])|[ً-ْ]*)/g)||[];
 const SUK='ْ', SHD='ّ', TAN={fa:'ً',da:'ٌ',ka:'ٍ'};
 const vowelOf=c=>/[ٍِ]/.test(c)?'ka':/[ٌُ]/.test(c)?'da':'fa';
 const isMadd=(c,p)=>c.length===1&&!!p&&(((c==='ا'||c==='ى')&&/[ًَ]$/.test(p))||(c==='و'&&p.endsWith(DA))||(c==='ي'&&p.endsWith(KA)));
@@ -412,6 +413,10 @@ function carSyl(w){ const out=[]; const add=a=>{ if(out.length) out[out.length-1
 const partsOf=w=>{ if(GS.L&&GS.L.kind==='car') return carSyl(w); const s=syllables(w); return s.length>1?s:clusters(w); };
 // tanween is read as a vowel followed by a silent nun: بٌ ← بُنْ
 const tanRead=w=>w.replace(/ً[اى]?/g,'َنْ').replace(/ٌ/g,'ُنْ').replace(/ٍ/g,'ِنْ');
+// how a letter is written with each tanween: fathatan needs an alif after it (بًا), except after ة and ء
+const tanOn=(c,h)=>h==='fa'?c+TAN.fa+(/[ةء]/.test(c)?'':'ا'):c+TAN[h], markOn=(c,mk)=>mk===TAN.fa?tanOn(c,'fa'):c+mk;
+// the voice reads what is heard (كِتَابُنْ): many voices drop the tanween when they read كِتَابٌ
+if(!Speech._tan){ Speech._tan=Speech.say; Speech.say=function(t,r){ return Speech._tan(tanRead(String(t)),r); }; }
 const voc=w=>[...w].map(c=>c+FA).join('');
 // pieces shown apart, joined by a stretched line that shrinks as they come together
 function stretchParts(P,p,mode){ const k=Math.round((1-p)*6), gap=p<1?'&nbsp;'.repeat(Math.max(0,Math.round((1-p)*3))):''; return P.map((s,i)=>{ const jp=i>0&&!NONJOIN.includes(lastBase(P[i-1])), jn=i<P.length-1&&!NONJOIN.includes(lastBase(s)); const t=(jp?ZW:'')+s+(jn?'ـ'.repeat(k)+ZW:''); const col=mode==='sc'?SC[i%3]:mode==='vc'?VC[vowelOf(s)]:''; return `<span${col?` style="color:${col}"`:''}>${t}</span>`+(i<P.length-1&&!jn?gap:''); }).join(''); }
@@ -449,7 +454,9 @@ const SK=[['أَبْ','إِبْ','أُبْ','أَتْ','إِتْ','أُتْ','أ
  ['يَلْعَبُ','يَشْرَبُ','يَسْمَعُ','يَكْتُبُ','مَسْجِدُ','مَكْتَبُ','مَلْعَبُ','أَرْنَبُ','يَذْهَبُ','يَجْلِسُ','مِنْبَرُ','أَحْمَرُ','أَخْضَرُ','أَصْفَرُ']];
 const SH=[['رَبَّ','إِنَّ','ثُمَّ','مَدَّ','شَدَّ','عَدَّ','فَرَّ','مَرَّ','رَدَّ','حَجَّ','صَبَّ','ظَنَّ'],['عَلَّمَ','كَسَّرَ','قَدَّمَ','سَلَّمَ','رَتَّبَ','نَظَّفَ','سَبَّحَ','كَبَّرَ','فَكَّرَ','صَدَّقَ','يَمُدُّ','يَشُدُّ']];
 const SS=[[['نَظَّفَ','wipe'],['وَرَتَّبَ','carry']],[['فَكَّرَ','know'],['فَصَدَّقَ','nod']],[['كَبَّرَ','praise'],['وَسَبَّحَ','humble']],[['سَلَّمَ','go'],['وَجَلَسَ','sit']],[['قَدَّمَ','gift'],['فَشَكَرَ','thank']]];
-const makeTX=()=>shuffle(shuffle(ABC.slice()).slice(0,9).map((c,i)=>c+'ًٌٍ'[i%3]));
+const makeTX=()=>shuffle(shuffle(ABC.slice()).slice(0,9).map((c,i)=>tanOn(c,['fa','da','ka'][i%3])));
+// the last lesson: a ن that is written in the word, against a tanween that is only heard
+const NN=[['مِنْ','بَابٌ','عَنْ','وَلَدٌ','كُنْ','قَلَمًا','لَنْ','جَمَلٍ','إِنْ','قَمَرٌ']];
 const TW=[['كِتَابٌ','قَلَمٌ','وَلَدٌ','جَمَلٌ','قَمَرٌ','بَابٌ','سَمَكٌ','عِنَبٌ'],['وَلَدًا','قَلَمًا','جَمَلًا','بَابًا','قَمَرٍ','وَلَدٍ','جَمَلٍ','كِتَابٍ']];
 /* ---------- مسرح الفهم: reading comprehension, from fatha-only sentences upward ---------- */
 // verbs the heroes can act, grouped by the vowels the student has learned
@@ -499,11 +506,12 @@ const ALL_LESSONS=[
  {id:'ss',t:'جمل بالشدة',d:'اقرأ الجملة ثم شاهد فتحة يمثّلها: نَظَّفَ وَرَتَّبَ',h:'fa',kind:'sent',sets:[SS],subs:['جمل']},
  {id:'tn',t:'التنوين: البطل وتوأمه',d:'علامتان على الحرف = نون ساكنة نسمعها ولا نكتبها: بٌ ← بُنْ',h:'da',hs:['fa','da','ka'],marks:['ً','ٌ','ٍ'],kind:'letters',subs:['تنوين الفتح','تنوين الضم','تنوين الكسر']},
  {id:'tx',t:'التنوين الثلاثة معًا',d:'فتحتان أم ضمتان أم كسرتان؟ ادعُ البطل المناسب',h:'fa',heroes:['fa','da','ka'],tan:1,kind:'mixed',sets:[makeTX(),makeTX()],subs:['تدريب ١','تدريب ٢']},
- {id:'tw',t:'كلمات بالتنوين',d:'كِتَابٌ ، قَلَمًا ، جَمَلٍ — ونسمع النون: كِتَابُنْ',h:'da',kind:'words',vc:1,tan:1,sets:TW,subs:['كلمات ١','كلمات ٢']}];
+ {id:'tw',t:'كلمات بالتنوين',d:'كِتَابٌ ، قَلَمًا ، جَمَلٍ — ونسمع النون: كِتَابُنْ',h:'da',kind:'words',vc:1,tan:1,sets:TW,subs:['كلمات ١','كلمات ٢']},
+ {id:'nn',t:'تنوين أم نون أصلية؟',d:'نسمع النون في الاثنين: في «مِنْ» نون مكتوبة، وفي «بَابٌ» علامة تنوين فقط',h:'da',kind:'noon',sets:NN,subs:['اسمع وانظر']}];
 ALL_LESSONS.push(...FAHM,...NUMLES);
 const TRACK=window.NOOR_TRACK||'read';
 // the platform opens the reading lessons unit by unit: ?u=fatha, ?u=kasra …
-const UNITS={fatha:{t:'الفتحة',ic:'🔴',ids:['fl','fw','fs']},kasra:{t:'الكسرة',ic:'🟢',ids:['kl','fk','kw','ks']},damma:{t:'الضمة والمراجعة',ic:'🔵',ids:['dl','mx','dw','rv']},madd:{t:'المدود',ic:'🎵',ids:['ma','my','mw']},sukun:{t:'السكون والشدة',ic:'🚦',ids:['sk','sh','ss']},tanween:{t:'التنوين',ic:'👯',ids:['tn','tx','tw']}};
+const UNITS={fatha:{t:'الفتحة',ic:'🔴',ids:['fl','fw','fs']},kasra:{t:'الكسرة',ic:'🟢',ids:['kl','fk','kw','ks']},damma:{t:'الضمة والمراجعة',ic:'🔵',ids:['dl','mx','dw','rv']},madd:{t:'المدود',ic:'🎵',ids:['ma','my','mw']},sukun:{t:'السكون والشدة',ic:'🚦',ids:['sk','sh','ss']},tanween:{t:'التنوين',ic:'👯',ids:['tn','tx','tw','nn']}};
 const UNIT=(()=>{ try{ return UNITS[new URLSearchParams(location.search).get('u')]||null; }catch(e){ return null; } })();
 const LESSONS=ALL_LESSONS.filter(L=>(L.track||'read')===TRACK&&(!UNIT||UNIT.ids.includes(L.id)));
 LESSONS.forEach(L=>{ const a=PR[L.id]||[]; PR[L.id]=L.subs.map((_,i)=>a[i]||0); });
@@ -615,17 +623,18 @@ function showCarBtns(on){ const L=GS.L; $('#carbtns').hidden=!on; if(on){ $('#ho
 // a pair of marks for tanween: the hero and his twin
 function twinMark(h){ const g=new THREE.Group(), a=makeMark(h), b=makeMark(h); a.position.y=.45; b.position.y=-.45; a.scale.setScalar(.8); b.scale.setScalar(.8); g.add(a,b); return g; }
 function startLesson(li,si){ const L=LESSONS[li], h=L.hs?L.hs[si]:L.h; if(L.track==='fahm'||L.track==='num'){ Object.assign(GS,{L,li,si,h,medals:0,i:0,on:true,acting:null,done:false,kind:L.kinds?L.kinds[si]:L.kind,list:[]}); RC.on=false; if(RC.gate){ dropObj(RC.gate); RC.gate=null; } clearStars(); if(L.track==='fahm') return startFahm(); if(GS.kind==='cubes') return startRace(); return startNum(); } Object.assign(GS,{L,li,si,h,mark:L.marks?L.marks[si]:MK[h],medals:0,i:0,on:true}); RC.on=false; if(RC.gate){ dropObj(RC.gate); RC.gate=null; } clearStars(); hideProps(); hideBubble(); boardsOn(); setHero(h);
- GS.list=L.kind==='letters'?(L.groups?L.groups[si].slice():shuffle(ABC.slice()).slice(0,8)):L.kind==='words'||L.kind==='car'?shuffle(L.sets[si].slice()).slice(0,(L.madd||L.kind==='car')&&si===0?8:6):L.sets[si].slice();
+ GS.list=L.kind==='letters'?(L.groups?L.groups[si].slice():shuffle(ABC.slice()).slice(0,8)):L.kind==='words'||L.kind==='car'?shuffle(L.sets[si].slice()).slice(0,(L.madd||L.kind==='car')&&si===0?8:6):L.sets[si].slice(); GS.right=0; if(L.kind==='noon') shuffle(GS.list);
  show('mag'); setupMag(); }
 function clearMag(keepCars){ GS.blocks.forEach(dropObj); GS.blocks=[]; dropObj(GS.merged); GS.merged=null; if(GS.markObj){ world.remove(GS.markObj); GS.markObj=null; } if(GS.anim){ if(GS.anim.m) world.remove(GS.anim.m); GS.anim=null; } sparks.forEach(s=>s.s.visible=false); clearCars(keepCars); }
 const wmode=()=>GS.L.vc?'vc':'sc';
-function itemText(){ const it=GS.list[GS.i], k=GS.L.kind; return k==='letters'?it+GS.mark:k==='sent'?it.map(x=>x[0]).join(' '):it; }
-function sayParts(){ const it=GS.list[GS.i], k=GS.L.kind; if(k==='letters') Speech.say(itemText(),.6); else if(k==='sent') Speech.say(it.map(x=>x[0]).join('، '),.6); else Speech.say((k==='mixed'?clusters(it):k==='car'?carSyl(it):GS.parts).join('، '),.55); }
+function itemText(){ const it=GS.list[GS.i], k=GS.L.kind; return k==='letters'?markOn(it,GS.mark):k==='sent'?it.map(x=>x[0]).join(' '):it; }
+function sayParts(){ const it=GS.list[GS.i], k=GS.L.kind; if(k==='letters'||k==='noon') Speech.say(itemText(),.6); else if(k==='sent') Speech.say(it.map(x=>x[0]).join('، '),.6); else Speech.say((k==='mixed'?clusters(it):k==='car'?carSyl(it):GS.parts).join('، '),.55); }
 function mixedHTML(){ const C=GS.cl; return C.map((c,i)=>`<span style="color:${i<GS.k?VC[vowelOf(c)]:i===GS.k?'#ffc83a':'#ffffff'}">${(i>0&&!NONJOIN.includes(lastBase(C[i-1]))?ZW:'')+c+(i<C.length-1&&!NONJOIN.includes(lastBase(c))?ZW:'')}</span>`).join(''); }
 function setupMag(){ clearMag(); hideProps(); boardsOn(); const L=GS.L, it=GS.list[GS.i], C=H[GS.h]; Object.assign(GS,{p:0,said:false,done:false,acting:null,merging:null,missed:false}); setHero(L.kind==='mixed'?L.heroes[0]:GS.h);
  $('#cue').hidden=false; $('#nextBtn').hidden=true; $('#meter').style.width='0'; $('#sRound').textContent=`${AR(GS.i+1)} / ${AR(GS.list.length)}`; $('#sMedal').textContent='🏅 '+AR(GS.medals); showPicks(false); $('#carbtns').hidden=true;
  if(L.kind==='letters'){ GS.blocks=[letterBlock(it,C.markC)]; GS.blocks[0].scale.setScalar(LBS); GS.ws=[1]; GS.markObj=L.marks?twinMark(GS.h):makeMark(GS.h); world.add(GS.markObj); $('#cW').innerHTML=`<span>${it}</span>`; $('#cQ').textContent=L.marks?`اضغط باستمرار: ${C.n} وتوأمه يضعان علامتين ${C.where} الحرف`:`اضغط باستمرار: ${C.n} يضع علامته ${C.where} الحرف`; }
  else if(L.kind==='car') setupCar(it);
+ else if(L.kind==='noon'){ GS.blocks.push(makeBlock(it,'#8f9bc4',Math.max(1,baseOf(it).length*.95))); GS.ws=[Math.max(1,baseOf(it).length*.95)]; GS.p=.99; GS.tries=0; $('#cW').innerHTML=`<span>${it}</span> <span style="font-size:.6em;opacity:.85">🔊 ${tanRead(it)}</span>`; $('#cQ').textContent='نسمع نونًا في الآخر. هل هي مكتوبة أم تنوين؟'; $('#hold').hidden=true; $('.meter').style.visibility='hidden'; $('#wordBtns').innerHTML='<button class="pk wd" data-w="0"><span class="mk">ن</span>نون مكتوبة</button><button class="pk wd" data-w="1"><span class="mk">ـٌ</span>تنوين</button>'; $('#wordBtns').hidden=false; }
  else if(L.kind==='mixed'){ GS.cl=clusters(it); GS.k=0; GS.p=.3; GS.cl.forEach(c=>GS.blocks.push(makeBlock(baseOf(c),'#8f9bc4'))); GS.ws=GS.cl.map(()=>1); $('#cW').innerHTML=mixedHTML(); $('#cQ').textContent='انظر إلى علامة الحرف الملوّن: من يضعها؟'; showPicks(true); }
  else if(L.kind==='words'){ GS.parts=partsOf(it); GS.parts.forEach((s,i)=>GS.blocks.push(makeBlock(s,L.vc?VC[vowelOf(s)]:SC[i%3],baseOf(s).length>1?1.45:0))); GS.ws=GS.parts.map(s=>baseOf(s).length>1?1.45:1); $('#cW').innerHTML=stretchParts(GS.parts,0,wmode()); $('#cQ').textContent=L.madd?'اضغط باستمرار ومدّ الصوت مع البطل':'اضغط باستمرار ليضمّ البطل المقاطع'; }
  else { GS.ws=it.map(x=>.5*baseOf(x[0]).length+.1); it.forEach((x,i)=>GS.blocks.push(makeBlock(x[0],SC[i%3],GS.ws[i]))); $('#cW').innerHTML=it.map((x,i)=>`<span style="color:${SC[i%3]}">${x[0]}</span>`).join(' &nbsp; '); $('#cQ').textContent=`اضغط باستمرار ليجمع ${C.n} كلمات الجملة`; }
@@ -633,6 +642,11 @@ function setupMag(){ clearMag(); hideProps(); boardsOn(); const L=GS.L, it=GS.li
 function placeBlocks(p,t){ const n=GS.blocks.length, gap=.25, W=GS.ws.map(w=>w*2.3), tot=W.reduce((a,b)=>a+b,0)+gap*(n-1); let x=-tot/2; const spread=GS.L.kind==='sent'?1.5:2.7;
  GS.blocks.forEach((b,i)=>{ const fin=x+W[i]/2; x+=W[i]+gap; const start=fin*spread; b.position.set(start+(fin-start)*easeIO(p),5.0+Math.sin(t*2+i)*.1*(1-p),2); b.rotation.y=Math.sin(t*1.5+i)*.15*(1-p); }); }
 function placeLetter(p,t){ const b=GS.blocks[0]; b.position.set(0,5.0+Math.sin(t*2)*.08,2); b.rotation.y=Math.sin(t*1.2)*.1*(1-p); const m=GS.markObj; if(!m) return; hero.arms[0].hand.getWorldPosition(V1); V2.set(0,GS.h==='ka'?5-1.15*LBS-.7:5+1.15*LBS+.7,1.5); const e=easeIO(p); m.position.lerpVectors(V1,V2,e); m.position.y+=Math.sin(e*Math.PI)*1.3; m.scale.setScalar(.45+.2*e); m.rotation.z=Math.sin(t*3)*.25*(1-e); }
+// written noon or tanween? first mistake: what to look at; second: where it is; then the answer lights up
+function noonPick(i){ if(!GS.on||GS.done) return; const it=GS.list[GS.i], tan=/[ً-ٍ]/.test(it), ok=(i===1)===tan; if(ok){ if(!GS.tries) GS.right=(GS.right||0)+1; supAdd(GS.tries,GS.tries>1); $('#wordBtns').hidden=true; doneMag(); $('#cQ').innerHTML=tan?`تنوين: نكتبها <b>${it}</b> بلا نون، ونقرؤها ${tanRead(it)}`:`نون أصلية: حرف مكتوب في آخر <b>${it}</b>`; return; }
+ GS.tries++; Snd.play('no'); pop(GS.tries===1?'انظر إلى آخر الكلمة: هل ترى حرف النون؟ 👀':tan?`<div class="big">${it}</div>لا يوجد حرف نون، بل علامة تنوين`:`<div class="big">${it}</div>آخر حرف هو النون`,3000); if(GS.tries>1){ const b=$(`#wordBtns [data-w="${tan?1:0}"]`); if(b) b.classList.add('hint'); } }
+// how much help each answer needed, kept beside the stars: [alone, visual cue, spoken cue, partial help, full help]
+function supAdd(tries,shown,lit){ const L=GS.L; if(!L) return; const A=PR._sup=PR._sup||{}, a=A[L.id]=A[L.id]||[0,0,0,0,0]; a[tries>2||tries&&shown?4:tries>1?3:tries?2:lit?1:0]++; store.set('progress',PR); }
 // the student looks at the mark and calls the hero who owns it
 function chooseHero(h){ const L=GS.L; if(!GS.on||!L||L.kind!=='mixed'||GS.done||GS.anim||GS.merging!=null||!L.heroes.includes(h)||GS.k>=GS.cl.length) return; const need=vowelOf(GS.cl[GS.k]);
  if(h===need){ setHero(h); const m=L.tan?twinMark(h):makeMark(h); world.add(m); GS.anim={t:0,h,m}; Snd.play('swap'); $$('#picks .pk').forEach(b=>b.classList.remove('hint')); }
@@ -686,9 +700,9 @@ function doneMag(){ GS.done=true; const L=GS.L, it=GS.list[GS.i], txt=itemText()
  if(L.kind==='sent'){ startAct(); return; }
  const tn=/[ً-ٍ]/.test(txt); $('#cQ').innerHTML=tn?`نقرؤها: <b style="color:#ffc83a;font-size:1.5em">${tanRead(txt)}</b> ← ثم اضغط التالي`:'اقرأ معي! ثم اضغط التالي'; $('#nextBtn').hidden=false; setTimeout(()=>{ try{$('#nextBtn').focus({preventScroll:true});}catch(e){} },50); Speech.say(txt,.7); }
 function nextMag(){ if(!GS.done||(GS.acting&&!GS.acting.fin)) return; hideProps(); hideBubble(); boardsOn(); GS.acting=null; GS.i++; if(GS.i>=GS.list.length) afterMag(); else setupMag(); }
-function afterMag(){ if(GS.L.kind==='sent') finishLesson(3,`قرأت ${AR(GS.list.length)} جمل ومثّلها ${H[GS.h].n}.`); else startRace(); }
+function afterMag(){ if(GS.L.kind==='noon'){ const n=GS.list.length, r=GS.right||0; return finishLesson(r>=n*.85?3:r>=n*.6?2:1,`أجبت وحدك في ${AR(r)} من ${AR(n)}.`); } if(GS.L.kind==='sent') finishLesson(3,`قرأت ${AR(GS.list.length)} جمل ومثّلها ${H[GS.h].n}.`); else startRace(); }
 function updateMag(dt,t,I){ if(isN()) return updateNum(dt,t,I); if(isF()) return updateFahm(dt,t,I); if(GS.acting) return updateAct(dt,t);
- const L=GS.L, holding=L.kind!=='mixed'&&L.kind!=='car'&&(holdDown||keys.Space||keys.Enter||I.a);
+ const L=GS.L, holding=L.kind!=='mixed'&&L.kind!=='noon'&&L.kind!=='car'&&(holdDown||keys.Space||keys.Enter||I.a);
  if(L.kind==='car'){ if(!GS.done){ if(I.downE) carChoose('go'); if(I.midE) carChoose('stop'); if(I.upE&&L.shadda) carChoose('shadda'); } updateCar(dt,t); return; }
  if(L.kind==='mixed'){ if(!GS.done){ if(I.upE) chooseHero('fa'); if(I.midE) chooseHero('da'); if(I.downE) chooseHero('ka'); updateMixed(dt,t); } }
  else if(!GS.done){ if(holding){ if(!GS.said){ GS.said=true; sayParts(); } GS.p=Math.min(1,GS.p+dt*{slow:.22,normal:.3,fast:.42}[S.speed]*(L.madd?.8:1)); }
@@ -716,25 +730,25 @@ const RC={on:false,q:[],pool:[],round:0,total:6,first:0,lane:1,x:0,phase:'run',t
 function txtTex(text,wide,col){ const W=wide?512:256; return ctex(W,256,(x,w,h)=>{ x.fillStyle='#ffffff'; x.beginPath(); if(x.roundRect) x.roundRect(8,8,w-16,h-16,wide?70:120); else x.rect(8,8,w-16,h-16); x.fill(); x.lineWidth=12; x.strokeStyle=col; x.stroke(); x.font=`800 ${wide?118:140}px "Baloo Bhaijaan 2", Tahoma, sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#1a1a2e'; x.fillText(text,w/2,h/2+(wide?18:30)); },1,1); }
 function makeTextGate(opts,correct,wide){ const g=new THREE.Group(); g.userData.glow=[]; const FR=mat('#3a4560',{m:.4,r:.3}), col=GS.L.kind==='mixed'?'#ffc83a':H[GS.h].markC;
  opts.forEach((v,k)=>{ const x=LANEX[k]; const st=new THREE.MeshStandardMaterial({color:LIN('#ff9a1f'),emissive:LIN('#ffb347'),emissiveIntensity:1.6}); for(const s of [-1,1]){ mk(G.box(.3,4.6,.3),FR,x+s*1.6,2.3,0,g); mk(G.box(.06,4.2,.06),st,x+s*1.44,2.3,-.17,g,1); } mk(G.box(3.6,.35,.4),FR,x,4.65,0,g);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:txtTex(v,wide,isN()?MONTC[numOf(v)]:col),transparent:true,fog:false})); if(wide) sp.scale.set(3.1,1.55,1); else sp.scale.set(2.5,2.5,1); sp.position.set(x,2.6,0); g.add(sp); if(k===correct&&(S.diff==='easy'||RC.round<2||(RC.q[0]&&RC.q[0].retry))) g.userData.glow.push(st); });
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:txtTex(v,wide,isN()?MONTC[numOf(v)]:col),transparent:true,fog:false})); if(wide) sp.scale.set(3.1,1.55,1); else sp.scale.set(2.5,2.5,1); sp.position.set(x,2.6,0); g.add(sp); if(k===correct&&(RC.round<(S.diff==='easy'?3:2)||(RC.q[0]&&RC.q[0].retry>1))) g.userData.glow.push(st); });
  g.position.z=92; world.add(g); return g; }
 const shortKind=()=>isN()||GS.L.kind==='letters'||GS.L.kind==='mixed';
 function startRace(){ GS.on=false; clearMag(); hideProps(); hideBubble(); boardsOn(); const L=GS.L; let items, pool;
- if(L.kind==='letters'){ pool=(L.groups?L.groups[GS.si]:GS.list).map(c=>c+GS.mark); items=shuffle(pool.slice()); }
+ if(L.kind==='letters'){ pool=(L.groups?L.groups[GS.si]:GS.list).map(c=>markOn(c,GS.mark)); items=shuffle(pool.slice()); }
  else if(L.kind==='mixed'){ pool=[...new Set(GS.list.flatMap(clusters))]; items=shuffle(pool.slice()); setHero(L.heroes[0]); }
  else if(isN()){ const g=NGRP[L.grp]; RC.max=L.grp===3?10:Math.max(...g); pool=ALLN.slice(0,RC.max).map(n=>NUMS[n]); items=(L.grp===3?[10].concat(shuffle(ALLN.slice()).slice(0,5)):g.concat(shuffle(g.slice()))).map(n=>NUMS[n]); buildTower(numOf(items[0])); }
  else { pool=L.sets[GS.si]; items=GS.list.slice(); }
  while(items.length<6) items.push(pick(pool));
- RC.pool=pool; RC.q=(isN()?items:shuffle(items)).slice(0,6).map(v=>({v})); Object.assign(RC,{on:true,round:0,total:6,first:0,lane:1,x:0,phase:'run',t:0,cur:null}); if(RC.gate){ dropObj(RC.gate); RC.gate=null; } clearStars(); for(let z=22;z<85;z+=20) addStarRow(z);
+ RC.pool=pool; RC.q=(isN()?items:shuffle(items)).slice(0,6).map(v=>({v})); Object.assign(RC,{on:true,round:0,total:6,first:0,lit:0,lane:1,x:0,phase:'run',t:0,cur:null}); if(RC.gate){ dropObj(RC.gate); RC.gate=null; } clearStars(); for(let z=22;z<85;z+=20) addStarRow(z);
  $('#cue').hidden=false; show('play'); $('#cW').innerHTML=''; $('#cQ').textContent='اجمع النجوم ⭐'; updRace(); pop(`🏃 الآن السباق!<br><small>${raceQ()}</small>`,2600); }
-const raceQ=()=>isN()?'كم مكعبًا في البرج؟ ادخل بوابة رقمه':GS.L.kind==='car'?(GS.L.shadda?'انتبه للشدة! ادخل بوابة الكلمة نفسها':'انتبه للسكون! ادخل بوابة الكلمة نفسها'):GS.L.kind==='letters'?'ادخل بوابة الحرف نفسه':GS.L.kind==='mixed'?'انتبه للحركة! ادخل بوابة الحرف بحركته':'اقرأ المقاطع وادخل بوابة الكلمة';
+const raceQ=()=>GS.L.tan&&GS.L.kind==='mixed'||GS.L.marks?'اقرأ ما نسمعه، وادخل بوابة كتابته بالتنوين':isN()?'كم مكعبًا في البرج؟ ادخل بوابة رقمه':GS.L.kind==='car'?(GS.L.shadda?'انتبه للشدة! ادخل بوابة الكلمة نفسها':'انتبه للسكون! ادخل بوابة الكلمة نفسها'):GS.L.kind==='letters'?'ادخل بوابة الحرف نفسه':GS.L.kind==='mixed'?'انتبه للحركة! ادخل بوابة الحرف بحركته':'اقرأ المقاطع وادخل بوابة الكلمة';
 function updRace(){ $('#sMedal').textContent='🏅 '+AR(GS.medals); $('#sRound').textContent=`${AR(Math.min(RC.round+1,RC.total))} / ${AR(RC.total)}`; }
 function raceOpts(v){ const L=GS.L;
  // the first two gates of every race: the wrong answers look clearly different (no twin with the same letter); the look-alikes come after
  if(RC.round<2){ const far=isN()?ALLN.slice(0,Math.max(3,RC.max)).filter(n=>Math.abs(n-numOf(v))>=2).map(n=>NUMS[n]):RC.pool.filter(x=>x!==v&&baseOf(x)!==baseOf(v)); if(far.length>=2) return shuffle([v,...shuffle(far).slice(0,2)]); }
  if(isN()){ const o=[v]; let g=0; while(o.length<3&&g++<80){ const s=NUMS[1+((rnd()*Math.max(3,RC.max))|0)]; if(!o.includes(s)) o.push(s); } return shuffle(o); }
  // same letter with another vowel: the student has to look at the mark
- if(L.kind==='mixed'){ const M=L.tan?TAN:MK, b=baseOf(v), o=L.heroes.map(h=>b+M[h]); if(o.length<3) o.push(pick(ABC.filter(c=>c!==b))+M[vowelOf(v)]); return shuffle(o); }
+ if(L.kind==='mixed'){ const b=baseOf(v)[0], on=(c,h)=>L.tan?tanOn(c,h):c+MK[h], o=L.heroes.map(h=>on(b,h)); if(o.length<3) o.push(on(pick(ABC.filter(c=>c!==b)),vowelOf(v))); return shuffle(o); }
  // sukun / shadda: the word against its twin without the sukun or the shadda
  if(L.kind==='car'){ const tw=L.shadda?v.replace(SHD,''):v.replace(SUK,FA); return shuffle([v,tw,pick(RC.pool.filter(x=>x!==v&&x!==tw))]); }
  // madd: the long syllable against its short twin
@@ -742,14 +756,15 @@ function raceOpts(v){ const L=GS.L;
  return shuffle([v,...shuffle(RC.pool.filter(x=>x!==v)).slice(0,2)]); }
 function raceCue(){ const v=RC.q[0].v, sk=shortKind(); RC.cur=v; if(isN()){ buildTower(numOf(v)); burst(V1.set(RC.x,2,0),MONTC[numOf(v)],30); } RC.phase='cue'; RC.t=0; RC.spoke=false; const opts=raceOpts(v); RC.opts=opts; RC.correct=opts.indexOf(v);
  RC.gate=makeTextGate(opts,RC.correct,!sk&&baseOf(v).length>2); RC.anim=!sk&&S.diff==='easy'&&partsOf(v).length>1; RC.blendP=sk||partsOf(v).length<2?1:0; $('#cQ').textContent=raceQ(); drawRaceWord(); }
-function drawRaceWord(){ const v=RC.cur; if(isN()){ const n=numOf(v); $('#cW').innerHTML=Array.from({length:n},()=>`<i class="nq" style="background:${MONT[n]}"></i>`).join(''); return; } $('#cW').innerHTML=shortKind()?`<span style="color:${VC[vowelOf(v)]}">${v}</span>`:stretchParts(partsOf(v),RC.blendP,S.diff==='hard'?'':wmode()); }
+function drawRaceWord(){ const v=RC.cur; if(isN()){ const n=numOf(v); $('#cW').innerHTML=Array.from({length:n},()=>`<i class="nq" style="background:${MONT[n]}"></i>`).join(''); return; } // tanween: the cue is the sound (بُنْ), the gates carry the writing (بٌ)
+ if((GS.L.tan&&GS.L.kind==='mixed')||GS.L.marks){ $('#cW').innerHTML=`<span style="color:${VC[vowelOf(v)]}">🔊 ${tanRead(v).slice(0,-2)}<span style="color:#cfd6f5">${tanRead(v).slice(-2)}</span></span>`; return; } $('#cW').innerHTML=shortKind()?`<span style="color:${VC[vowelOf(v)]}">${v}</span>`:stretchParts(partsOf(v),RC.blendP,S.diff==='hard'?'':wmode()); }
 function pop(html,ms){ const p=$('#pop'), top=state==='mag'&&GS.L&&GS.L.kind==='car'; p.style.top=top?'150px':''; p.style.bottom=top?'auto':''; p.innerHTML=html; p.hidden=false; p.style.animation='none'; void p.offsetWidth; p.style.animation=''; clearTimeout(pop.t); pop.t=setTimeout(()=>p.hidden=true,ms||2400); }
 function judgeRace(){ const v=RC.cur, it=RC.q[0];
- if(RC.lane===RC.correct){ if(!it.retry) RC.first++; GS.medals++; MEDALS++; store.set('medals',MEDALS); Snd.play('medal'); rumble(260,.35,.8); burst(V1.set(LANEX[RC.lane],2.6,0),'#ffc83a',60); flyMedal(V1.set(LANEX[RC.lane],2.6,0)); dropObj(RC.gate); RC.gate=null; bumpMedal(GS.medals);
+ if(RC.lane===RC.correct){ const lit=RC.gate.userData.glow.length>0; if(!it.retry){ if(lit) RC.lit=(RC.lit||0)+1; else RC.first++; } supAdd(it.retry||0,(it.retry||0)>1,lit); GS.medals++; MEDALS++; store.set('medals',MEDALS); Snd.play('medal'); rumble(260,.35,.8); burst(V1.set(LANEX[RC.lane],2.6,0),'#ffc83a',60); flyMedal(V1.set(LANEX[RC.lane],2.6,0)); dropObj(RC.gate); RC.gate=null; bumpMedal(GS.medals);
   pop(`<div class="big">${v}</div>🏅 أحسنت!`,2200); Speech.say(isN()?NNAME[numOf(v)]:v,.7); RC.q.shift(); RC.round++; RC.phase='run'; RC.t=0; $('#cW').innerHTML=''; $('#cQ').textContent='اجمع النجوم ⭐'; }
- else { Snd.play('no'); rumble(90,.1,.1); const got=RC.opts[RC.lane]; pop(`<div class="big">${v}</div>🙂 هذه «${got}». نحاول مرة أخرى، وستضيء بوابتها ✨`,3000); Speech.say(isN()?'عُدّ المكعبات مرة أخرى':v,.7); const again=RC.q.shift(); again.retry=1; RC.q.splice(Math.min(2,RC.q.length),0,again); RC.phase='after'; }
+ else { Snd.play('no'); rumble(90,.1,.1); const got=RC.opts[RC.lane]; pop(`<div class="big">${v}</div>🙂 هذه «${got}». نحاول مرة أخرى ✨`,3000); Speech.say(isN()?'عُدّ المكعبات مرة أخرى':v,.7); const again=RC.q.shift(); again.retry=(again.retry||0)+1; RC.q.splice(Math.min(2,RC.q.length),0,again); RC.phase='after'; }
  updRace(); }
-function finishRace(){ RC.on=false; const r=RC.first/RC.total, st=r>=.85?3:r>=.6?2:1; finishLesson(st,`قرأت ${AR(RC.total)} ${isN()?'أرقام':shortKind()?'حروف':'كلمات'} في السباق، ${AR(RC.first)} منها من أول مرة.`); }
+function finishRace(){ RC.on=false; const own=Math.max(1,RC.total-RC.lit), r=RC.first/own, st=r>=.85?3:r>=.6?2:1; finishLesson(st,`قرأت ${AR(RC.total)} ${isN()?'أرقام':shortKind()?'حروف':'كلمات'} في السباق، و${AR(RC.first)} من ${AR(own)} وحدك بلا ضوء يساعدك.`); }
 function updateRace(dt,t,I,sp){
  if(I.leftE) RC.lane=clamp(RC.lane+1,0,2); if(I.rightE) RC.lane=clamp(RC.lane-1,0,2);
  RC.t+=dt;
@@ -921,7 +936,7 @@ document.addEventListener('click',e=>{ Snd.init();
  if(e.target.closest('#countBtn')){ numCount(); return; }
  const sb=e.target.closest('[data-s]'); if(sb){ fahmPick(+sb.dataset.s); return; }
  const tf=e.target.closest('[data-tf]'); if(tf){ fahmTF(tf.dataset.tf==='1'); return; }
- const wd=e.target.closest('[data-w]'); if(wd){ fahmWord(+wd.dataset.w); return; }
+ const wd=e.target.closest('[data-w]'); if(wd&&GS.L&&GS.L.kind==='noon'){ noonPick(+wd.dataset.w); return; } if(wd){ fahmWord(+wd.dataset.w); return; }
  const ln=e.target.closest('.lanes [data-lane]'); if(ln){ tq[ln.dataset.lane]=1; return; }
  if(e.target.closest('#hold')) return;
  const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act; Snd.play('click');

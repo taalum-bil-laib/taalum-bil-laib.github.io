@@ -143,6 +143,19 @@ button{font-family:var(--body);color:inherit}
 @keyframes bmp{30%{transform:translateY(-14px) scale(1.08)}}
 .thud{animation:thd .5s}
 @keyframes thd{20%{transform:translateY(6px)}40%{transform:translateX(-6px)}60%{transform:translateX(6px)}}
+/* help: the light on the answer waits (body.mask) until the child has had time to think */
+.hint,.opt2.hint{outline:5px solid #ffd75e;outline-offset:3px}
+body.mask .hint,body.mask .glow{animation:none!important;outline:none!important}
+body.mask .ck .hint circle{fill:transparent!important}
+/* «الحركة: متوقفة», and devices that ask for less motion: nothing moves, but the hints are still seen */
+body.nomo *,body.nomo *::before,body.nomo *::after{animation:none!important;transition:none!important}
+body.nomo:not(.mask) .glow{outline:5px solid #ffd75e;outline-offset:4px;border-radius:16px}
+@media (prefers-reduced-motion:reduce){body:not(.mask) .glow{outline:5px solid #ffd75e;outline-offset:4px;border-radius:16px}}
+.act.locked{filter:grayscale(.75);opacity:.6}
+.goal{max-width:calc(100% - 196px);flex-wrap:wrap}
+#bHelp{opacity:.55}#bHelp.on{opacity:1;background:#ffd75e}
+.supb{display:block;margin-top:8px;font-size:15px;color:var(--muted)}
+@media (max-width:600px){.ib{width:42px;height:42px;font-size:18px;border-radius:13px}.tools{gap:5px}.goal{max-width:calc(100% - 146px);font-size:17px;padding:6px 10px;gap:6px}.steps{gap:3px;flex-wrap:wrap}.steps i{width:9px;height:9px}}
 </style>
 <section id="menu" class="screen" hidden dir="rtl">
   <div class="wrap panel">
@@ -151,6 +164,7 @@ button{font-family:var(--body);color:inherit}
     <p class="lead" id="mLead"></p>
     <div class="acts" id="acts"></div>
     <div class="row"><span class="note">الوضع الهادئ:</span><div class="seg" data-key="calm"><button data-v="false">عادي</button><button data-v="true">هادئ</button></div><span class="note">النطق:</span><div class="seg" data-key="voice"><button data-v="true">مفعّل</button><button data-v="false">مطفأ</button></div></div>
+    <div class="row"><span class="note">أصوات اللعبة:</span><div class="seg" data-key="sfx"><button data-v="true">مفعّلة</button><button data-v="false">صامتة</button></div><span class="note">الحركة:</span><div class="seg" data-key="anim"><button data-v="true">مفعّلة</button><button data-v="false">متوقفة</button></div><span class="note">الأنشطة (للمعلم):</span><div class="seg" data-key="open"><button data-v="false">بالترتيب</button><button data-v="true">مفتوحة كلها</button></div></div>
     <div class="row"><span class="note">🎤 تدريب «يسمّي» (يقول الطالب الكلمة بعد كل إجابة):</span><div class="seg" data-key="say"><button data-v="false">مطفأ</button><button data-v="true">مفعّل</button></div></div>
     <p class="note" id="voiceNote"></p>
     <div class="row"><a class="btn sm" id="mainLink" href="index.html" target="_top">🏠 العودة إلى المنصة</a></div>
@@ -164,7 +178,7 @@ button{font-family:var(--body);color:inherit}
 <div id="stage" hidden></div>
 <div class="hud" id="hud" hidden dir="rtl">
   <div class="goal" id="goal"></div>
-  <div class="tools"><button class="ib" id="bSay" aria-label="اسمع">🔊</button><button class="ib" id="bHome" aria-label="القائمة">🏠</button></div>
+  <div class="tools"><button class="ib" id="bHelp" aria-label="للمعلم: سجّل أنك ساعدت الطالب (اضغط مطولًا)" title="للمعلم: اضغط مطولًا لتسجيل المساعدة">🤝</button><button class="ib" id="bSay" aria-label="اسمع">🔊</button><button class="ib" id="bHome" aria-label="القائمة">🏠</button></div>
 </div>
 <div class="opts2" id="opts" hidden dir="rtl"></div>
 <div class="tip" id="tip" hidden dir="rtl"></div>
@@ -181,7 +195,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const AR=n=>Number(n).toLocaleString('ar-EG');
 const rnd=Math.random, pick=a=>a[(rnd()*a.length)|0], clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=(rnd()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 const store={get(k,d){try{const v=localStorage.getItem(META.prefix+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(META.prefix+k,JSON.stringify(v));}catch(e){}}};
-let S={calm:false,voice:true,say:false}, PR={};
+let S={calm:false,voice:true,say:false,sfx:true,anim:true,open:false}, PR={};
 const save=()=>store.set('progress',PR);
 const NS='http://www.w3.org/2000/svg';
 function el(tag,attrs,parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
@@ -201,7 +215,7 @@ const Snd=(()=>{ let ctx=null,out,nb; function init(){ if(ctx) return; try{ ctx=
  const FX={ ok(){ [784,988,1175,1568].forEach((f,i)=>tone(f,.25,'triangle',.2,i*.07)); }, no(){ tone(300,.25,'sine',.15,0,200); }, win(){ [523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.32,'triangle',.18,i*.12)); },
   pop(){ tone(500,.12,'sine',.18,0,1200); }, thud(){ noise(.25,.35,'lowpass',260); tone(90,.3,'sine',.3,0,45); }, whoosh(){ noise(.45,.22,'bandpass',900); }, place(){ tone(1200,.08,'square',.06); tone(1800,.2,'triangle',.12,.05); },
   boing(){ tone(180,.35,'sine',.22,0,520); }, chug(){ noise(.12,.18,'lowpass',500); }, whistle(){ tone(880,.5,'square',.06); tone(1046,.5,'square',.05); }, kick(){ noise(.1,.4,'lowpass',400); tone(160,.12,'sine',.3,0,80); }, cheer(){ noise(1.2,.12,'bandpass',1800); [523,659,784].forEach((f,i)=>tone(f,.4,'triangle',.12,i*.1)); } };
- return {init,play(n){ init(); FX[n]&&FX[n](); }}; })();
+ return {init,play(n){ if(!S.sfx) return; init(); FX[n]&&FX[n](); }}; })();
 const Speech={voice:null,init(){const p=()=>{try{const vs=speechSynthesis.getVoices();this.voice=vs.find(v=>/^ar/i.test(v.lang))||null;$('#voiceNote').textContent=this.voice?'الصوت: '+this.voice.name:'لا يوجد صوت عربي مثبّت في الجهاز؛ ستظهر الكلمات مكتوبة كبيرة على الشاشة.';}catch(e){}};p();try{speechSynthesis.onvoiceschanged=p;}catch(e){}},
  say(t,rate){ if(!S.voice||!this.voice) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.voice=this.voice; u.lang=this.voice.lang; u.rate=rate||.8; u.pitch=1.1; speechSynthesis.speak(u);}catch(e){} }};
 function bigWord(text,color){ const d=document.createElement('div'); d.className='say'; d.textContent=text; d.style.color=color||'#ff7a1a'; document.body.appendChild(d); setTimeout(()=>d.remove(),1600); }
@@ -219,27 +233,45 @@ const T={ids:[],set(f,ms){ const id=setTimeout(()=>{ T.ids=T.ids.filter(x=>x!==i
 // errorless order: the first kind alone, then the second, then mixed
 const seq2=(a,b,n)=>{ const s=[a,a,a,b,b,b]; while(s.length<(n||10)) s.push(rnd()<.5?a:b); return s; };
 // every activity climbs four steps, shown as a small tag beside the question
-const lvChip=R=>{ const L=[['سهل جدًا','#2e9d3a'],['سهل','#1e88e5'],['متوسط','#ff8a3d'],['تحدٍّ','#8e24aa']][Math.min(3,Math.floor(R.i/R.total*4))]; return `<span class="tag" style="background:${L[1]}">${L[0]}</span>`; };
+const lvIdx=R=>R.lad?Math.round(R.lad.lv*3/Math.max(1,R.lad.max)):Math.min(3,Math.floor(R.i/R.total*4));
+const lvChip=R=>{ const L=[['سهل جدًا','#2e9d3a'],['سهل','#1e88e5'],['متوسط','#ff8a3d'],['تحدٍّ','#8e24aa']][lvIdx(R)]; return `<span class="tag" style="background:${L[1]}">${L[0]}</span>`; };
 // the first rounds of every activity are helped, whatever the child did before
 const easy=R=>R.i<3;
-const aidOf=id=>{ const ok=(PR[id]&&PR[id].ok)||0; return ok<4?0:ok<10?1:2; };
+// help fades with what the child did ALONE (answers given after help do not count)
+const aidOf=id=>{ const p=PR[id]||{}, ok=(p.ok||0)-(p.sup||[]).slice(1).reduce((a,b)=>a+b,0); return ok<4?0:ok<10?1:2; };
+/* ---------- how much help did the child need? 0 alone · 1 visual cue · 2 verbal cue · 3 partial help · 4 full help ---------- */
+const SUPN=['وحده','بتلميح بصري','بتلميح لفظي','بمساعدة جزئية','بمساعدة كاملة'];
+// 1 = the answer lit up before any mistake; 2 = one mistake then a spoken hint; 3 = a second mistake, or counted together, or the light after a mistake; 4 = the answer was shown after two mistakes, or three mistakes
+const supOf=R=>{ let v=0; if(R.hl) v=1; if(R.tries===1) v=R.fx||R.hl?3:2; if(R.tries===2) v=R.hl?4:3; if(R.tries>2) v=4; return Math.max(v,R.help||0); };
+// every game marks the answer with .hint or .glow; the light stays off (body.mask) while the child is thinking, and comes on after a wait or a second mistake
+const Cue={R:null,h:0,on(R){ this.R=R; R.hl=R.fx=false; R.help=0; $('#bHelp').classList.remove('on'); this.arm(); },
+ arm(){ const R=this.R; if(!R) return; clearTimeout(this.h); if(R.tries>=2){ document.body.classList.remove('mask'); return; } document.body.classList.add('mask'); this.h=setTimeout(()=>document.body.classList.remove('mask'),R.tries?5000:R.i===0&&!R.seen?2500:6500); },
+ off(){ clearTimeout(this.h); this.R=null; document.body.classList.remove('mask'); },
+ look(){ const R=this.R; if(!R||R.busy) return; if(!R.hl&&!document.body.classList.contains('mask')&&document.querySelector('#stage .hint,#stage .glow,#opts .hint')) R.hl=true; if(R.tries&&!R.fx&&document.querySelector('#stage .cnthit')) R.fx=true; }};
+setInterval(()=>Cue.look(),250);
+// a ladder: the next level opens only after two answers in a row at this level without help
+const climb=(R,levels)=>{ const L=R.lad=R.lad||{lv:0,ok:0,max:levels.length-1,used:new Set()}; const src=levels[L.lv]; let it, k='', g=0; do{ it=typeof src==='function'?src():pick(src); k=JSON.stringify(it); }while(L.used.has(k)&&g++<60); L.used.add(k); return it; };
+// an activity may wait for another one (two stars there); the teacher can open everything, and an activity already played stays open
+const isOpen=a=>S.open||!a.need||((PR[a.id]||{}).stars>0)||((PR[a.need]||{}).stars>=2);
 
 /* ---------- screens ---------- */
 let mode=null, A=null;
 const stage=$('#stage');
 function showMenu(){ stopAct(); $('#menu').hidden=false; $('#end').hidden=true; refreshMenu(); setTimeout(()=>{ try{ $('#menu .act').focus({preventScroll:true}); }catch(e){} },50); }
-function refreshMenu(){ ACTS.forEach((a,i)=>{ const p=PR[a.id]||{}, e=$('#pr-'+a.id); if(e) e.textContent=p.stars?'★'.repeat(p.stars):i===0?'ابدأ هنا':'—'; });
+function refreshMenu(){ ACTS.forEach((a,i)=>{ const p=PR[a.id]||{}, e=$('#pr-'+a.id); const open=isOpen(a), nd=ACTS.find(x=>x.id===a.need); if(e){ e.textContent=!open?'🔒 بعد «'+nd.t+'»':p.stars?'★'.repeat(p.stars)+(p.last?' · وحده '+AR(p.last[0])+'/'+AR(p.last.reduce((x,y)=>x+y,0)):''):i===0?'ابدأ هنا':'—'; e.parentNode.classList.toggle('locked',!open); } });
+ document.body.classList.toggle('nomo',!S.anim);
  $$('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(String(S[sg.dataset.key])===b.dataset.v)))); }
-function startAct(id){ Snd.init(); stopAct(); const a=ACTS.find(x=>x.id===id); if(!a) return showMenu(); mode=id; $('#menu').hidden=true; $('#end').hidden=true; stage.hidden=false; $('#hud').hidden=false; stage.innerHTML=''; stage.className=''; A=a.g; A.start(a); }
-function stopAct(){ T.clear(); if(A&&A.stop) try{ A.stop(); }catch(e){} stage.hidden=true; stage.innerHTML=''; $('#hud').hidden=true; tip(''); closeOpts(); closeSay(); $$('.say').forEach(e=>e.remove()); mode=null; A=null; DM.el=null; try{speechSynthesis.cancel();}catch(e){} }
+function startAct(id){ Snd.init(); stopAct(); const a=ACTS.find(x=>x.id===id); if(!a) return showMenu(); if(!isOpen(a)){ showMenu(); const nd=ACTS.find(x=>x.id===a.need); toast('🔒 أكمل «'+nd.t+'» أولًا. ويمكن للمعلم فتح كل الأنشطة من الأسفل'); return; } mode=id; $('#menu').hidden=true; $('#end').hidden=true; stage.hidden=false; $('#hud').hidden=false; stage.innerHTML=''; stage.className=''; A=a.g; A.start(a); }
+function stopAct(){ T.clear(); Cue.off(); if(A&&A.stop) try{ A.stop(); }catch(e){} stage.hidden=true; stage.innerHTML=''; $('#hud').hidden=true; tip(''); closeOpts(); closeSay(); $$('.say').forEach(e=>e.remove()); mode=null; A=null; DM.el=null; try{speechSynthesis.cancel();}catch(e){} }
 function endCard(title,stars,msgText,btns){ stopAct(); Snd.play('win'); $('#eTitle').textContent=title; $('#eStars').innerHTML=starsHTML(stars); $('#eMsg').textContent=msgText; $('#eBtns').innerHTML=btns.map(([g,t,c])=>`<button class="btn ${c||''}" data-go="${g}">${t}</button>`).join(''); $('#end').hidden=false; Speech.say(title); setTimeout(()=>{ try{ $('#eBtns button').focus(); }catch(e){} },50); }
-function finishAct(id,title,first,total){ const st=starsFor(first,total); PR[id]=PR[id]||{}; PR[id].stars=Math.max(PR[id].stars||0,st); save(); const i=ACTS.findIndex(a=>a.id===id), nx=ACTS[i+1];
- endCard(title,st,`نجحت ${AR(first)} من ${AR(total)} مرات من أول محاولة.`,[[id,'مرة أخرى','primary']].concat(nx?[[nx.id,'التالي: '+nx.t]]:[],[['menu','القائمة']])); }
+function finishAct(id,title,first,total,log){ const st=starsFor(first,total); PR[id]=PR[id]||{}; PR[id].stars=Math.max(PR[id].stars||0,st); const sm=SUPN.map((_,k)=>log.filter(x=>x===k).length); PR[id].last=sm; save(); const i=ACTS.findIndex(a=>a.id===id), nx=ACTS[i+1]&&isOpen(ACTS[i+1])?ACTS[i+1]:null;
+ endCard(title,st,`أجبت وحدك في ${AR(first)} من ${AR(total)} 👏`,[[id,'مرة أخرى','primary']].concat(nx?[[nx.id,'التالي: '+nx.t]]:[],[['menu','القائمة']]));
+ $('#eMsg').insertAdjacentHTML('beforeend','<small class="supb">للمعلم: '+sm.map((n,k)=>n?SUPN[k]+' '+AR(n):'').filter(Boolean).join('، ')+'</small>'); }
 // a run of rounds: R.go() starts the next one, R.win() / R.miss() score it
-function run(id,total,title,setup){ const R={i:0,total,first:0,tries:0,busy:false};
- R.go=()=>{ if(R.i>=R.total){ finishAct(id,title,R.first,R.total); return; } R.tries=0; R.busy=false; closeOpts(); setup(R); };
- R.win=(word,color,wait,alts)=>{ if(R.busy) return; R.busy=true; if(R.tries===0) R.first++; PR[id]=PR[id]||{}; PR[id].ok=(PR[id].ok||0)+1; save(); praise(word,color); R.i++; T.set(()=>{ tip(''); sayIt(word,()=>T.set(R.go,350),alts); },wait||1500); };
- R.miss=msg=>{ R.tries++; Snd.play('no'); rumble(90,.1,.1); if(msg){ tip(msg,true); Speech.say(msg); } };
+function run(id,total,title,setup){ const R={i:0,total,first:0,tries:0,busy:false,log:[],seen:!!(PR[id]&&PR[id].ok)};
+ R.go=()=>{ if(R.i>=R.total){ finishAct(id,title,R.first,R.total,R.log); return; } R.tries=0; R.busy=false; closeOpts(); Cue.on(R); setup(R); };
+ R.win=(word,color,wait,alts)=>{ if(R.busy) return; Cue.look(); R.busy=true; const sv=supOf(R), L=R.lad; R.log.push(sv); if(sv===0) R.first++; if(L){ L.ok=sv===0?L.ok+1:sv===1?L.ok:0; if(L.ok>=2&&L.lv<L.max){ L.lv++; L.ok=0; } } const p=PR[id]=PR[id]||{}; p.ok=(p.ok||0)+1; p.sup=p.sup||[0,0,0,0,0]; if(p.ok>p.sup.reduce((a,b)=>a+b,0)) p.sup[sv]++; save(); praise(word,color); R.i++; T.set(()=>{ tip(''); sayIt(word,()=>T.set(R.go,350),alts); },wait||1500); };
+ R.miss=msg=>{ if(R.busy) return; R.tries++; Cue.arm(); Snd.play('no'); rumble(90,.1,.1); if(msg){ tip(msg,true); Speech.say(msg); } };
  R.steps=()=>stepsHTML(R.i,R.total);
  return R; }
 
@@ -377,7 +409,7 @@ const Sentence={ start(){ stage.className='sky'; this.R=run('sent',SENT.length,'
   [this.gr,this.gl].forEach((g,j)=>{ g.style.width=gw+'px'; g.style.minHeight=(s*2+48)+'px'; place(g,j?W/2-gw-W*.06:W/2+W*.06,H*.24); });
   const pl=h('div',{class:'plus'},'+',stage); place(pl,W/2-pl.offsetWidth/2,H*.24+s);
   this.q='اختر جملة الجمع التي تناسب الصورة'; setGoal(`<span>أي جملة تناسب الصورة؟</span>${lvTag(lv)}${R.steps()}`); tip('عُدّ كل مجموعة 👀'); Speech.say(this.q);
-  const n=this.n, ch=[[a,b]]; const cand=[[a+1,b],[a,b+1],[a-1,b],[a,b-1],[b+1,a],[a+1,b-1]].filter(([x,y])=>x>=1&&y>=1&&!(x===a&&y===b)); shuffle(cand); while(ch.length<(lv===0?2:3)&&cand.length) ch.push(cand.pop());
+  const n=this.n, ch=[[a,b]]; const cand=[[a+1,b],[a,b+1],[a-1,b],[a,b-1],[b+1,a],[a+1,b-1]].filter(([x,y],i,L)=>x>=1&&y>=1&&!(x===a&&y===b)&&L.findIndex(q=>q[0]===x&&q[1]===y)===i); shuffle(cand); while(ch.length<(lv===0?2:3)&&cand.length) ch.push(cand.pop());
   opts(shuffle(ch).map(([x,y])=>({v:x+'-'+y,label:eqLine(x,y,x+y),color:'#8e6bd8'})),(v,bt)=>this.pick(v,bt));
   if(lv===0) T.set(()=>{ const o=optBtn(a+'-'+b); if(o&&!R.busy) o.classList.add('hint'); },3500); },
  pick(v,bt){ const R=this.R,{a,b,n}=this; if(R.busy||this.fixing) return;
@@ -421,6 +453,9 @@ document.addEventListener('click',e=>{ Snd.init();
  const go=e.target.closest('[data-go]'); if(go){ const g=go.dataset.go; if(g==='menu') showMenu(); else startAct(g); return; }
  const sg=e.target.closest('.seg button'); if(sg){ const k=sg.parentElement.dataset.key; S[k]=sg.dataset.v==='true'; store.set('settings',S); refreshMenu(); return; } });
 $('#bHome').onclick=()=>showMenu();
+// the teacher holds 🤝 when the child was helped by hand: partial, then full, then none
+(function(){ const b=$('#bHelp'); let t=0; const end=()=>clearTimeout(t); b.addEventListener('pointerdown',()=>{ t=setTimeout(()=>{ const R=Cue.R; if(!R||R.busy) return; R.help=R.help===3?4:R.help===4?0:3; b.classList.toggle('on',!!R.help); toast(R.help?'سُجّلت لهذا السؤال: '+SUPN[R.help].slice(1):'أُلغيت المساعدة لهذا السؤال'); },600); }); ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,end)); b.addEventListener('contextmenu',e=>e.preventDefault()); })();
+document.addEventListener('pointerdown',()=>{ if(Cue.R&&!Cue.R.busy) Cue.arm(); },true);
 $('#bSay').onclick=()=>{ if(A&&A.again) A.again(); };
 addEventListener('keydown',e=>{ if(e.code==='Escape'&&mode) showMenu(); });
 let rz=null; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(A&&A.layout) A.layout(); },150); });
