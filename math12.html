@@ -18,6 +18,29 @@
  addEventListener('unhandledrejection',function(e){ tell(e.reason&&e.reason.message||e.reason); });
 })();
 </script>
+<script>
+/* A man's voice in every game. The voice belongs to the device, and every game takes the first Arabic
+   voice of getVoices(): so the men come first in that list, a Saudi man before the others.
+   A device whose Arabic voice is not a known man's gets a deeper pitch instead. */
+(function(){
+  if(!('speechSynthesis' in window)) return;
+  var MEN=/(^|[^a-z])(hamed|naayf|majed|maged|tarik|shakir|hamdan|taim|bassel|fahed|laith|rami|moaz|ali|abdullah|ismael|hedi|jamal|omar|saleh)(?![a-z])/i;
+  var ar=function(v){ return /^ar/i.test(v.lang||''); };
+  var man=function(v){ return MEN.test((v.name||'')+' '+(v.voiceURI||'')); };
+  var rank=function(v){ return !ar(v)?3:!man(v)?2:/^ar[-_]SA/i.test(v.lang)?0:1; };
+  try{
+    var P=Object.getPrototypeOf(window.speechSynthesis), get=P.getVoices, speak=P.speak;
+    P.getVoices=function(){
+      return Array.prototype.slice.call(get.call(this)).map(function(v,i){ return {v:v,i:i,r:rank(v)}; })
+        .sort(function(a,b){ return a.r-b.r||a.i-b.i; }).map(function(o){ return o.v; });
+    };
+    P.speak=function(u){
+      try{ if(u&&u.voice&&ar(u.voice)) u.pitch=man(u.voice)?1:.7; }catch(e){}
+      return speak.call(this,u);
+    };
+  }catch(e){}
+})();
+</script>
 <title>المقارنة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
