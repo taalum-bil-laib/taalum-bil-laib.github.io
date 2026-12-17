@@ -19,6 +19,33 @@
 })();
 </script>
 <script>
+/* Lighter pages (injected by build.ps1 in every game, and used by the hub).
+   Every device: no frosted-glass blur behind the panels (the browser had to blur the moving picture again for every frame).
+   «الوضع الخفيف» (localStorage huroof_lite): no soft shadows, no decoration that moves without end, no blur; the hints stay visible. */
+(function(){
+ var lite=false; try{ lite=localStorage.getItem('huroof_lite')==='1'||+localStorage.getItem('huroof_auto')>Date.now(); }catch(e){}
+ window.HUROOF_LITE=lite;
+ var D=document.documentElement, st=document.createElement('style');
+ st.textContent='*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html body .panel{--glass:rgba(14,20,58,.93)}'
+  +'html.lite *,html.lite *::before,html.lite *::after{text-shadow:none!important}html.lite body:not(.mask) .glow{outline:5px solid #ffd75e;outline-offset:4px;border-radius:16px}html.lite .sel{outline:5px solid #ffd600;outline-offset:3px;border-radius:16px}';
+ (document.head||D).appendChild(st);
+ if(!lite) return; D.classList.add('lite');
+ var HINT=/hint|glow|pulse|arrow|\.on\b|spin|busy|\.sel/;
+ function rule(r){
+  try{
+   if(r.cssRules&&r.cssRules.length) for(var i=0;i<r.cssRules.length;i++) rule(r.cssRules[i]);
+   var s=r.style; if(!s) return;
+   if(/drop-shadow|blur/.test(s.filter||'')&&!/url|grayscale|hue|brightness/.test(s.filter)) s.setProperty('filter','none');
+   if(r.selectorText&&/infinite/.test(s.animationIterationCount+' '+s.animation)&&!HINT.test(r.selectorText)) s.setProperty('animation','none');
+   // a blurred shadow becomes a plain one
+   if(r.selectorText&&/box-shadow/.test(s.cssText)&&/\d\d+px \d\d+px|inset/.test(s.boxShadow||'')) s.setProperty('box-shadow','none');
+  }catch(e){} }
+ var seen=[];
+ function sweep(){ for(var i=0;i<document.styleSheets.length;i++){ var h=document.styleSheets[i]; if(seen.indexOf(h)>=0) continue; try{ var c=h.cssRules; seen.push(h); for(var j=0;j<c.length;j++) rule(c[j]); }catch(e){ seen.push(h); } } }
+ document.addEventListener('DOMContentLoaded',sweep); addEventListener('load',sweep);
+})();
+</script>
+<script>
 /* A man's voice in every game. The voice belongs to the device, and every game takes the first Arabic
    voice of getVoices(): so the men come first in that list, a Saudi man before the others.
    A device whose Arabic voice is not a known man's gets a deeper pitch instead. */

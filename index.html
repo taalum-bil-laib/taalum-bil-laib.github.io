@@ -47,7 +47,7 @@ button,input{font-family:var(--body);color:inherit}
 .sect::after{content:"";flex:1;height:2px;background:var(--line)}
 .logo{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-family:var(--display);font-size:30px;background:radial-gradient(circle at 35% 30%,#ffe08a,#ff9a1f 70%);color:#fff;padding-top:6px}
 .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:15px}
-.panel{background:var(--glass);border:1px solid var(--line);border-radius:26px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 24px 60px rgba(0,0,0,.35);padding:22px}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:26px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:22px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:700;color:var(--ink);background:var(--glass2);border:1px solid var(--line);border-radius:16px;padding:10px 16px;cursor:pointer;text-decoration:none}
 .btn:hover{background:rgba(255,255,255,.14)}
 .btn.primary{background:linear-gradient(180deg,#ffd75e,#ff9f1c);color:#2a1600;border-color:transparent;box-shadow:0 6px 0 #b8620a}
@@ -138,6 +138,7 @@ td b{font-size:17px}
 .addbox{margin-top:12px}.addbox summary{cursor:pointer;font-weight:800;color:var(--gold)}
 .sync{font-size:14px;color:var(--muted)}
 .sync.on{color:var(--good)}
+.panel{--glass:rgba(14,20,58,.93)}body.playing>.wrap{visibility:hidden}html.lite *{box-shadow:none!important;text-shadow:none!important}
 #gameWrap{position:fixed;inset:0;z-index:50;background:var(--night)}
 #gameWrap iframe{width:100%;height:100%;border:0;display:block}
 #gameClose{position:fixed;z-index:51;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;font-size:14px;opacity:.85}
@@ -262,7 +263,7 @@ td b{font-size:17px}
 
   <!-- the games hub for the chosen student -->
   <section id="vHub" hidden>
-    <div class="panel player"><div class="av" id="pAv">🦁</div><div><b id="pName"></b><div class="sync" id="syncState"></div></div><span style="flex:1"></span><button class="btn sm" id="btnLite" title="للأجهزة القديمة: ألعاب المجسمات تعمل أخف من البداية على هذا الجهاز فقط"></button><button class="btn sm" id="btnSwitch">تغيير الطالب</button></div>
+    <div class="panel player"><div class="av" id="pAv">🦁</div><div><b id="pName"></b><div class="sync" id="syncState"></div></div><span style="flex:1"></span><button class="btn sm" id="btnLite" title="للأجهزة القديمة: كل الألعاب تعمل أخف على هذا الجهاز فقط"></button><button class="btn sm" id="btnSwitch">تغيير الطالب</button></div>
     <div class="sects" role="tablist"><button class="sectbtn" role="tab" data-sect="ar" style="--a:#e3262f;--b:#7a1fd6"><span>📚</span><b>لغتي</b><small>الحروف، ثم الحركات والسكون والقراءة</small></button><button class="sectbtn" role="tab" data-sect="ma" style="--a:#1e88e5;--b:#0f9d8a"><span>🔢</span><b>الرياضيات</b><small>المفاهيم، ثم الأرقام، ثم الترتيب والمقارنة</small></button></div>
     <div id="g-ar" class="sectbox">
       <div class="lvls" role="tablist"><button class="lvbtn" data-lv="1" style="--c:#ff9a1f"><b>المستوى الأول</b><small>الحروف</small></button><button class="lvbtn" data-lv="2" style="--c:#c86adf"><b>المستوى الثاني</b><small>الحركات والسكون وغيرها</small></button></div>
@@ -581,8 +582,8 @@ let gameUrl='', loadT=0, loadedAt=0, retried=false;
 function loadFrame(){ const f=$('#gameFrame'); clearTimeout(loadT); loadedAt=0; f.src=gameUrl; loadT=setTimeout(gameFailed,25000); }
 function gameFailed(){ if(!frameOpen) return; clearTimeout(loadT); if(!retried){ retried=true; loadFrame(); return; } showStuck('اللعبة لم تفتح','قد يكون الإنترنت ضعيفًا الآن. تقدّم الطالب محفوظ، ولن يضيع شيء.',false); }
 function showStuck(t,x,canStay){ $('#stuckTitle').textContent=t; $('#stuckText').textContent=x; $('#stuckStay').hidden=!canStay; $('#gameStuck').hidden=false; }
-function openGame(g,u){ const f=$('#gameFrame'); gameUrl=g+'.html?v='+encodeURIComponent(VERSION)+(u?'&u='+u:''); retried=false; try{ sessionStorage.removeItem('__guardCrash'); }catch(e){} loadFrame(); $('#gameWrap').hidden=false; frameOpen=true; document.body.style.overflow='hidden'; setTimeout(()=>{ try{ f.focus(); }catch(e){} },300); }
-function closeGame(){ if(!frameOpen) return; frameOpen=false; $('#evBox').hidden=true; clearTimeout(loadT); $('#gameStuck').hidden=true; const f=$('#gameFrame'); f.src='about:blank'; $('#gameWrap').hidden=true; document.body.style.overflow=''; syncNow(); if(player) showHubProgress(); }
+function openGame(g,u){ const f=$('#gameFrame'); gameUrl=g+'.html?v='+encodeURIComponent(VERSION)+(u?'&u='+u:''); retried=false; try{ sessionStorage.removeItem('__guardCrash'); }catch(e){} loadFrame(); $('#gameWrap').hidden=false; frameOpen=true; document.body.classList.add('playing'); document.body.style.overflow='hidden'; setTimeout(()=>{ try{ f.focus(); }catch(e){} },300); }
+function closeGame(){ if(!frameOpen) return; frameOpen=false; $('#evBox').hidden=true; clearTimeout(loadT); $('#gameStuck').hidden=true; const f=$('#gameFrame'); f.src='about:blank'; $('#gameWrap').hidden=true; document.body.classList.remove('playing'); document.body.style.overflow=''; syncNow(); if(player) showHubProgress(); }
 $('#gameFrame').addEventListener('load',()=>{ if(frameOpen&&$('#gameFrame').src.indexOf(gameUrl)>=0){ clearTimeout(loadT); loadedAt=Date.now(); } });
 addEventListener('message',e=>{ if(e.source!==$('#gameFrame').contentWindow) return; if(e.data==='ayn-close') closeGame();
  else if(e.data&&e.data.t==='game-stuck') showStuck('الجهاز مشغول الآن','أغلق النوافذ الأخرى ثم أعد تشغيل اللعبة، أو فعّل «الوضع الخفيف» من صفحة الألعاب. تقدّم الطالب محفوظ.',false);
@@ -671,8 +672,8 @@ $('#evvSave').onclick=()=>{ if(!evOpen) return; const a=document.createElement('
 $('#evvDel').onclick=async()=>{ if(!evOpen) return; const {v,sid}=evOpen; $('#evView').hidden=true; if(!await ask('حذف هذا الشاهد؟','سيُحذف من سجل الطالب نهائيًا. لا يمكن التراجع.')) { $('#evView').hidden=false; return; }
  try{ await db.doc(`students/${sid}/evidenceImg/${v.id}`).delete(); await db.doc(`students/${sid}/evidence/${v.id}`).delete(); evOpen=null; loadEvidence(sid); }catch(err){ alert('تعذّر الحذف: '+errText(err)); } };
 // «الوضع الخفيف» for an old device: remembered on this device only, read by every 3D game when it opens
-(function(){ const b=$('#btnLite'); const on=()=>{ try{ return localStorage.getItem('huroof_lite')==='1'; }catch(e){ return false; } }; const show=()=>{ b.textContent=on()?'⚡ الوضع الخفيف: يعمل':'⚡ الوضع الخفيف: متوقف'; b.setAttribute('aria-pressed',String(on())); }; show();
- b.onclick=()=>{ try{ if(on()) localStorage.removeItem('huroof_lite'); else localStorage.setItem('huroof_lite','1'); }catch(e){} show(); }; })();
+(function(){ const b=$('#btnLite'); const on=()=>{ try{ return localStorage.getItem('huroof_lite')==='1'; }catch(e){ return false; } }; const show=()=>{ b.textContent=on()?'⚡ الوضع الخفيف: يعمل':'⚡ الوضع الخفيف: متوقف'; b.setAttribute('aria-pressed',String(on())); document.documentElement.classList.toggle('lite',on()); }; show();
+ b.onclick=()=>{ try{ if(on()){ localStorage.removeItem('huroof_lite'); localStorage.removeItem('huroof_auto'); } else localStorage.setItem('huroof_lite','1'); }catch(e){} show(); }; })();
 addEventListener('pagehide',()=>{ syncNow(); });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) syncNow(); else checkUpdate(); });
 

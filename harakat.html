@@ -19,6 +19,33 @@
 })();
 </script>
 <script>
+/* Lighter pages (injected by build.ps1 in every game, and used by the hub).
+   Every device: no frosted-glass blur behind the panels (the browser had to blur the moving picture again for every frame).
+   «الوضع الخفيف» (localStorage huroof_lite): no soft shadows, no decoration that moves without end, no blur; the hints stay visible. */
+(function(){
+ var lite=false; try{ lite=localStorage.getItem('huroof_lite')==='1'||+localStorage.getItem('huroof_auto')>Date.now(); }catch(e){}
+ window.HUROOF_LITE=lite;
+ var D=document.documentElement, st=document.createElement('style');
+ st.textContent='*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html body .panel{--glass:rgba(14,20,58,.93)}'
+  +'html.lite *,html.lite *::before,html.lite *::after{text-shadow:none!important}html.lite body:not(.mask) .glow{outline:5px solid #ffd75e;outline-offset:4px;border-radius:16px}html.lite .sel{outline:5px solid #ffd600;outline-offset:3px;border-radius:16px}';
+ (document.head||D).appendChild(st);
+ if(!lite) return; D.classList.add('lite');
+ var HINT=/hint|glow|pulse|arrow|\.on\b|spin|busy|\.sel/;
+ function rule(r){
+  try{
+   if(r.cssRules&&r.cssRules.length) for(var i=0;i<r.cssRules.length;i++) rule(r.cssRules[i]);
+   var s=r.style; if(!s) return;
+   if(/drop-shadow|blur/.test(s.filter||'')&&!/url|grayscale|hue|brightness/.test(s.filter)) s.setProperty('filter','none');
+   if(r.selectorText&&/infinite/.test(s.animationIterationCount+' '+s.animation)&&!HINT.test(r.selectorText)) s.setProperty('animation','none');
+   // a blurred shadow becomes a plain one
+   if(r.selectorText&&/box-shadow/.test(s.cssText)&&/\d\d+px \d\d+px|inset/.test(s.boxShadow||'')) s.setProperty('box-shadow','none');
+  }catch(e){} }
+ var seen=[];
+ function sweep(){ for(var i=0;i<document.styleSheets.length;i++){ var h=document.styleSheets[i]; if(seen.indexOf(h)>=0) continue; try{ var c=h.cssRules; seen.push(h); for(var j=0;j<c.length;j++) rule(c[j]); }catch(e){ seen.push(h); } } }
+ document.addEventListener('DOMContentLoaded',sweep); addEventListener('load',sweep);
+})();
+</script>
+<script>
 /* A man's voice in every game. The voice belongs to the device, and every game takes the first Arabic
    voice of getVoices(): so the men come first in that list, a Saudi man before the others.
    A device whose Arabic voice is not a known man's gets a deeper pitch instead. */
@@ -234,19 +261,88 @@ i.ps svg{width:20px;height:20px}
 <script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
 <script>window.THREE||document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>')</script>
 <script>
+/* Fewer, bigger pieces (injected by build.ps1 before perf_guard.js). Every 3D scene was drawn as ~400 separate pieces, and each piece
+   costs the processor time in every frame. Pieces that never move against each other (a tree, the ground, the parts of one arm) and share
+   a material are copied into one piece; the picture stays the same. Before every frame each copied piece is checked: when it moved, was hidden,
+   removed or changed, its copy is dropped in the same frame and the original is drawn again.
+   The copies live in a private group, so the games never meet them. */
+(function(){
+ if(!window.THREE||THREE.__batch) return;
+ const CELL=60, EVERY=700, st=new WeakMap(), noop=function(){};
+ // a clone of a copied piece must be visible again
+ const cp=THREE.Object3D.prototype.copy; THREE.Object3D.prototype.copy=function(s,r){ cp.call(this,s,r); if(s.__cm!=null) this.layers.mask=s.__cm; else if(s.__bm!=null) this.layers.mask=s.__bm; return this; };
+ const M1=new THREE.Matrix4(), N3=new THREE.Matrix3(), V=new THREE.Vector3();
+ function snap(o){ const p=o.position,q=o.quaternion,s=o.scale,g=o.geometry; return {o,x:p.x,y:p.y,z:p.z,a:q._x,b:q._y,c:q._z,d:q._w,e:s.x,f:s.y,g:s.z,v:o.visible,p:o.parent,geo:g,ver:g&&g.attributes&&g.attributes.position?g.attributes.position.version:0,m:o.material,cs:o.castShadow,rs:o.receiveShadow}; }
+ function same(n){ const o=n.o,p=o.position,q=o.quaternion,s=o.scale; return n.x===p.x&&n.y===p.y&&n.z===p.z&&n.a===q._x&&n.b===q._y&&n.c===q._z&&n.d===q._w&&n.e===s.x&&n.f===s.y&&n.g===s.z&&n.v===o.visible&&n.p===o.parent&&n.m===o.material&&n.cs===o.castShadow&&n.rs===o.receiveShadow&&n.geo===o.geometry&&(!n.geo||!n.geo.attributes.position||n.geo.attributes.position.version===n.ver); }
+ function able(o){ const g=o.geometry,m=o.material; if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!g||!g.isBufferGeometry||!m||Array.isArray(m)||m.isShaderMaterial||m.transparent||!m.visible||m.wireframe||o.renderOrder||!o.frustumCulled||o.__big) return false;
+  if(m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile&&!/^cau/.test(m.customProgramCacheKey())) return false; // only the sunlight on the sea floor is safe (it works in world space)
+  const A=g.attributes; if(!A.position||!A.normal||A.position.isInterleavedBufferAttribute||Object.keys(g.morphAttributes).length||g.drawRange.start||g.drawRange.count!==Infinity) return false;
+  const n=A.position.count; if(n>6000){ o.__big=true; return false; } return true; }
+ const maps=m=>!!(m.map||m.bumpMap||m.normalMap||m.roughnessMap||m.emissiveMap||m.alphaMap||m.metalnessMap);
+ // plain materials that differ only in colour can share one piece: the colour goes into the points of the piece
+ const plain=m=>!m.__dyn&&!maps(m)&&!m.envMap&&!m.lightMap&&!m.aoMap&&!m.vertexColors&&!m.alphaTest&&(m.isMeshStandardMaterial||m.isMeshPhongMaterial)&&!m.isMeshPhysicalMaterial&&m.onBeforeCompile===THREE.Material.prototype.onBeforeCompile;
+ const pkey=m=>[m.type,m.isMeshPhongMaterial?m.shininess+'/'+m.specular.getHex():m.roughness+'/'+m.metalness+'/'+m.envMapIntensity,m.emissive.r,m.emissive.g,m.emissive.b,m.emissiveIntensity,m.flatShading,m.side,m.fog,m.depthTest,m.depthWrite,m.colorWrite,m.toneMapped,m.polygonOffset,m.blending].join('|');
+ const shared=new Map(); function sharedMat(m,k){ let s=shared.get(k); if(!s){ s=m.clone(); s.color.setRGB(1,1,1); s.vertexColors=true; shared.set(k,s); } return s; }
+ const msnap=m=>({m,r:m.color.r,g:m.color.g,b:m.color.b,k:pkey(m),t:m.transparent,v:m.visible,u:new Set()});
+ const msame=n=>{ const m=n.m; return n.r===m.color.r&&n.g===m.color.g&&n.b===m.color.b&&n.t===m.transparent&&n.v===m.visible&&n.k===pkey(m); };
+ function drop(S,b){ S.arr=null; S.group.remove(b.mesh); b.mesh.geometry.dispose(); b.list.forEach(o=>{ o.layers.mask=o.__bm; delete o.__bm; if(o.__um){ delete o.updateMatrixWorld; o.__um=false; } o.matrixWorldNeedsUpdate=true; }); b.nodes.forEach(n=>n.u.delete(b)); b.ms.forEach(n=>n.u.delete(b)); S.batches.delete(b); }
+ function build(S,anchor,list){ const m0=list[0].material, pl=plain(m0), mat=pl?sharedMat(m0,pkey(m0)):m0, uv=maps(m0), col=pl||!!m0.vertexColors; let vn=0,inn=0; list.forEach(o=>{ const g=o.geometry; vn+=g.attributes.position.count; inn+=g.index?g.index.count:g.attributes.position.count; });
+  const P=new Float32Array(vn*3), N=new Float32Array(vn*3), T=uv?new Float32Array(vn*2):null, C=col?new Float32Array(vn*3):null, I=vn>65535?new Uint32Array(inn):new Uint16Array(inn); let vo=0,io=0; const nodes=new Set();
+  for(const o of list){ const g=o.geometry,A=g.attributes,n=A.position.count; M1.identity(); for(let k=o;k!==anchor;k=k.parent){ M1.premultiply(k.matrix); nodes.add(k); } N3.getNormalMatrix(M1); const flip=M1.determinant()<0;
+   for(let i=0;i<n;i++){ V.fromBufferAttribute(A.position,i).applyMatrix4(M1).toArray(P,(vo+i)*3); V.fromBufferAttribute(A.normal,i).applyMatrix3(N3).normalize().toArray(N,(vo+i)*3); if(T){ T[(vo+i)*2]=A.uv.getX(i); T[(vo+i)*2+1]=A.uv.getY(i); } if(C&&pl){ const c=o.material.color; C[(vo+i)*3]=c.r; C[(vo+i)*3+1]=c.g; C[(vo+i)*3+2]=c.b; } else if(C){ C[(vo+i)*3]=A.color.getX(i); C[(vo+i)*3+1]=A.color.getY(i); C[(vo+i)*3+2]=A.color.getZ(i); } }
+   const cnt=g.index?g.index.count:n; for(let i=0;i<cnt;i+=3) for(let j=0;j<3;j++){ const jj=flip?(2-j):j; I[io++]=vo+(g.index?g.index.getX(i+jj):i+jj); } vo+=n; }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.setAttribute('normal',new THREE.BufferAttribute(N,3)); if(T) g.setAttribute('uv',new THREE.BufferAttribute(T,2)); if(C) g.setAttribute('color',new THREE.BufferAttribute(C,3)); g.setIndex(new THREE.BufferAttribute(I,1));
+  const mesh=new THREE.Mesh(g,mat); mesh.castShadow=list[0].castShadow; mesh.receiveShadow=list[0].receiveShadow; mesh.matrixAutoUpdate=false; mesh.updateMatrixWorld=noop; S.group.add(mesh);
+  const b={mesh,anchor,list,nodes:[],ms:[]}; if(pl) new Set(list.map(o=>o.material)).forEach(m=>{ let n=S.mats.get(m); if(!n||!n.u.size){ n=msnap(m); S.mats.set(m,n); } n.u.add(b); b.ms.push(n); }); nodes.forEach(k=>{ let n=S.nodes.get(k); if(!n||!n.u.size){ n=snap(k); n.u=new Set(); S.nodes.set(k,n); } n.u.add(b); b.nodes.push(n); });
+  list.forEach(o=>{ o.__bm=o.layers.mask; o.layers.mask=0; if(!o.children.length){ o.updateMatrixWorld=noop; o.__um=true; } }); S.batches.add(b); S.arr=null; }
+ // every 0.7 s: what stood still since the last look and is not copied yet?
+ function look(S,scene){ const old=S.prev, now=new Map(), groups=new Map(), still=o=>{ const n=old.get(o); return !!n&&!o.__dyn&&o.matrixAutoUpdate&&same(n); };
+  (function walk(o,vis){ if(o===S.group) return; if(o!==scene) now.set(o,snap(o)); vis=vis&&o.visible; if(vis&&o.__bm==null&&o!==scene&&old.size&&able(o)&&still(o)&&(!maps(o.material)||o.geometry.attributes.uv)&&(!o.material.vertexColors||o.geometry.attributes.color)){
+    let a=o.parent; while(a&&a!==scene&&still(a)) a=a.parent; if(a){ M1.identity(); for(let k=o;k!==a;k=k.parent) M1.premultiply(k.matrix); const e=M1.elements, key=a.id+'|'+(plain(o.material)?pkey(o.material):o.material.uuid)+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+'|'+Math.floor(e[12]/CELL)+','+Math.floor(e[14]/CELL)+'|'+(o.geometry.index?1:1); let g=groups.get(key); if(!g) groups.set(key,g={a,l:[],n:0}); if(g.n<60000){ g.l.push(o); g.n+=o.geometry.attributes.position.count; } } }
+   for(const c of o.children) walk(c,vis); })(scene,true);
+  const ms=performance.now(); S.more=false; for(const g of groups.values()) if(g.l.length>1){ build(S,g.a,g.l); if(performance.now()-ms>16){ S.more=true; break; } }
+  S.prev=now; if(S.nodes.size>3000) S.nodes.forEach((n,k)=>{ if(!n.u.size) S.nodes.delete(k); }); }
+ function shown(b,scene){ let a=b.anchor; while(a){ if(!a.visible) return 0; if(a===scene) return 1; a=a.parent; } return -1; }
+ THREE.__batch={on:true,
+  before(scene){ if(!scene.isScene) return; let S=st.get(scene); if(!S){ S={group:new THREE.Group(),batches:new Set(),nodes:new Map(),mats:new Map(),prev:new Map(),f:0,t:0,par:0,arr:null,more:false}; S.group.matrixAutoUpdate=false; S.group.updateMatrixWorld=noop; st.set(scene,S); }
+   if(!this.on){ [...S.batches].forEach(b=>drop(S,b)); if(S.group.parent) scene.remove(S.group); scene.updateMatrixWorld(); return; }
+   if(S.group.parent!==scene) scene.add(S.group);
+   // half of the copied pieces are checked in each frame, the other half in the next one
+   if(!S.arr) S.arr=[...S.nodes.values()].filter(n=>n.u.size); const arr=S.arr; S.par^=1; for(let i=S.par;i<arr.length;i+=2){ const n=arr[i]; if(n.u.size&&!same(n)){ n.o.__dyn=true; [...n.u].forEach(b=>drop(S,b)); } }
+   S.mats.forEach((n,m)=>{ if(!n.u.size) S.mats.delete(m); else if(!msame(n)){ m.__dyn=true; [...n.u].forEach(b=>drop(S,b)); } });
+   scene.updateMatrixWorld(); const now=performance.now(); if(++S.f>(S.more?3:12)&&now-S.t>(S.more?120:EVERY)){ S.f=0; S.t=now; look(S,scene); }
+   S.batches.forEach(b=>{ const v=shown(b,scene); if(v<0) return drop(S,b); b.mesh.visible=!!v; if(v) b.mesh.matrixWorld.copy(b.anchor.matrixWorld); }); },
+  stats(scene){ const S=st.get(scene); return S?{batches:S.batches.size,pieces:[...S.batches].reduce((a,b)=>a+b.list.length,0)}:null; } };
+})();
+</script>
+<script>
 /* Performance guard for every 3D game (injected by build.ps1 right after three.js):
    - every device starts with the full picture the game asks for (phones are only capped at 2× pixels)
    - the teacher can turn on «الوضع الخفيف» on the hub for an old device: it starts light and stays light
-   - only if the game stays really slow (under 20 fps for 10 s) does the picture get lighter, one small step at a time,
-     and it climbs back up by itself when the game runs smoothly again
+   - when the game is slow (under 30 fps for 5 s) the picture gets lighter, one small step at a time,
+     and it climbs back up once when the game runs smoothly again; a device that needed the lightest step starts
+     the next games there (huroof_auto, two weeks)
+   - light also means: simpler surfaces, no edge smoothing, 30 pictures a second, and tiny far things are left out
    - if the graphics card gives up (white screen), the game reloads itself; progress is kept in localStorage.
      After three crashes in two minutes it stops looping and asks the hub to offer a way out.
    - leaving a game hands its graphics memory back at once instead of waiting for the browser to clean up */
 (function(){
  if(!window.THREE||THREE.__guarded) return; THREE.__guarded=true;
  const phone=/Android|iPhone|Mobile/i.test(navigator.userAgent);
- let tier=0, floor=0, R=null, SC=null, want=1, shadowsWanted=null, leaving=false;
- try{ if(localStorage.getItem('huroof_lite')==='1') floor=3; }catch(e){}
+ let tier=0, floor=0, climbed=false, R=null, SC=null, want=1, shadowsWanted=null, leaving=false;
+ try{ if(localStorage.getItem('huroof_lite')==='1') floor=3; else if(+localStorage.getItem('huroof_auto')>Date.now()) floor=3; }catch(e){}
+ const light=floor===3;
+ if(light){
+  // simpler surfaces: the same colours without the costly light reflections
+  const Ph=THREE.MeshPhongMaterial; THREE.MeshStandardMaterial=function(p){ p=Object.assign({},p); const metal=p.metalness||0; delete p.roughness; delete p.metalness; delete p.envMapIntensity; delete p.roughnessMap; delete p.metalnessMap; const m=new Ph(p); m.shininess=metal>.3?60:12; m.specular.setScalar(metal>.3?.35:.04); return m; };
+  // 30 pictures a second: half the work, and time left for the child's touches
+  const raf=window.requestAnimationFrame.bind(window); let lastF=0; const q=[]; let on=false, qid=0;
+  const tick=t=>{ if(t-lastF<20){ raf(tick); return; } lastF=t; on=false; const a=q.splice(0); a.forEach(x=>{ try{ x[1](t); }catch(e){ setTimeout(()=>{ throw e; },0); } }); };
+  window.requestAnimationFrame=cb=>{ q.push([++qid,cb]); if(!on){ on=true; raf(tick); } return qid; }; window.cancelAnimationFrame=id=>{ const i=q.findIndex(x=>x[0]===id); if(i>=0) q.splice(i,1); };
+ }
+ // things that would cover less than a few dots on the screen are not drawn
+ const VC=new (THREE.Vector3)(), CP=new (THREE.Vector3)(); let cf=0;
+ function cullSmall(s,c){ if(cf++%12) return; CP.setFromMatrixPosition(c.matrixWorld); const k=innerHeight/(2*Math.tan((c.fov||60)*Math.PI/360)); s.traverse(o=>{ if(!o.isMesh||o.__bm!=null||!o.geometry||!o.frustumCulled) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); VC.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld); const px=2*g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()*k/Math.max(1,VC.distanceTo(CP)), small=px<5; if(small&&o.__cm==null){ o.__cm=o.layers.mask; o.layers.mask=0; } else if(!small&&o.__cm!=null){ o.layers.mask=o.__cm; delete o.__cm; } }); }
  const cap=()=>[phone?2:Infinity,1.5,1.15,1][tier];
  const R0=THREE.WebGLRenderer;
  function refreshMats(){ if(SC) SC.traverse(o=>{ const ms=Array.isArray(o.material)?o.material:o.material?[o.material]:[]; ms.forEach(m=>m.needsUpdate=true); }); }
@@ -262,19 +358,21 @@ i.ps svg{width:20px;height:20px}
  if(floor>tier) tier=floor;
  addEventListener('pagehide',()=>{ leaving=true; try{ if(R) R.forceContextLoss(); }catch(e){} });
  addEventListener('pageshow',e=>{ if(e.persisted) location.reload(); }); // came back from the browser's page memory with no picture
- function Guarded(o){ const r=new R0(o); R=r; THREE.__R=r; const render=r.render.bind(r); let CAM=null;
+ function Guarded(o){ if(light) o=Object.assign({},o,{antialias:false}); const r=new R0(o); R=r; THREE.__R=r; const render=r.render.bind(r); let CAM=null;
   // the hub's evidence camera: draw one fresh frame and read it at once (the picture is only readable right after drawing)
   THREE.__snap=()=>{ try{ if(SC&&CAM){ render(SC,CAM); return r.domElement.toDataURL('image/jpeg',.92); } }catch(e){} return null; };
-  r.render=function(s,c){ SC=s; CAM=c; if(shadowsWanted==null){ shadowsWanted=r.shadowMap.enabled; if(tier>=3) apply(); } return render(s,c); };
+  r.render=function(s,c){ SC=s; CAM=c; if(shadowsWanted==null){ shadowsWanted=r.shadowMap.enabled; if(tier>=3) apply(); }
+   if(THREE.__batch&&s.isScene){ const au=s.autoUpdate; try{ THREE.__batch.before(s); s.autoUpdate=false; if(light) cullSmall(s,c); }catch(e){ THREE.__batch=null; s.autoUpdate=au; } try{ return render(s,c); } finally{ s.autoUpdate=au; } }
+   return render(s,c); };
   // the games pick their own quality; the guard only lowers it while the device is struggling (three r128 defines these per instance)
   r.__setPR=r.setPixelRatio.bind(r); r.setPixelRatio=v=>{ want=v; r.__setPR(Math.min(v,cap())); }; r.setPixelRatio(devicePixelRatio||1);
   r.domElement.addEventListener('webglcontextlost',e=>{ e.preventDefault(); lost(); },false);
   if(tier>=3) setTimeout(apply,0);
   const t0=performance.now(); let last=t0, acc=0, n=0, slow=0, fast=0;
-  (function watch(t){ requestAnimationFrame(watch); const dt=t-last; last=t; if(document.hidden||dt>400||dt<=0||t-t0<8000) return; acc+=dt; n++;
-   if(acc>5000){ const fps=1000*n/acc; acc=0; n=0;
-    if(fps<20){ fast=0; if(++slow>=2&&tier<3){ tier++; slow=0; apply(); } }
-    else if(fps>50){ slow=0; if(++fast>=3&&tier>floor){ tier--; fast=0; apply(); } }
+  (function watch(t){ requestAnimationFrame(watch); const dt=t-last; last=t; if(document.hidden||dt>400||dt<=0||t-t0<5000) return; acc+=dt; n++;
+   if(acc>2500){ const fps=1000*n/acc; acc=0; n=0;
+    if(light) return; if(fps<30){ fast=0; if(++slow>=2){ slow=0; if(tier<3){ tier++; apply(); } else if(fps<24){ try{ localStorage.setItem('huroof_auto',String(Date.now()+12096e5)); }catch(e){} } } }
+    else if(fps>50){ slow=0; if(++fast>=6&&tier>floor&&!climbed){ climbed=true; tier--; fast=0; apply(); } }
     else { slow=0; fast=0; } } })(last);
   return r; }
  Guarded.prototype=R0.prototype; THREE.WebGLRenderer=Guarded;
