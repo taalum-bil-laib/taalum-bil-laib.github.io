@@ -643,7 +643,7 @@ if(TRACK==='fahm'){ document.title='مسرح الفهم'; $('#loading .logo').te
  $('#menu .lead').textContent='يقرأ الطالب جملة، ويمثّل الأبطال الثلاثة مشاهد مختلفة على المسرح، فيختار المشهد الصحيح. نبدأ بجمل الفتحة فقط، ثم نتدرج مع دروس القراءة: الكسرة ثم الضمة.'; }
 function unlocked(li,si){ if(S.open) return true; const L=LESSONS[li]; if(si>0) return PR[L.id][si-1]>0; if(li===0) return true; return PR[LESSONS[li-1].id].every(x=>x>0); }
 function refreshMenu(){ $('#lessons').innerHTML=LESSONS.map((L,li)=>`<div class="lesson" style="--hc:${H[L.h].suit}"><div class="lh"><span class="no">${AR(li+1)}</span><span><b>${L.t}</b><small>${L.d}</small></span></div><div class="subs">${L.subs.map((s,si)=>{ const u=unlocked(li,si), st=PR[L.id][si]||0; return `<button class="sub${u?'':' locked'}" data-go="${li},${si}">${u?'':'🔒 '}${s}<span class="stars">${starsHTML(st)}</span></button>`; }).join('')}</div></div>`).join('')
-  +(UNIT?'':`<div class="lesson soon"><div class="lh"><span class="no">…</span><span><b>قريبًا بإذن الله</b><small>${TRACK==='num'?'الجمع والطرح باللعب، وعدّ أكبر من ١٠.':TRACK==='fahm'?'قصص أطول، وأسئلة لماذا وكيف، واقرأ ونفّذ.':'تطبيقات على السور القصيرة بنفس ترتيب الكتاب.'}</small></span></div></div>`); }
+; }
 
 let hero=heroes.fa, PSET=null, PROPS=null;
 function setHero(h){ hero=heroes[h]; if(PSET) PROPS=PSET[h]; HK.forEach(k=>heroes[k].g.visible=k===h); }
