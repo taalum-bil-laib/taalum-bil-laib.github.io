@@ -324,6 +324,13 @@
   .tool-btn:active{transform:translateY(3px); box-shadow:0 2px 0 #e3ddcf}
   .tool-btn:disabled{opacity:.38; cursor:default}
   .toolbar .spacer{flex:1}
+  .teacher-bar{display:none; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; margin-top:12px; padding:12px 14px;
+    border-radius:18px; background:#fff7dc; border:3px dashed #f0a000}
+  .teacher-bar.show{display:flex}
+  .teacher-bar #tNo{background:#fff; color:#1d4e89; border:3px solid #1d4e89; box-shadow:0 4px 0 #1d4e89}
+  .teacher-bar .tb-label{font-weight:900; font-size:1.15rem; color:#5a3b00}
+  .teacher-bar .btn{font-size:1.15rem; padding:10px 22px; min-height:52px}
+  .teacher-bar small{flex-basis:100%; text-align:center; color:#7a6a40; font-weight:700}
   .btn-done{font-size:1.3rem; padding:13px 38px; min-height:60px; border-radius:18px}
 
   /* ---------- success overlay ---------- */
@@ -539,17 +546,17 @@
         <div class="level-card" data-lv="2">
           <span class="lv-n">٢</span>
           <div class="level-preview"><div class="below"></div><div class="base"></div><div class="dot"></div><div class="pal">🦆</div></div>
-          <h3>أبدأ من النقطة</h3><p>الحرف اختفى، وبقيت نقطة البداية الخضراء بس</p>
+          <h3>أمشي على النقاط</h3><p>الحرف اختفى، وبقيت نقاط كثيرة عليه ونقطة البداية الخضراء</p>
         </div>
         <div class="level-card" data-lv="3">
           <span class="lv-n">٣</span>
           <div class="level-preview"><div class="below"></div><div class="base"></div><div class="pal">🦆</div></div>
-          <h3>أكتب لحالي</h3><p>لا حرف ولا نقطة... بس البطة لسه معه تشجعه</p>
+          <h3>نقاط أقل</h3><p>نقاط قليلة بس على الحرف... والبطة لسه معه تشجعه</p>
         </div>
         <div class="level-card" data-lv="4">
           <span class="lv-n">٤</span>
           <div class="level-preview"><div class="below"></div><div class="base"></div><div class="pal">✏️</div></div>
-          <h3>بطل بدون مساعدة</h3><p>حتى البطة راحت! قلم عادي والطفل يكتب من ذاكرته</p>
+          <h3>بطل بدون مساعدة</h3><p>حتى البطة راحت! الطفل يكتب من ذاكرته بحبر النجوم السحري</p>
         </div>
       </div>
     </div>
@@ -608,6 +615,12 @@
           <span class="spacer"></span>
           <button class="btn btn-leaf btn-done" id="doneBtn" disabled>خلّصت ✓</button>
         </div>
+        <div class="teacher-bar" id="teacherBar" role="group" aria-label="تصحيح المعلم">
+          <span class="tb-label">👩‍🏫 للمعلم: كتب الحرف صح؟</span>
+          <button class="btn btn-leaf" id="tOk">✔ صح</button>
+          <button class="btn" id="tNo">↻ يحاول مرة ثانية</button>
+          <small id="tNote"></small>
+        </div>
       </div>
     </div>
   </section>
@@ -653,9 +666,9 @@ const LETTERS = [
 ];
 const LEVELS = {
   1:{name:"أمشي على الحرف",     desc:"الحرف خفيف قدامك، امشِ عليه بقلمك للآخر"},
-  2:{name:"أبدأ من النقطة",     desc:"الحرف اختفى! ابدأ من النقطة الخضراء واكتبه أنت"},
-  3:{name:"أكتب لحالي",         desc:"لا حرف ولا نقطة، بس صديقك لسه معك"},
-  4:{name:"بطل بدون مساعدة",    desc:"قلم عادي ومن ذاكرتك... أنت تقدر يا بطل"},
+  2:{name:"أمشي على النقاط",    desc:"ابدأ من النقطة الخضراء وامشِ على النقاط للآخر"},
+  3:{name:"نقاط أقل",           desc:"النقاط قلّت! صِل بينها واكتب الحرف كله"},
+  4:{name:"بطل بدون مساعدة",    desc:"اكتب من ذاكرتك بحبر النجوم السحري ✨ أنت تقدر يا بطل"},
 };
 const PRAISE = [
   {f:"praise-1", t:"أحسنت يا بطل! رائع!"},
@@ -682,7 +695,7 @@ let qIdx = 0;
 let results = {};          // id -> {levels:Set, hints:n, retries:n}
 let stickers = [];         // [{emoji, letter|null}]
 let soundOn = true;
-let ink = INKS[0];
+let ink = INKS[0], inkBefore4 = null;
 let praiseIdx = Math.floor(Math.random()*PRAISE.length);
 let bonusPool = [];
 
@@ -921,6 +934,54 @@ function paintGuide(){
     // dotted spine feel: a second, lighter pass keeps the ghost friendly
     drawGlyph(gctx, "rgba(30,111,217,.10)");
   }
+  if((lv===2 || lv===3) && !showGuide && !revealGreen) drawTraceDots(gctx, lv);
+}
+// points on the middle line of the letter: a distance map of the letter shape, keep the cells farthest from the edge,
+// then take them one by one from the start point, each a set distance from the ones already taken
+let dotCache = null;
+function traceDots(lv){
+  const key = glyph.ch+"|"+W+"|"+H+"|"+lv;
+  if(dotCache && dotCache.key===key) return dotCache;
+  const g = 3, cw = Math.ceil(W/g), ch = Math.ceil(H/g);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d", {willReadFrequently:true});
+  drawGlyph(x, "#000");
+  const data = x.getImageData(0,0,W,H).data;
+  const D = new Float32Array(cw*ch);
+  for(let j=0;j<ch;j++) for(let i=0;i<cw;i++){
+    const px = Math.min(W-1,i*g+1), py = Math.min(H-1,j*g+1);
+    D[j*cw+i] = data[(py*W+px)*4+3] > 120 ? 1e6 : 0;
+  }
+  const at = (i,j) => (i<0||j<0||i>=cw||j>=ch) ? 0 : D[j*cw+i];
+  for(let j=0;j<ch;j++) for(let i=0;i<cw;i++){ const k=j*cw+i; if(!D[k]) continue;
+    D[k] = Math.min(D[k], at(i-1,j)+1, at(i,j-1)+1, at(i-1,j-1)+1.414, at(i+1,j-1)+1.414); }
+  for(let j=ch-1;j>=0;j--) for(let i=cw-1;i>=0;i--){ const k=j*cw+i; if(!D[k]) continue;
+    D[k] = Math.min(D[k], at(i+1,j)+1, at(i,j+1)+1, at(i+1,j+1)+1.414, at(i-1,j+1)+1.414); }
+  let maxD = 0; const ridge = [];
+  for(let j=1;j<ch-1;j++) for(let i=1;i<cw-1;i++){
+    const d = D[j*cw+i]; if(d < 1.5) continue;
+    let top = true;
+    for(let dj=-1; dj<=1 && top; dj++) for(let di=-1; di<=1; di++)
+      if((di||dj) && D[(j+dj)*cw+i+di] > d){ top = false; break; }
+    if(top){ ridge.push([i*g+1, j*g+1]); if(d > maxD) maxD = d; }
+  }
+  const half = Math.max(5, maxD*g);              // half the thickness of the letter's line
+  const gap = lv===2 ? Math.max(11, half*1.15) : Math.max(24, half*2.9);
+  const [sx,sy] = startPoint();
+  ridge.sort((a,b)=>Math.hypot(a[0]-sx,a[1]-sy)-Math.hypot(b[0]-sx,b[1]-sy));
+  const pts = [];
+  for(const p of ridge) if(pts.every(q=>Math.hypot(q[0]-p[0],q[1]-p[1]) >= gap)) pts.push(p);
+  dotCache = {key, pts, r:Math.max(3.5, Math.min(7.5, half*0.36))};
+  return dotCache;
+}
+function drawTraceDots(ctx, lv){
+  const {pts, r} = traceDots(lv);
+  ctx.save();
+  for(const [x,y] of pts){
+    ctx.beginPath(); ctx.arc(x,y,r+2.5,0,7); ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fill();
+    ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fillStyle = "rgba(30,111,217,.72)"; ctx.fill();
+  }
+  ctx.restore();
 }
 function paintStroke(ctx, s){
   if(!s.pts.length) return;
@@ -1028,7 +1089,7 @@ function endStroke(){
   $("#pen").classList.remove("walking");
   if(curStroke) strokes.push(curStroke);
   curStroke = null; paintDraw(); refreshDone();
-  if(locked || drawnAmount() < 90) return;
+  return; // only the teacher's ✓ after «خلّصت» moves on (the user's request)
   // نجاح تلقائي بس إذا قبل المحقّق الكتابة كلها؛ والخطأ ما ننبّه عليه
   // أثناء الكتابة، التوجيه ييجي لما الطفل نفسه يضغط «خلّصت»
   const res = checkWriting();
@@ -1525,8 +1586,17 @@ $("#hintBtn").onclick = () => {
 $("#doneBtn").onclick = () => {
   if(locked) return;
   const res = checkWriting();
-  if(res && res.pass){ $("#meterStar").classList.add("lit"); succeed(false); }
-  else if(res) showRetry(res);
+  locked = true; refreshDone();
+  $("#doneBtn").style.display = "none";
+  $("#tNote").textContent = res ? (res.pass ? "المصحّح الآلي: الكتابة تبدو صحيحة" : "المصحّح الآلي: عنده ملاحظة على الكتابة") : "";
+  $("#teacherBar").classList.add("show");
+  bubble("استنى المعلم يشوف كتابتك 👀", 3000);
+  try{ $("#teacherBar").scrollIntoView({block:"nearest", behavior:"smooth"}); }catch(e){}
+  const back = () => { $("#teacherBar").classList.remove("show"); $("#doneBtn").style.display = ""; locked = false; };
+  $("#tOk").onclick = () => { back(); $("#meterStar").classList.add("lit"); succeed(false); };
+  $("#tNo").onclick = () => { back();
+    if(res && !res.pass) showRetry(res);
+    else { strokes=[]; curStroke=null; paintDraw(); recomputeCoverage(); refreshDone(); parkPen(); bubble("يلا نكتبه مرة ثانية يا بطل 💪", 2600); } };
 };
 $("#soundBtn").innerHTML = SVG_SOUND_ON;
 $("#soundBtn").onclick = () => {
@@ -1614,6 +1684,12 @@ function loadBoard(firstOfLetter){
   $("#hintBtn").disabled = lv===1 || lv===4;
   $("#hintBtn").title = lv===4 ? "في المستوى الرابع ما في مساعدة" : "";
   $("#penInner").textContent = lv<4 ? l.pal : "✏️";
+  $("#pen").style.display = lv===4 ? "none" : "";
+  $("#colors").style.display = lv===4 ? "none" : "";
+  if(lv===4){ if(ink!==MAGIC) inkBefore4 = ink; ink = MAGIC; }
+  else if(inkBefore4){ ink = inkBefore4; inkBefore4 = null; }
+  $("#colors").querySelectorAll(".swatch").forEach(x=>x.classList.toggle("on", x.dataset.c===ink));
+  $("#teacherBar").classList.remove("show"); $("#doneBtn").style.display = "";
   $("#penInner").style.scale = "1 1";
   $("#meterFill").style.width="0%"; $("#meterStar").classList.remove("lit");
   sizeBoard(false);

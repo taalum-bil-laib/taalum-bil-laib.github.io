@@ -103,6 +103,7 @@ td b{font-size:17px}
 .lvbtn b{font-family:var(--display);font-weight:400;font-size:clamp(20px,3.6vw,26px)}.lvbtn small{font-size:14px;color:var(--muted)}
 .lvbtn[aria-pressed="true"]{background:var(--c);border-color:#ffd75e;transform:translateY(-2px)}.lvbtn[aria-pressed="true"] small{color:#fff}
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.gsub{grid-column:1/-1;margin:6px 4px -4px;font-family:var(--display);font-weight:400;font-size:clamp(17px,3vw,21px);color:#ffd75e}.games .gsub:first-child{margin-top:0}
 .game{position:relative;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:right;padding:18px;border-radius:24px;border:2px solid rgba(255,255,255,.16);background:linear-gradient(160deg,var(--a),var(--b));cursor:pointer;min-width:0;box-shadow:inset 0 -50px 60px rgba(0,0,0,.25);transition:transform .15s}
 .game:hover,.game:focus-visible{transform:translateY(-4px)}
 .game .ic{font-size:44px;line-height:1}
@@ -244,7 +245,7 @@ body.extgame #gameBack{display:block}
     <div class="panel" id="tProgress" hidden>
       <div class="sec-h"><h2>📊 تقدّم الطلاب في الألعاب</h2><button class="btn sm" id="btnRefresh2">↻ تحديث</button></div>
       <div class="tbl-wrap"><table>
-        <thead><tr><th>الطالب</th><th>رمز الدعوة لولي الأمر</th><th>مغامرات الحروف</th><th>أين يسكن الحرف</th><th>أبطال الحركات</th><th>فتحة يقرأ</th><th>القراءة بالحركات</th><th>مسرح الفهم</th><th>لغتي: مهارات الدمج الكلي</th><th>كتابة الحروف وحركاتها</th><th>الألوان</th><th>الأشكال</th><th>طويل وقصير</th><th>كبير وصغير</th><th>الأرقام</th><th>مفاهيم: أوزان ومسافات واتجاهات وتصنيف وزمن</th><th>الأعداد والحساب والهندسة، مع الدمج الكلي</th><th>الأوسمة</th><th></th></tr></thead>
+        <thead><tr><th>الطالب</th><th>رمز الدعوة لولي الأمر</th><th>مغامرات الحروف</th><th>أين يسكن الحرف</th><th>أبطال الحركات</th><th>أضمّ المقاطع</th><th>القراءة بالحركات</th><th>مسرح الفهم</th><th>لغتي: مهارات الدمج الكلي</th><th>كتابة الحروف وحركاتها</th><th>الألوان</th><th>الأشكال</th><th>طويل وقصير</th><th>كبير وصغير</th><th>الأرقام</th><th>مفاهيم: أوزان ومسافات واتجاهات وتصنيف وزمن</th><th>الأعداد والحساب والهندسة، مع الدمج الكلي</th><th>الأوسمة</th><th></th></tr></thead>
         <tbody id="tBody"></tbody>
       </table></div>
       <p class="note" id="teacherEmpty" hidden>أضف طلابك ليظهروا هنا. لكل طالب رمز دعوة ترسله لولي أمره ليتابع تقدّمه من البيت.</p>
@@ -286,14 +287,16 @@ body.extgame #gameBack{display:block}
         <button class="game" data-game="ketabat-alhorouf" style="--a:#ffb300;--b:#1d4e89"><span class="ic">✏️</span><h3>كتابة الحروف</h3><p>يكتب الحرف على السطر مع صديقه، من التتبّع حتى الكتابة وحده.</p><span class="pr" data-pr="ketabat-alhorouf"></span></button>
       </div>
       <div class="games" data-lv="2">
-        <button class="game" data-game="noor" data-u="fatha" style="--a:#ff5a5f;--b:#a8121c"><span class="ic">🔴</span><h3>الفتحة</h3><p>حروف ثم كلمات ثم جمل بالفتحة، ويمثّلها البطل فتحة.</p><span class="pr" data-pr="u-fatha"></span></button>
-        <button class="game" data-game="blend" style="--a:#ff8a3d;--b:#7a1fd6"><span class="ic">📖</span><h3>فتحة يقرأ</h3><p>ضم المقاطع وقراءة الكلمات.</p><span class="pr" data-pr="blend"></span></button>
-        <button class="game" data-game="noor" data-u="kasra" style="--a:#2fd06a;--b:#0f6a35"><span class="ic">🟢</span><h3>الكسرة</h3><p>الحروف بالكسرة، والفتحة والكسرة معًا، وكلمات وجمل بالكسرة.</p><span class="pr" data-pr="u-kasra"></span></button>
-        <button class="game" data-game="noor" data-u="damma" style="--a:#5b8cff;--b:#1b3fae"><span class="ic">🔵</span><h3>الضمة والمراجعة</h3><p>الحروف بالضمة، والحركات الثلاث معًا، وجمل المراجعة.</p><span class="pr" data-pr="u-damma"></span></button>
-        <button class="game" data-game="harakat" style="--a:#e3262f;--b:#2457d6"><span class="ic">🦸</span><h3>أبطال الحركات</h3><p>فتحة وضمة وكسرة.</p><span class="pr" data-pr="harakat"></span></button>
-        <button class="game" data-game="alhorouf-fatha" style="--a:#ff5a5f;--b:#7a1fd6"><span class="ic"><span style="font-family:'Noto Naskh Arabic',serif">بَ</span></span><h3>الحروف بالفتحة</h3><p>الحرف بالفتحة في أول الكلمة ووسطها وآخرها: لمسًا ونسخًا وإملاء.</p><span class="pr" data-pr="alhorouf-fatha"></span></button>
-        <button class="game" data-game="alhorouf-damma" style="--a:#5b8cff;--b:#1b3fae"><span class="ic"><span style="font-family:'Noto Naskh Arabic',serif">بُ</span></span><h3>الحروف بالضمة</h3><p>الحرف بالضمة في أول الكلمة ووسطها وآخرها: لمسًا ونسخًا وإملاء.</p><span class="pr" data-pr="alhorouf-damma"></span></button>
-        <button class="game" data-game="alhorouf-kasra" style="--a:#2fd06a;--b:#0f6a35"><span class="ic"><span style="font-family:'Noto Naskh Arabic',serif">بِ</span></span><h3>الحروف بالكسرة</h3><p>الحرف بالكسرة في أول الكلمة ووسطها وآخرها: لمسًا ونسخًا وإملاء.</p><span class="pr" data-pr="alhorouf-kasra"></span></button>
+        <h4 class="gsub">الحركات: لكل حركة لعبة قراءة 📖 ولعبة كتابة ✏️</h4>
+        <button class="game" data-game="harakat" style="--a:#e3262f;--b:#2457d6"><span class="ic">🦸</span><h3>أبطال الحركات</h3><p>نتعرّف على الحركات الثلاث: فتحة وضمة وكسرة.</p><span class="pr" data-pr="harakat"></span></button>
+        <button class="game" data-game="noor" data-u="fatha" style="--a:#ff5a5f;--b:#a8121c"><span class="ic">🔴</span><h3>📖 أقرأ بالفتحة</h3><p>قراءة: الحرف ثم الكلمة ثم الجملة بالفتحة، مع البطل فتحة.</p><span class="pr" data-pr="u-fatha"></span></button>
+        <button class="game" data-game="blend" style="--a:#ff8a3d;--b:#7a1fd6"><span class="ic">🧩</span><h3>📖 أضمّ المقاطع</h3><p>قراءة: البطل فتحة يضمّ المقاطع ثم يقرأ الكلمة.</p><span class="pr" data-pr="blend"></span></button>
+        <button class="game" data-game="alhorouf-fatha" style="--a:#ff5a5f;--b:#7a1fd6"><span class="ic"><span style="font-family:'Noto Naskh Arabic',serif">بَ</span></span><h3>✏️ أكتب بالفتحة</h3><p>كتابة: الحرف بالفتحة في أول الكلمة ووسطها وآخرها، لمسًا ونسخًا وإملاء.</p><span class="pr" data-pr="alhorouf-fatha"></span></button>
+        <button class="game" data-game="noor" data-u="kasra" style="--a:#2fd06a;--b:#0f6a35"><span class="ic">🟢</span><h3>📖 أقرأ بالكسرة</h3><p>قراءة: الحرف بالكسرة، والفتحة والكسرة معًا، ثم كلمات وجمل.</p><span class="pr" data-pr="u-kasra"></span></button>
+        <button class="game" data-game="alhorouf-kasra" style="--a:#2fd06a;--b:#0f6a35"><span class="ic"><span style="font-family:'Noto Naskh Arabic',serif">بِ</span></span><h3>✏️ أكتب بالكسرة</h3><p>كتابة: الحرف بالكسرة في أول الكلمة ووسطها وآخرها، لمسًا ونسخًا وإملاء.</p><span class="pr" data-pr="alhorouf-kasra"></span></button>
+        <button class="game" data-game="noor" data-u="damma" style="--a:#5b8cff;--b:#1b3fae"><span class="ic">🔵</span><h3>📖 أقرأ بالضمة والمراجعة</h3><p>قراءة: الحرف بالضمة، والحركات الثلاث معًا، وجمل المراجعة.</p><span class="pr" data-pr="u-damma"></span></button>
+        <button class="game" data-game="alhorouf-damma" style="--a:#5b8cff;--b:#1b3fae"><span class="ic"><span style="font-family:'Noto Naskh Arabic',serif">بُ</span></span><h3>✏️ أكتب بالضمة</h3><p>كتابة: الحرف بالضمة في أول الكلمة ووسطها وآخرها، لمسًا ونسخًا وإملاء.</p><span class="pr" data-pr="alhorouf-damma"></span></button>
+        <h4 class="gsub">بعد الحركات: المدود والسكون والتنوين والفهم</h4>
         <button class="game" data-game="noor" data-u="madd" style="--a:#ffb300;--b:#c2185b"><span class="ic">🎵</span><h3>المدود</h3><p>المد بالألف والياء والواو: بَا ، بِي ، بُو.</p><span class="pr" data-pr="u-madd"></span></button>
         <button class="game" data-game="noor" data-u="sukun" style="--a:#ff5a5a;--b:#1d7a50"><span class="ic">🚦</span><h3>السكون والشدة</h3><p>سيارة المقاطع وإشارة المرور، والحرف التوأم.</p><span class="pr" data-pr="u-sukun"></span></button>
         <button class="game" data-game="noor" data-u="tanween" style="--a:#c86adf;--b:#2155d6"><span class="ic">👯</span><h3>التنوين</h3><p>البطل وتوأمه: بٌ ← بُنْ، والفرق بين التنوين والنون الأصلية.</p><span class="pr" data-pr="u-tanween"></span></button>
@@ -412,6 +415,8 @@ const PUB=!!window.HUROOF_PUBLIC, PUBGAMES=['huroof','math1','math2','math3','nu
 if(PUB){ document.body.classList.add('pub'); $$('.brand .logo').forEach(e=>e.hidden=false);
  $('#heroText').textContent='ألعاب تعليمية ممتعة: مغامرات الحروف، ومهارات لغتي، والرياضيات من المفاهيم الأولى حتى الجمع والطرح. يُحفظ تقدّم كل طالب في السحابة ويظهر على أي جهاز.';
  $$('.game').forEach(g=>{ if(!PUBGAMES.includes(g.dataset.game)) g.remove(); });
+ // a sub-heading with no games under it goes too; the vowel games here are the writing ones only
+ $$('.gsub').forEach(h=>{ const n=h.nextElementSibling; if(!n||!n.classList.contains('game')) h.remove(); else if(/الحركات:/.test(h.textContent)) h.textContent='الحركات: كتابة الحروف بالفتحة والضمة والكسرة ✏️'; });
  // a level left without games disappears; a section left with one level loses its level buttons
  $$('.sectbox').forEach(box=>{ box.querySelectorAll('.games[data-lv]').forEach(gr=>{ if(!gr.querySelector('.game')){ const b=box.querySelector(`.lvbtn[data-lv="${gr.dataset.lv}"]`); if(b) b.remove(); gr.remove(); } }); const lv=box.querySelector('.lvls'); if(lv&&lv.querySelectorAll('.lvbtn').length<2) lv.hidden=true; });
  const ar=$('.sectbtn[data-sect="ar"] small'); if(ar) ar.textContent='الحروف وحركاتها ومهارات الدمج الكلي'; const LVN=['المستوى الأول','المستوى الثاني','المستوى الثالث','المستوى الرابع']; $$('#g-ar .lvbtn b').forEach((b,i)=>{ if(LVN[i]) b.textContent=LVN[i]; }); }
@@ -617,11 +622,11 @@ function showHubProgress(){ const data={}; for(const g in GAMEKEYS) data[g]=snap
  markPaths(s); const set=(g,t)=>{ const el=$(`[data-pr="${g}"]`); if(el) el.textContent=t; };
  set('huroof',`⭐ ${AR(s.huroof)} / ٢٨ حرفًا`); set('ayn',`الدرس ${AR(s.aynLesson)}/٤ · سباق ${AR(s.aynRace)} حرفًا`); set('harakat',`⭐ ${AR(s.harakat)} حرفًا · 🏅 ${AR(s.hMedals)}`); set('math2',`📏 ${AR(s.longshort)}/٤ أنشطة`); set('math3',`🐘 ${AR(s.bigsmall)}/٤ أنشطة`); for(const u in s.units) set('u-'+u,`⭐ ${AR(s.units[u][0])}/${AR(s.units[u][1])} مرحلة`); set('num',`🔢 ${AR(s.num)}/١٢ مرحلة`); for(const gm in s.hwg) set(gm,`✍️ ${AR(s.hwg[gm][0])}/${AR(s.hwg[gm][1])} حرفًا`); for(const gm in s.cpt) set(gm,`⭐ ${AR(s.cpt[gm][0])}/${AR(s.cpt[gm][1])} أنشطة`); set('fahm',`🎭 ${AR(s.fahm)}/١٤ مرحلة`); set('math1',`🎨 ${AR(s.colors)}/١٠ ألوان · 🔷 ${AR(s.shapes)}/٩ أشكال`); set('blend',`${AR(s.blend)}/٣ مراحل · 🏅 ${AR(s.bMedals)}`); }
 // games that train neighbouring skills are steps of one path; each game keeps its own goal, the number only says what comes first
-const PATHS=[['الحركات',['noor:fatha','blend','noor:kasra','noor:damma','harakat','noor:madd','noor:sukun','noor:tanween']],['الجمع والطرح',['math13','math14','math15','math16','math18','math19','math20','math21']],['العشرات',['math10','math17','math28']],['الوقت',['math8','math26']]];
+const PATHS=[['الحركات',['harakat','noor:fatha','blend','alhorouf-fatha','noor:kasra','alhorouf-kasra','noor:damma','alhorouf-damma','noor:madd','noor:sukun','noor:tanween']],['الجمع والطرح',['math13','math14','math15','math16','math18','math19','math20','math21']],['العشرات',['math10','math17','math28']],['الوقت',['math8','math26']]];
 const cardOf=k=>{ const [g,u]=k.split(':'); return $(u?`.game[data-game="${g}"][data-u="${u}"]`:`.game[data-game="${g}"]`); };
 PATHS.forEach(([n,ks])=>{ let i=0; ks.forEach(k=>{ const c=cardOf(k); if(!c) return; i++; const b=document.createElement('span'); b.className='path'; b.innerHTML='<i>'+AR(i)+'</i>'+n;   /* no dot beside the number: in Arabic it reads as a zero */ b.title='الخطوة '+AR(i)+' في مسار '+n; c.appendChild(b); }); });
 // the next step of a path = the first game on it that is not finished yet, once something before it was played
-function markPaths(s){ const part=k=>{ const [g,u]=k.split(':'); if(u) return s.units[u][0]/s.units[u][1]; if(g==='harakat') return s.harakat/28; if(g==='blend') return s.blend/3; return s.cpt[g]?s.cpt[g][0]/s.cpt[g][1]:0; };
+function markPaths(s){ const part=k=>{ const [g,u]=k.split(':'); if(u) return s.units[u][0]/s.units[u][1]; if(g==='harakat') return s.harakat/28; if(g==='blend') return s.blend/3; if(s.hwg&&s.hwg[g]) return s.hwg[g][0]/s.hwg[g][1]; return s.cpt[g]?s.cpt[g][0]/s.cpt[g][1]:0; };
  PATHS.forEach(([n,ks])=>{ const L=ks.filter(cardOf), i=L.findIndex(k=>part(k)<1), any=L.some(k=>part(k)>0); L.forEach((k,j)=>cardOf(k).querySelector('.path').classList.toggle('next',any&&j===i)); }); }
 $('#btnSwitch').onclick=async()=>{ const wasGuest=player&&player.guest; if(me&&!wasGuest){ closeGame(); showTab('students'); return; } await stopPlayer(); if(wasGuest&&!me) view('vAuth'); else home(); };
 $('#btnGuest').onclick=()=>startPlayer({guest:true,name:'لاعب ضيف'});
@@ -692,7 +697,7 @@ const evBlob=()=>new Promise(r=>evCanvas.toBlob(r,'image/jpeg',.92));
 $('#gameSnap').onclick=()=>evStart(takeShot,$('#gameSnap'));
 async function evStart(getShot,b){ if(b.classList.contains('busy')) return; b.classList.add('busy');
  try{ const k=gKey(), now=new Date();
-  evInfo={name:(player&&player.name)||'—',game:curCard?curCard.querySelector('h3').textContent.trim():'',act:actName(),date:now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{year:'numeric',month:'long',day:'numeric'})+' ('+now.toLocaleDateString('ar-EG',{year:'numeric',month:'numeric',day:'numeric'})+')',by:me&&me.teacher?'المعلم: '+me.name:''};
+  evInfo={name:(player&&player.name)||'—',game:curCard?curCard.querySelector('h3').textContent.replace(/^[📖✏️\s]+/u,'').trim():'',act:actName(),date:now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{year:'numeric',month:'long',day:'numeric'})+' ('+now.toLocaleDateString('ar-EG',{year:'numeric',month:'numeric',day:'numeric'})+')',by:me&&me.teacher?'المعلم: '+me.name:''};
   evShot=await getShot(); evPh=null; const sp=player&&STU[player.sid]; if(sp&&sp.photo){ evPh=await new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=sp.photo; }); } $('#evKeep').hidden=!(me&&player&&!player.guest); msg($('#evMsg')); const fl=document.createElement('div'); fl.className='evflash'; document.body.appendChild(fl); setTimeout(()=>fl.remove(),500);
   $('#evGoal').value=goalOf(k); compose(); $('#evShare').hidden=!(navigator.canShare&&navigator.share); $('#evBox').hidden=false; }
  catch(e){ console.warn('[evidence]',e); alert('تعذّر التقاط الصورة الآن. تأكد من الإنترنت ثم حاول مرة أخرى.'); }
