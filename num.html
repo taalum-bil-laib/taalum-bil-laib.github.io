@@ -53,7 +53,7 @@
    read word by word from the recorded words; only when a word is missing is the device's own Arabic voice used (a man first).
    Pack format: 4 bytes (index length, little-endian) + index JSON {key:[offset,length]} + the mp3 clips one after another. */
 (function(){
-  var W = window, PV = 'a279fcb3da';
+  var W = window, PV = '8b7d4d3410';
   /*NORM*/
   var ONES = ['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة'];
   var TEENS = ['عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
@@ -736,11 +736,11 @@ const ALL_LESSONS=[
 ALL_LESSONS.push(...FAHM,...NUMLES);
 const TRACK=window.NOOR_TRACK||'read';
 // the platform opens the reading lessons unit by unit: ?u=fatha, ?u=kasra …
-const UNITS={fatha:{t:'الفتحة',ic:'🔴',ids:['fl','fw','fs']},kasra:{t:'الكسرة',ic:'🟢',ids:['kl','fk','kw','ks']},damma:{t:'الضمة والمراجعة',ic:'🔵',ids:['dl','mx','dw','rv']},madd:{t:'المدود',ic:'🎵',ids:['ma','my','mw']},sukun:{t:'السكون والشدة',ic:'🚦',ids:['sk','sh','ss']},tanween:{t:'التنوين',ic:'👯',ids:['tn','tx','tw','nn']}};
+const UNITS={fatha:{t:'الفتحة',ic:'🔴',ids:['fl','fw','fs']},kasra:{t:'الكسرة',ic:'🟢',ids:['kl','kw','ks']},damma:{t:'الضمة',ic:'🔵',ids:['dl','dw']},rev:{t:'مراجعة الحركات',ic:'🏆',ids:['fk','mx','rv']},madd:{t:'المدود',ic:'🎵',ids:['ma','my','mw']},sukun:{t:'السكون والشدة',ic:'🚦',ids:['sk','sh','ss']},tanween:{t:'التنوين',ic:'👯',ids:['tn','tx','tw','nn']}};
 const UNIT=(()=>{ try{ return UNITS[new URLSearchParams(location.search).get('u')]||null; }catch(e){ return null; } })();
 const LESSONS=ALL_LESSONS.filter(L=>(L.track||'read')===TRACK&&(!UNIT||UNIT.ids.includes(L.id)));
 LESSONS.forEach(L=>{ const a=PR[L.id]||[]; PR[L.id]=L.subs.map((_,i)=>a[i]||0); });
-if(TRACK==='read'&&UNIT){ document.title=UNIT.t; $('#loading .logo').textContent=UNIT.t; $('#menu .title').innerHTML=UNIT.t; $('#menu .demo').hidden=true; $('#menu .lead').textContent=`دروس ${UNIT.t} بالترتيب: كل درس يُفتح بعد إتمام الذي قبله.`; }
+if(TRACK==='read'&&UNIT){ document.title=UNIT.t; $('#loading .logo').textContent=UNIT.t; $('#menu .title').innerHTML=UNIT.t; $('#menu .demo').hidden=true; if(UNIT===UNITS.rev) $('#menu .eyebrow').textContent='بعد إتقان كل حركة وحدها'; $('#menu .lead').textContent=`دروس ${UNIT.t} بالترتيب: كل درس يُفتح بعد إتمام الذي قبله.`; }
 if(TRACK==='num'){ document.title='الأرقام'; $('#loading .logo').textContent='الأرقام'; $('#menu .eyebrow').textContent='الرياضيات: الأرقام بألوان مونتسوري'; $('#menu .title').innerHTML='الأرقام'; $('#menu .demo').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<span style="color:${MONTC[n]};display:inline-block;margin:0 5px">${NUMS[n]}</span>`).join('');
  $('#menu .lead').textContent='لكل رقم لون ثابت مثل مونتسوري، وشكل يشبهه: ٩ مصاصة 🍭 و٧ آيس كريم 🍦 و٨ خيمة ⛺. يعدّ الطالب المكعبات، ويطابق الرقم بشكله، ثم يقود برج المكعبات إلى بوابة رقمه.'; }
 if(TRACK==='fahm'){ document.title='مسرح الفهم'; $('#loading .logo').textContent='مسرح الفهم'; $('#menu .eyebrow').textContent='الفهم القرائي خطوة خطوة مع أبطال الحركات'; $('#menu .title').innerHTML='مسرح<br>الفهم 🎭'; $('#menu .demo').innerHTML='<span class="s1">اقرأ 📖</span><span>←</span><span class="s2">شاهد 🎬</span><span>←</span><span class="s3">اختر ✋</span>';
