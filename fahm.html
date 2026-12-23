@@ -602,7 +602,7 @@ css(`.sen{font-size:clamp(28px,min(5.4vw,8vh),62px);line-height:1.75;text-align:
 praise=(w,c)=>{ Snd.play('ok'); rumble(200,.3,.7); bigWord('ممتاز! 👏','#2e9d3a'); T.set(()=>Speech.say(w),700); };
 
 // the pictures that exist: a sentence whose picture is not made yet is simply left out
-const HAVE=new Set('apple bag ball bookbag bus car cup door draw drink drinkw eat enter friend goout grown harvest jump laugh open plant plate read run shoes sit sleep teacher tired wash water wipe write'.split(' '));
+const HAVE=new Set('apple bag ball bookbag bus car cup door draw drink drinkw eat enter friend fstory goout grown harvest jump laugh open plant plate read run shoes sit sleep teacher tired wash water wipe write'.split(' '));
 const has=(...p)=>p.every(x=>HAVE.has(x));
 const img=p=>`<img src="fahm_${p}.jpg" alt="صورة">`;
 // pictures that could both be right for one word are never shown together
