@@ -53,7 +53,7 @@
    read word by word from the recorded words; only when a word is missing is the device's own Arabic voice used (a man first).
    Pack format: 4 bytes (index length, little-endian) + index JSON {key:[offset,length]} + the mp3 clips one after another. */
 (function(){
-  var W = window, PV = '8b7d4d3410';
+  var W = window, PV = 'd3d8cb579b';
   /*NORM*/
   var ONES = ['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة'];
   var TEENS = ['عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
@@ -274,11 +274,14 @@ i.ps svg{width:20px;height:20px}
 .pop small{font-size:18px;color:var(--muted)}
 .pop{bottom:calc(200px + env(safe-area-inset-bottom,0px))}
 .cue .w{line-height:1.7}
-.pk.nb{background:linear-gradient(180deg,#ffffff,#dfe6f5);color:#1a1a2e;min-width:150px;padding:8px 18px 12px;box-shadow:0 7px 0 #8a96b8}.pk.nb .obj{font-size:76px;line-height:1.15;display:flex;align-items:center;gap:6px}.pk.nb .obj span{font-family:var(--display);font-size:84px;line-height:1}.pk.nb b{font-size:18px}.pk.nb.morph{animation:mor .8s;background:linear-gradient(180deg,#fff7d6,#ffd75e)}@keyframes mor{0%{transform:scale(.6) rotate(-12deg)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.pk.nb{background:linear-gradient(180deg,#ffffff,#dfe6f5);color:#1a1a2e;min-width:150px;padding:8px 18px 12px;box-shadow:0 7px 0 #8a96b8}.pk.nb .dg{font-family:var(--display);font-size:clamp(76px,13vh,104px);line-height:1;padding-top:14px}@media (max-width:700px){.pk.nb{min-width:0;width:29vw;padding:6px 4px 12px}.pk.nb .dg{font-size:68px}}.pk.nb .obj{font-size:76px;line-height:1.15;display:flex;align-items:center;gap:6px}.pk.nb .obj span{font-family:var(--display);font-size:84px;line-height:1}.pk.nb b{font-size:18px}.pk.nb.morph{animation:mor .8s;background:linear-gradient(180deg,#fff7d6,#ffd75e)}@keyframes mor{0%{transform:scale(.6) rotate(-12deg)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
 .nq{display:inline-block;width:.42em;height:.42em;margin:0 .05em;border-radius:.08em;border:3px solid rgba(255,255,255,.75);vertical-align:middle;box-shadow:0 3px 0 rgba(0,0,0,.3)}
 #sceneBtns .sb{position:fixed;transform:translate(-50%,0);display:flex;align-items:center;gap:6px;padding:10px 18px;border-radius:999px;border:3px solid #fff;background:linear-gradient(180deg,#ffd75e,#ff9f1c);color:#2a1600;font-size:21px;font-weight:800;box-shadow:0 6px 0 #b8620a,0 10px 24px rgba(0,0,0,.35);pointer-events:auto;cursor:pointer;z-index:6;white-space:nowrap}
 #sceneBtns .sb .num:not(:empty){display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#22c55e;color:#fff;font-size:20px}
 #sceneBtns .sb.ok{background:linear-gradient(180deg,#7ef0a8,#22c55e);box-shadow:0 6px 0 #0f7a3a}
+#pix{position:fixed;left:0;right:0;top:57%;transform:translateY(-50%);display:flex;justify-content:center;gap:clamp(8px,2vw,26px);padding:0 10px}#pix[hidden]{display:none}
+.px{position:relative;padding:0;border:7px solid #fff;border-radius:24px;overflow:hidden;background:#fff;cursor:pointer;line-height:0;box-shadow:0 10px 26px rgba(0,0,0,.45);touch-action:manipulation}.px img{display:block;width:min(38vw,40vh);height:min(38vw,40vh);object-fit:cover;pointer-events:none}#pix.n3 .px img{width:min(28vw,40vh);height:min(28vw,40vh)}
+.px:focus-visible{outline:5px solid #ffc83a;outline-offset:3px}.px.ok{border-color:#2e9d3a}.px.off{opacity:.35}.px.hint{animation:pkh .9s infinite;border-color:#ffc83a}.px.no{animation:shk .45s}.px .nm{position:absolute;top:8px;right:8px;width:1.5em;height:1.5em;border-radius:50%;display:grid;place-items:center;background:#2e9d3a;color:#fff;font:800 clamp(24px,4vw,44px)/1 var(--display)}
 .sb.no,.pk.no{animation:shk .45s}@keyframes shk{20%{rotate:-9deg}50%{rotate:8deg}80%{rotate:-4deg}}
 .sb.hint{animation:pkh .9s infinite}.sb.sel,.pk.sel{outline:4px solid #fff;outline-offset:4px}
 .pk.wd{background:linear-gradient(180deg,#5b8cff,#1b3fae);min-width:140px;padding:6px 18px 12px}.pk.wd .mk{font-size:44px;line-height:1.5;font-weight:800}
@@ -328,6 +331,7 @@ i.ps svg{width:20px;height:20px}
   <div class="magbar" id="magbar"><div class="meter"><i id="meter"></i></div><button class="hold" id="hold"><i class="ps" data-b="x"></i>✋ اضغط باستمرار</button><div class="picks" id="picks" hidden><button class="pk fa" data-pick="fa"><span class="mk">ـَ</span>فتحة <i class="ps" data-b="t"></i></button><button class="pk da" data-pick="da"><span class="mk">ـُ</span>ضمة <i class="ps" data-b="o"></i></button><button class="pk ka" data-pick="ka"><span class="mk">ـِ</span>كسرة <i class="ps" data-b="x"></i></button></div><div class="picks" id="carbtns" hidden><button class="pk go" data-car="go"><span class="mk">🟢</span>انطلق <i class="ps" data-b="x"></i></button><button class="pk stop" data-car="stop"><span class="mk">🔴</span>قف <i class="ps" data-b="o"></i></button><button class="pk shd" data-car="shadda"><span class="mk">ـّ</span>شدة <i class="ps" data-b="t"></i></button></div><button class="hold" id="countBtn" hidden><i class="ps" data-b="x"></i>✋ عُدّ</button><div class="picks" id="numBtns" hidden></div><div class="picks" id="tfBtns" hidden><button class="pk go" data-tf="1"><span class="mk">✅</span>صح</button><button class="pk stop" data-tf="0"><span class="mk">❌</span>خطأ</button></div><div class="picks" id="wordBtns" hidden></div><button class="btn" id="nextBtn" data-act="next" hidden><i class="ps" data-b="x"></i>التالي</button></div>
   <div class="lanes" id="lanes"><button data-lane="r" aria-label="يمين">➡️</button><button data-lane="l" aria-label="يسار">⬅️</button></div>
   <div id="sceneBtns" hidden><button class="sb" data-s="0"><span class="num"></span>✋ هذا</button><button class="sb" data-s="1"><span class="num"></span>✋ هذا</button><button class="sb" data-s="2"><span class="num"></span>✋ هذا</button></div>
+  <div id="pix" hidden dir="rtl"></div>
   <div class="pop panel" id="pop" hidden></div>
 </div>
 <div class="toast panel" id="toast" hidden></div>
@@ -654,7 +658,7 @@ const ABC=GROUPS.flat().filter(c=>c!=='أ');
 const WF=[['درس','وزن','ذرف','وزع','زرع','ورد','درج','رزق'],
  ['أكل','بعث','ترك','ثبت','جهر','حمل','ختم','دخل','زعم','سبح','شرح','صدق','ضرب','طبع','ظهر','عبس','غفر','فرض','قذف'],
  ['كشف','فصل','حضر','فطر','نظر','فعل','شغل','نفخ','فقد','سكن','خلق','سمح','منع','وعد','نهر']].map(s=>s.map(voc));
-// each sentence word carries the action the hero acts out
+// the book's sentences with the action a hero acts out: used only by the old مسرح الفهم (the lessons use the pictures below)
 const SF=[[['غسل','wash'],['ومسح','wipe']],[['زرع','plant'],['وحصد','harvest']],[['غرس','plant'],['فنبت','grow']],[['ركع','bow'],['وسجد','prostrate']],[['سأل','ask'],['وعرف','know']],
  [['مسك','hold'],['فنظر','look']],[['قرأ','read'],['وكتب','write'],['فنجح','success']],[['طرق','knock'],['وفتح','opendoor'],['فجلس','sit']],[['جلس','sit'],['وأكل','eat']],[['ركض','run'],['وقفز','jump']]].map(s=>s.map(([w,a])=>[voc(w),a]));
 // lesson 8 drill: fatha and kasra together (book p.16)
@@ -678,6 +682,19 @@ const SK=[['أَبْ','إِبْ','أُبْ','أَتْ','إِتْ','أُتْ','أ
  ['يَلْعَبُ','يَشْرَبُ','يَسْمَعُ','يَكْتُبُ','مَسْجِدُ','مَكْتَبُ','مَلْعَبُ','أَرْنَبُ','يَذْهَبُ','يَجْلِسُ','مِنْبَرُ','أَحْمَرُ','أَخْضَرُ','أَصْفَرُ']];
 const SH=[['رَبَّ','إِنَّ','ثُمَّ','مَدَّ','شَدَّ','عَدَّ','فَرَّ','مَرَّ','رَدَّ','حَجَّ','صَبَّ','ظَنَّ'],['عَلَّمَ','كَسَّرَ','قَدَّمَ','سَلَّمَ','رَتَّبَ','نَظَّفَ','سَبَّحَ','كَبَّرَ','فَكَّرَ','صَدَّقَ','يَمُدُّ','يَشُدُّ']];
 const SS=[[['نَظَّفَ','wipe'],['وَرَتَّبَ','carry']],[['فَكَّرَ','know'],['فَصَدَّقَ','nod']],[['كَبَّرَ','praise'],['وَسَبَّحَ','humble']],[['سَلَّمَ','go'],['وَجَلَسَ','sit']],[['قَدَّمَ','gift'],['فَشَكَرَ','thank']]];
+// sentences with real pictures (site\fahm_<name>.jpg): [word, its picture, a near picture that only careful reading tells apart].
+// a word without a picture ('') belongs to the picture of the sentence. Only verbs a picture can show, and only the vowels learned so far
+const PF=[[[['غَسَلَ','wash'],['وَأَكَلَ','eat']],[['رَكَضَ','run'],['وَقَفَزَ','jump']],[['زَرَعَ','plant'],['وَحَصَدَ','harvest']],[['قَرَأَ','read'],['وَكَتَبَ','write']],[['غَسَلَ','wash'],['وَمَسَحَ','wipe']]],
+ [[['أَكَلَ','eat'],['وَخَرَجَ','goout']],[['قَرَأَ','read'],['وَرَسَمَ','draw']],[['غَرَسَ','plant'],['فَنَبَتَ','grown']],[['حَمَلَ','bag'],['وَرَكَضَ','run']],[['فَتَحَ','open'],['وَدَخَلَ','enter'],['وَجَلَسَ','sit']]]];
+const PK=[[[['شَرِبَ','drink'],['وَلَعِبَ','ball']],[['لَعِبَ','ball'],['فَتَعِبَ','tired']],[['لَبِسَ','shoes'],['وَخَرَجَ','goout']],[['رَكِبَ','bus'],['وَدَخَلَ','enter']]],
+ [[['أَكَلَ','eat'],['وَشَرِبَ','drink']],[['لَعِبَ','ball'],['وَضَحِكَ','laugh']],[['تَعِبَ','tired'],['فَشَرِبَ','drinkw']],[['لَبِسَ','shoes'],['وَحَمَلَ','bag'],['وَرَكِبَ','bus']]]];
+const PV=[[[['شَرِبَ',''],['لَبَنَهُ','drink','drinkw']],[['غَسَلَ',''],['يَدَهُ','wash','plate']],[['كُسِرَ',''],['قَدَحُهُ','cup','drink']],[['غُسِلَ',''],['طَبَقُهُ','plate','wash']]],
+ [[['لَعِبَ',''],['مَعَهُ','friend','ball']],[['وَضَعَ',''],['كُتُبَهُ','bookbag','bag']],[['فُتِحَ','door'],['فَدَخَلَ','enter']],[['شَرِبَ','drink'],['فَضَحِكَ','laugh']]]];
+const PS2=[[[['زَرَعَ','plant'],['ثُمَّ',''],['حَصَدَ','harvest']],[['غَسَلَ','wash'],['ثُمَّ',''],['أَكَلَ','eat']],[['شَرَحَ',''],['مُعَلِّمُهُ','teacher','draw']],[['نَظَّفَ','wipe'],['وَرَتَّبَ','bookbag']],[['لَبِسَ','shoes'],['ثُمَّ',''],['رَكِبَ','bus']]]];
+const PNAME={wash:'غَسَلَ',eat:'أَكَلَ',run:'رَكَضَ',jump:'قَفَزَ',plant:'زَرَعَ',harvest:'حَصَدَ',read:'قَرَأَ',write:'كَتَبَ',wipe:'مَسَحَ',goout:'خَرَجَ',draw:'رَسَمَ',grown:'نَبَتَ',bag:'حَمَلَ',open:'فَتَحَ',enter:'دَخَلَ',sit:'جَلَسَ',drink:'شَرِبَ لَبَنَهُ',drinkw:'شَرِبَ الْمَاءَ',ball:'لَعِبَ',tired:'تَعِبَ',shoes:'لَبِسَ',bus:'رَكِبَ',laugh:'ضَحِكَ',cup:'كُسِرَ',plate:'غُسِلَ',friend:'لَعِبَ مَعَهُ',bookbag:'وَضَعَ كُتُبَهُ',door:'فُتِحَ',teacher:'شَرَحَ'};
+// pictures that could both be right for one word are never shown together (as in مسرح الفهم)
+const PCLASH=['run ball friend','sit write eat shoes','open enter goout bus door','enter bag goout bus','bag bookbag harvest bus','plant grown harvest','drink drinkw','laugh jump ball friend grown','tired run','wash wipe plate','draw write teacher'].map(s=>s.split(' '));
+const pclash=(a,b)=>a===b||PCLASH.some(g=>g.includes(a)&&g.includes(b));
 const makeTX=()=>shuffle(shuffle(ABC.slice()).slice(0,9).map((c,i)=>tanOn(c,['fa','da','ka'][i%3])));
 // the last lesson: a ن that is written in the word, against a tanween that is only heard
 const NN=[['مِنْ','بَابٌ','عَنْ','وَلَدٌ','كُنْ','قَلَمًا','لَنْ','جَمَلٍ','إِنْ','قَمَرٌ']];
@@ -699,49 +716,56 @@ const FAHM=[
  {id:'cd',track:'fahm',t:'تحدي الضمة والمراجعة 🌟',d:'كل الحركات: جُرِحَ وَشُفِيَ ، لُبِسَ وَخُلِعَ',h:'da',kind:'mix',lvl:'da',subs:['تحدي ١','تحدي ٢']},
  {id:'cs',track:'fahm',t:'مَن فعل؟ ماذا فعل؟ 🕵️',d:'كل بطل يحمل اسمه: اقرأ السؤال وأجب. (بعد درس السكون)',h:'fa',kind:'story',lvl:'da',subs:['قصة ١','قصة ٢']}];
 /* ---------- الأرقام: Montessori bead-stair colours, an object shaped like each digit, cube towers ---------- */
-const NUMS=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩','١٠'];
-const NNAME=['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة'];
+const NUMS=Array.from({length:51},(_,i)=>String(i).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]));
+const NNAME=['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+['عشرون','ثلاثون','أربعون','خمسون'].forEach((t,i)=>{ for(let u=0;u<10&&NNAME.length<=50;u++) NNAME.push(u?NNAME[u]+' و'+t:t); });
 const MONT=['#9e9e9e','#e53935','#2e9d3a','#f06292','#fdd835','#4fc3f7','#8e24aa','#f5f5f5','#8d6e63','#1a3fb0','#ffb300'];
+for(let n=11;n<=50;n++) MONT[n]=MONT[n%10||10];   // a big number: golden ten bars, and beads in the colour of its units
 const MONTC=MONT.map((c,i)=>i===7?'#b0bec5':c);
-// each digit looks like something: ٩ is a lollipop, ٧ an ice-cream cone, ٨ a tent…
-const NOBJ=[['⚽','كرة'],['✏️','قلم واقف'],['🚩','عَلَم'],['🍴','شوكة'],['🐍','أفعى'],['🥚','بيضة'],['🔨','مطرقة'],['🍦','آيس كريم'],['⛺','خيمة'],['🍭','مصاصة'],['✏️⚽','قلم وكرة']];
-const NGRP=[[1,2,3],[4,5,6],[7,8,9],[10]];
+const NCUB=['لا شيء','مكعب واحد','مكعبان','ثلاثة مكعبات','أربعة مكعبات','خمسة مكعبات','ستة مكعبات','سبعة مكعبات','ثمانية مكعبات','تسعة مكعبات','عشرة مكعبات'];
+// beyond ten: how the golden bars and the beads of a number are named
+const UBD=['','خرزة واحدة','خرزتان','ثلاث خرزات','أربع خرزات','خمس خرزات','ست خرزات','سبع خرزات','ثماني خرزات','تسع خرزات'], TBD=['','عصا العشرة','عصوان ذهبيتان','ثلاث عصي ذهبية','أربع عصي ذهبية','خمس عصي ذهبية'];
+const partsName=n=>n<=10?NCUB[n]:TBD[(n/10)|0]+(n%10?' و'+UBD[n%10]:'');
+const NGRP=[[1,2,3],[4,5,6],[7,8,9],[10],[11,12,13],[14,15,16],[17,18,19],[20],[21,34,50]];
 const numOf=v=>NUMS.indexOf(v);
-const NUMLES=[0,1,2,3].map(g=>({id:'n'+(g+1),track:'num',t:g<3?`الأرقام ${NGRP[g].map(n=>NUMS[n]).join(' ، ')}`:'الرقم ١٠ والمراجعة',d:g<3?`${NGRP[g].map(n=>NUMS[n]+' '+NOBJ[n][0]).join(' ، ')} — عُدّ، وطابق الرقم بشكله، وسابق بالمكعبات.`:'١٠ مثل قلم وكرة ✏️⚽، ثم مراجعة الأرقام من ١ إلى ١٠.',h:'fa',grp:g,kinds:['meet','shape','cubes'],subs:['تعرّف وعُدّ ✋','الرقم وشكله 🍭','سباق المكعبات 🧊']}));
+const NUMLES=[0,1,2,3].map(g=>({id:'n'+(g+1),track:'num',t:g<3?`الأرقام ${NGRP[g].map(n=>NUMS[n]).join(' ، ')}`:'الرقم ١٠ والمراجعة',d:g<3?'نتعرّف على الرقم، ثم نعدّ المكعبات ونختار رقمها، ثم نسابق بالبرج.':'نعدّ حتى ١٠، ثم نراجع الأرقام من ١ إلى ١٠.',h:'fa',grp:g,kinds:['meet','count','cubes'],subs:['تعرّف وعُدّ ✋','عُدّ واختر الرقم 🔢','سباق المكعبات 🧊']}));
+const BIGLES=[4,5,6,7,8].map((g,i)=>({id:'b'+(i+1),track:'num',big:true,t:g<7?`الأعداد ${NGRP[g].map(n=>NUMS[n]).join(' ، ')}`:g===7?'العدد ٢٠ والمراجعة':'الأعداد من ٢١ إلى ٥٠',d:g<7?`عصا العشرة ومعها ${UBD[NGRP[g][0]%10]} = ${NUMS[NGRP[g][0]]}`:g===7?'عصوان ذهبيتان = ٢٠، ثم مراجعة الأعداد من ١١ إلى ٢٠.':'عصوان وخرزة واحدة = ٢١، وثلاث عصي = ٣٠. وانتبه: ٢٣ ليس ٣٢!',h:'fa',grp:g,kinds:['meet','count','cubes'],subs:['تعرّف وعُدّ ✋','عُدّ واختر الرقم 🔢','سباق البوابات 🟨']}));
 const VEM={wash:'🧼',wipe:'🧽',plant:'🌱',harvest:'🌾',grow:'🌿',bow:'',prostrate:'',ask:'❓',know:'💡',hold:'🍎',look:'👀',read:'📖',write:'✍️',success:'🏆',knock:'🚪',opendoor:'🚪',sit:'🪑',eat:'🍽️',run:'🏃',jump:'🦘',
  sneeze:'🤧',praise:'🤲',silent:'🤫',relief:'😌',fear:'😨',nod:'👍',strong:'💪',carry:'📦',profit:'💰',heal:'😊',thank:'💖',hurt:'🤕',happy:'😄',lost:'🔍',found:'🎉',go:'🚶',gift:'🎁',wearhat:'🧢',removehat:'🧢',drink:'🍯',humble:''};
 const ALL_LESSONS=[
  {id:'fl',t:'الحروف بالفتحة',d:'فتحة يضع الفتحة فوق الحرف، ثم سباق الحروف. مجموعة بعد مجموعة.',h:'fa',kind:'letters',groups:GROUPS,subs:GNAME},
  {id:'fw',t:'كلمات بالفتحة',d:'هجاء ثم قراءة متصلة: دَ رَ سَ ← دَرَسَ',h:'fa',kind:'words',sets:WF,subs:['المجموعة ١','المجموعة ٢','المجموعة ٣']},
- {id:'fs',t:'جمل بالفتحة',d:'اقرأ الجملة ثم شاهد فتحة يمثّلها: غَسَلَ وَمَسَحَ',h:'fa',kind:'sent',sets:[SF.slice(0,5),SF.slice(5)],subs:['جمل ١','جمل ٢']},
+ {id:'fs',t:'جمل بالفتحة',d:'اقرأ الجملة، ثم المس صورها بالترتيب: غَسَلَ وَأَكَلَ',h:'fa',kind:'sent',sets:PF,subs:['جمل ١','جمل ٢']},
  {id:'kl',t:'الحروف بالكسرة',d:'كسرة يضع الكسرة تحت الحرف، ثم سباق الحروف.',h:'ka',kind:'letters',groups:GROUPSK,subs:GNAME},
  {id:'fk',t:'الفتحة والكسرة معًا',d:'انظر إلى العلامة وادعُ البطل المناسب لكل حرف: بَطِ ، صِرَ',h:'fa',heroes:['fa','ka'],kind:'mixed',sets:[FK.slice(0,10),FK.slice(10)],subs:['تدريب ١','تدريب ٢']},
  {id:'kw',t:'كلمات بالكسرة',d:'شَرِبَ ، عَلِمَ ، رَكِبَ — كل مقطع بلون بطله',h:'ka',kind:'words',vc:1,sets:KW,subs:['كلمات ١','كلمات ٢']},
- {id:'ks',t:'جمل بالكسرة',d:'اقرأ الجملة ثم شاهد كسرة يمثّلها: عَطِسَ فَحَمِدَ',h:'ka',kind:'sent',sets:[KS.slice(0,4),KS.slice(4)],subs:['جمل ١','جمل ٢']},
+ {id:'ks',t:'جمل بالكسرة',d:'اقرأ الجملة، ثم المس صورها بالترتيب: لَعِبَ فَتَعِبَ',h:'ka',kind:'sent',sets:PK,subs:['جمل ١','جمل ٢']},
  {id:'dl',t:'الحروف بالضمة',d:'ضمة يضع الضمة فوق الحرف، ثم سباق الحروف.',h:'da',kind:'letters',groups:GROUPS,subs:GNAME},
  {id:'mx',t:'الحركات الثلاث معًا',d:'فتحة أم ضمة أم كسرة؟ سُقِ ، رَزُ ، هِبَ',h:'fa',heroes:['fa','da','ka'],kind:'mixed',sets:[MX.slice(0,9),MX.slice(9)],subs:['تدريب ١','تدريب ٢']},
  {id:'dw',t:'كلمات بالضمة',d:'كُتِبَ ، حُمِدَ ، كَبُرَ ، حَسُنَ',h:'da',kind:'words',vc:1,sets:DW,subs:['كلمات ١','كلمات ٢']},
- {id:'rv',t:'مراجعة الحركات: جمل',d:'اقرأ الجملة ثم شاهد ضمة يمثّلها: جُرِحَ وَشُفِيَ',h:'da',kind:'sent',sets:[RV.slice(0,4),RV.slice(4)],subs:['جمل ١','جمل ٢']},
+ {id:'rv',t:'مراجعة الحركات: جمل',d:'اقرأ الجملة، ثم المس صورتها: غُسِلَ طَبَقُهُ',h:'da',kind:'sent',sets:PV,subs:['جمل ١','جمل ٢']},
  {id:'ma',t:'المد بالألف',d:'بَ + ا = بَا (نمدّ الصوت) ← قَالَ ، طَالَ',h:'fa',kind:'words',vc:1,madd:1,sets:MA,subs:['الحروف','الكلمات']},
  {id:'my',t:'المد بالياء',d:'بِ + ي = بِي ← أَخِي ، فِيهَا',h:'ka',kind:'words',vc:1,madd:1,sets:MY,subs:['الحروف','الكلمات']},
  {id:'mw',t:'المد بالواو',d:'بُ + و = بُو ← يَقُولُ ، رَسُولُ',h:'da',kind:'words',vc:1,madd:1,sets:MW,subs:['الحروف','الكلمات']},
  {id:'sk',t:'السكون: سيارة المقاطع 🚦',d:'الحرف المتحرك يركب سيارة جديدة 🟢، والساكن يقف 🔴 ويركب مع الحرف الذي قبله: أَبْ ، قُلْ ، يَلْ عَ بُ',h:'fa',kind:'car',vc:1,sets:SK,subs:['حروف ساكنة','كلمات قصيرة','كلمات أطول']},
  {id:'sh',t:'الشدة: الحرف التوأم ✌️',d:'الشدة حرفان: الأول ساكن يقف 🔴 والثاني متحرك ينطلق 🟢: رَبْ بَ = رَبَّ',h:'fa',kind:'car',vc:1,shadda:1,sets:SH,subs:['كلمات ١','كلمات ٢']},
- {id:'ss',t:'جمل بالشدة',d:'اقرأ الجملة ثم شاهد فتحة يمثّلها: نَظَّفَ وَرَتَّبَ',h:'fa',kind:'sent',sets:[SS],subs:['جمل']},
+ {id:'ss',t:'جمل بالشدة',d:'اقرأ الجملة، ثم المس صورها بالترتيب: نَظَّفَ وَرَتَّبَ',h:'fa',kind:'sent',sets:PS2,subs:['جمل']},
  {id:'tn',t:'التنوين: البطل وتوأمه',d:'علامتان على الحرف = نون ساكنة نسمعها ولا نكتبها: بٌ ← بُنْ',h:'da',hs:['fa','da','ka'],marks:['ً','ٌ','ٍ'],kind:'letters',subs:['تنوين الفتح','تنوين الضم','تنوين الكسر']},
  {id:'tx',t:'التنوين الثلاثة معًا',d:'فتحتان أم ضمتان أم كسرتان؟ ادعُ البطل المناسب',h:'fa',heroes:['fa','da','ka'],tan:1,kind:'mixed',sets:[makeTX(),makeTX()],subs:['تدريب ١','تدريب ٢']},
  {id:'tw',t:'كلمات بالتنوين',d:'كِتَابٌ ، قَلَمًا ، جَمَلٍ — ونسمع النون: كِتَابُنْ',h:'da',kind:'words',vc:1,tan:1,sets:TW,subs:['كلمات ١','كلمات ٢']},
  {id:'nn',t:'تنوين أم نون أصلية؟',d:'نسمع النون في الاثنين: في «مِنْ» نون مكتوبة، وفي «بَابٌ» علامة تنوين فقط',h:'da',kind:'noon',sets:NN,subs:['اسمع وانظر']}];
-ALL_LESSONS.push(...FAHM,...NUMLES);
+ALL_LESSONS.push(...FAHM,...NUMLES,...BIGLES);
 const TRACK=window.NOOR_TRACK||'read';
 // the platform opens the reading lessons unit by unit: ?u=fatha, ?u=kasra …
-const UNITS={fatha:{t:'الفتحة',ic:'🔴',ids:['fl','fw','fs']},kasra:{t:'الكسرة',ic:'🟢',ids:['kl','kw','ks']},damma:{t:'الضمة',ic:'🔵',ids:['dl','dw']},rev:{t:'مراجعة الحركات',ic:'🏆',ids:['fk','mx','rv']},madd:{t:'المدود',ic:'🎵',ids:['ma','my','mw']},sukun:{t:'السكون والشدة',ic:'🚦',ids:['sk','sh','ss']},tanween:{t:'التنوين',ic:'👯',ids:['tn','tx','tw','nn']}};
+const UNITS={fatha:{t:'الفتحة',ic:'🔴',ids:['fl','fw','fs']},kasra:{t:'الكسرة',ic:'🟢',ids:['kl','kw','ks']},damma:{t:'الضمة',ic:'🔵',ids:['dl','dw']},rev:{t:'مراجعة الحركات',ic:'🏆',ids:['fk','mx','rv']},madd:{t:'المدود',ic:'🎵',ids:['ma','my','mw']},sukun:{t:'السكون والشدة',ic:'🚦',ids:['sk','sh','ss']},tanween:{t:'التنوين',ic:'👯',ids:['tn','tx','tw','nn']},big:{t:'أكبر من عشرة',ic:'🟨',ids:['b1','b2','b3','b4','b5']}};
 const UNIT=(()=>{ try{ return UNITS[new URLSearchParams(location.search).get('u')]||null; }catch(e){ return null; } })();
-const LESSONS=ALL_LESSONS.filter(L=>(L.track||'read')===TRACK&&(!UNIT||UNIT.ids.includes(L.id)));
+const LESSONS=ALL_LESSONS.filter(L=>(L.track||'read')===TRACK&&(UNIT?UNIT.ids.includes(L.id):!L.big));
 LESSONS.forEach(L=>{ const a=PR[L.id]||[]; PR[L.id]=L.subs.map((_,i)=>a[i]||0); });
 if(TRACK==='read'&&UNIT){ document.title=UNIT.t; $('#loading .logo').textContent=UNIT.t; $('#menu .title').innerHTML=UNIT.t; $('#menu .demo').hidden=true; if(UNIT===UNITS.rev) $('#menu .eyebrow').textContent='بعد إتقان كل حركة وحدها'; $('#menu .lead').textContent=`دروس ${UNIT.t} بالترتيب: كل درس يُفتح بعد إتمام الذي قبله.`; }
-if(TRACK==='num'){ document.title='الأرقام'; $('#loading .logo').textContent='الأرقام'; $('#menu .eyebrow').textContent='الرياضيات: الأرقام بألوان مونتسوري'; $('#menu .title').innerHTML='الأرقام'; $('#menu .demo').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<span style="color:${MONTC[n]};display:inline-block;margin:0 5px">${NUMS[n]}</span>`).join('');
- $('#menu .lead').textContent='لكل رقم لون ثابت مثل مونتسوري، وشكل يشبهه: ٩ مصاصة 🍭 و٧ آيس كريم 🍦 و٨ خيمة ⛺. يعدّ الطالب المكعبات، ويطابق الرقم بشكله، ثم يقود برج المكعبات إلى بوابة رقمه.'; }
+if(TRACK==='num'&&UNIT){ document.title=UNIT.t; $('#loading .logo').textContent=UNIT.t; $('#menu .eyebrow').textContent='الرياضيات: عصا العشرة الذهبية'; $('#menu .title').innerHTML='أكبر<br>من عشرة'; $('#menu .demo').innerHTML=[11,12,13,20,50].map(n=>`<span style="color:${MONTC[n]};display:inline-block;margin:0 8px">${NUMS[n]}</span>`).join('');
+ $('#menu .lead').textContent='العصا الذهبية فيها عشر خرزات. عصا العشرة ومعها خرزة واحدة تدخل من بوابة ١١، ومعها خرزتان من بوابة ١٢، وهكذا حتى ٥٠.'; }
+else if(TRACK==='num'){ document.title='الأرقام'; $('#loading .logo').textContent='الأرقام'; $('#menu .eyebrow').textContent='الرياضيات: الأرقام بألوان مونتسوري'; $('#menu .title').innerHTML='الأرقام'; $('#menu .demo').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<span style="color:${MONTC[n]};display:inline-block;margin:0 5px">${NUMS[n]}</span>`).join('');
+ $('#menu .lead').textContent='لكل رقم لون ثابت مثل مونتسوري. يتعرّف الطالب على الرقم، ثم يعدّ المكعبات واحدًا واحدًا ويختار رقمها، ثم يقود برج المكعبات إلى بوابة رقمه.'; }
 if(TRACK==='fahm'){ document.title='مسرح الفهم'; $('#loading .logo').textContent='مسرح الفهم'; $('#menu .eyebrow').textContent='الفهم القرائي خطوة خطوة مع أبطال الحركات'; $('#menu .title').innerHTML='مسرح<br>الفهم 🎭'; $('#menu .demo').innerHTML='<span class="s1">اقرأ 📖</span><span>←</span><span class="s2">شاهد 🎬</span><span>←</span><span class="s3">اختر ✋</span>';
  $('#menu .lead').textContent='يقرأ الطالب جملة، ويمثّل الأبطال الثلاثة مشاهد مختلفة على المسرح، فيختار المشهد الصحيح. نبدأ بجمل الفتحة فقط، ثم نتدرج مع دروس القراءة: الكسرة ثم الضمة.'; }
 function unlocked(li,si){ if(S.open) return true; const L=LESSONS[li]; if(si>0) return PR[L.id][si-1]>0; if(li===0) return true; return PR[LESSONS[li-1].id].every(x=>x>0); }
@@ -847,22 +871,22 @@ function showCarBtns(on){ const L=GS.L; $('#carbtns').hidden=!on; if(on){ $('#ho
 // a pair of marks for tanween: the hero and his twin
 function twinMark(h){ const g=new THREE.Group(), a=makeMark(h), b=makeMark(h); a.position.y=.45; b.position.y=-.45; a.scale.setScalar(.8); b.scale.setScalar(.8); g.add(a,b); return g; }
 function startLesson(li,si){ const L=LESSONS[li], h=L.hs?L.hs[si]:L.h; if(L.track==='fahm'||L.track==='num'){ Object.assign(GS,{L,li,si,h,medals:0,i:0,on:true,acting:null,done:false,kind:L.kinds?L.kinds[si]:L.kind,list:[]}); RC.on=false; if(RC.gate){ dropObj(RC.gate); RC.gate=null; } clearStars(); if(L.track==='fahm') return startFahm(); if(GS.kind==='cubes') return startRace(); return startNum(); } Object.assign(GS,{L,li,si,h,mark:L.marks?L.marks[si]:MK[h],medals:0,i:0,on:true}); RC.on=false; if(RC.gate){ dropObj(RC.gate); RC.gate=null; } clearStars(); hideProps(); hideBubble(); boardsOn(); setHero(h);
- GS.list=L.kind==='letters'?(L.groups?L.groups[si].slice():shuffle(ABC.slice()).slice(0,8)):L.kind==='words'||L.kind==='car'?shuffle(L.sets[si].slice()).slice(0,(L.madd||L.kind==='car')&&si===0?8:6):L.sets[si].slice(); GS.right=0; if(L.kind==='noon') shuffle(GS.list);
+ GS.list=L.kind==='letters'?(L.groups?L.groups[si].slice():shuffle(ABC.slice()).slice(0,8)):L.kind==='words'||L.kind==='car'?shuffle(L.sets[si].slice()).slice(0,(L.madd||L.kind==='car')&&si===0?8:6):L.sets[si].slice(); GS.right=0; if(L.kind==='noon') shuffle(GS.list); if(L.kind==='sent') GS.list.flat().forEach(x=>x.slice(1).forEach(p=>{ if(p) new Image().src='fahm_'+p+'.jpg'; }));
  show('mag'); setupMag(); }
 function clearMag(keepCars){ GS.blocks.forEach(dropObj); GS.blocks=[]; dropObj(GS.merged); GS.merged=null; if(GS.markObj){ world.remove(GS.markObj); GS.markObj=null; } if(GS.anim){ if(GS.anim.m) world.remove(GS.anim.m); GS.anim=null; } sparks.forEach(s=>s.s.visible=false); clearCars(keepCars); }
 const wmode=()=>GS.L.vc?'vc':'sc';
 function itemText(){ const it=GS.list[GS.i], k=GS.L.kind; return k==='letters'?markOn(it,GS.mark):k==='sent'?it.map(x=>x[0]).join(' '):it; }
 function sayParts(){ const it=GS.list[GS.i], k=GS.L.kind; if(k==='letters'||k==='noon') Speech.say(itemText(),.6); else if(k==='sent') Speech.say(it.map(x=>x[0]).join('، '),.6); else Speech.say((k==='mixed'?clusters(it):k==='car'?carSyl(it):GS.parts).join('، '),.55); }
 function mixedHTML(){ const C=GS.cl; return C.map((c,i)=>`<span style="color:${i<GS.k?VC[vowelOf(c)]:i===GS.k?'#ffc83a':'#ffffff'}">${(i>0&&!NONJOIN.includes(lastBase(C[i-1]))?ZW:'')+c+(i<C.length-1&&!NONJOIN.includes(lastBase(c))?ZW:'')}</span>`).join(''); }
-function setupMag(){ clearMag(); hideProps(); boardsOn(); const L=GS.L, it=GS.list[GS.i], C=H[GS.h]; Object.assign(GS,{p:0,said:false,done:false,acting:null,merging:null,missed:false}); setHero(L.kind==='mixed'?L.heroes[0]:GS.h);
+function setupMag(){ clearMag(); pixShow(false); hideProps(); boardsOn(); const L=GS.L, it=GS.list[GS.i], C=H[GS.h]; Object.assign(GS,{p:0,said:false,done:false,acting:null,merging:null,missed:false}); setHero(L.kind==='mixed'?L.heroes[0]:GS.h);
  $('#cue').hidden=false; $('#nextBtn').hidden=true; $('#meter').style.width='0'; $('#sRound').textContent=`${AR(GS.i+1)} / ${AR(GS.list.length)}`; $('#sMedal').textContent='🏅 '+AR(GS.medals); showPicks(false); $('#carbtns').hidden=true;
  if(L.kind==='letters'){ GS.blocks=[letterBlock(it,C.markC)]; GS.blocks[0].scale.setScalar(LBS); GS.ws=[1]; GS.markObj=L.marks?twinMark(GS.h):makeMark(GS.h); world.add(GS.markObj); $('#cW').innerHTML=`<span>${it}</span>`; $('#cQ').textContent=L.marks?`اضغط باستمرار: ${C.n} وتوأمه يضعان علامتين ${C.where} الحرف`:`اضغط باستمرار: ${C.n} يضع علامته ${C.where} الحرف`; }
  else if(L.kind==='car') setupCar(it);
  else if(L.kind==='noon'){ GS.blocks.push(makeBlock(it,'#8f9bc4',Math.max(1,baseOf(it).length*.95))); GS.ws=[Math.max(1,baseOf(it).length*.95)]; GS.p=.99; GS.tries=0; $('#cW').innerHTML=`<span>${it}</span> <span style="font-size:.6em;opacity:.85">🔊 ${tanRead(it)}</span>`; $('#cQ').textContent='نسمع نونًا في الآخر. هل هي مكتوبة أم تنوين؟'; $('#hold').hidden=true; $('.meter').style.visibility='hidden'; $('#wordBtns').innerHTML='<button class="pk wd" data-w="0"><span class="mk">ن</span>نون مكتوبة</button><button class="pk wd" data-w="1"><span class="mk">ـٌ</span>تنوين</button>'; $('#wordBtns').hidden=false; }
  else if(L.kind==='mixed'){ GS.cl=clusters(it); GS.k=0; GS.p=.3; GS.cl.forEach(c=>GS.blocks.push(makeBlock(baseOf(c),'#8f9bc4'))); GS.ws=GS.cl.map(()=>1); $('#cW').innerHTML=mixedHTML(); $('#cQ').textContent='انظر إلى علامة الحرف الملوّن: من يضعها؟'; showPicks(true); }
  else if(L.kind==='words'){ GS.parts=partsOf(it); GS.parts.forEach((s,i)=>GS.blocks.push(makeBlock(s,L.vc?VC[vowelOf(s)]:SC[i%3],baseOf(s).length>1?1.45:0))); GS.ws=GS.parts.map(s=>baseOf(s).length>1?1.45:1); $('#cW').innerHTML=stretchParts(GS.parts,0,wmode()); $('#cQ').textContent=L.madd?'اضغط باستمرار ومدّ الصوت مع البطل':'اضغط باستمرار ليضمّ البطل المقاطع'; }
- else { GS.ws=it.map(x=>.5*baseOf(x[0]).length+.1); it.forEach((x,i)=>GS.blocks.push(makeBlock(x[0],SC[i%3],GS.ws[i]))); $('#cW').innerHTML=it.map((x,i)=>`<span style="color:${SC[i%3]}">${x[0]}</span>`).join(' &nbsp; '); $('#cQ').textContent=`اضغط باستمرار ليجمع ${C.n} كلمات الجملة`; }
- setTimeout(()=>{ if(state==='mag'&&!GS.said&&!GS.done) sayParts(); },500); }
+ else { GS.ws=it.map(x=>.5*baseOf(x[0]).length+.1); it.forEach((x,i)=>GS.blocks.push(makeBlock(x[0],SC[i%3],GS.ws[i]))); $('#cW').innerHTML=it.map((x,i)=>`<span style="color:${SC[i%3]}">${x[0]}</span>`).join(' &nbsp; '); $('#cQ').textContent=`اقرأ وحدك، واضغط باستمرار ليجمع ${C.n} الكلمات`; }
+ setTimeout(()=>{ if(state==='mag'&&!GS.said&&!GS.done&&GS.L.kind!=='sent') sayParts(); },500); }
 function placeBlocks(p,t){ const n=GS.blocks.length, gap=.25, W=GS.ws.map(w=>w*2.3), tot=W.reduce((a,b)=>a+b,0)+gap*(n-1); let x=-tot/2; const spread=GS.L.kind==='sent'?1.5:2.7;
  GS.blocks.forEach((b,i)=>{ const fin=x+W[i]/2; x+=W[i]+gap; const start=fin*spread; b.position.set(start+(fin-start)*easeIO(p),5.0+Math.sin(t*2+i)*.1*(1-p),2); b.rotation.y=Math.sin(t*1.5+i)*.15*(1-p); }); }
 function placeLetter(p,t){ const b=GS.blocks[0]; b.position.set(0,5.0+Math.sin(t*2)*.08,2); b.rotation.y=Math.sin(t*1.2)*.1*(1-p); const m=GS.markObj; if(!m) return; hero.arms[0].hand.getWorldPosition(V1); V2.set(0,GS.h==='ka'?5-1.15*LBS-.7:5+1.15*LBS+.7,1.5); const e=easeIO(p); m.position.lerpVectors(V1,V2,e); m.position.y+=Math.sin(e*Math.PI)*1.3; m.scale.setScalar(.45+.2*e); m.rotation.z=Math.sin(t*3)*.25*(1-e); }
@@ -921,17 +945,18 @@ function doneMag(){ GS.done=true; const L=GS.L, it=GS.list[GS.i], txt=itemText()
  else if(L.kind!=='sent'){ GS.merged=makeBlock(txt,'#ffc83a',Math.max(1,baseOf(txt).length*.95)); GS.merged.position.set(0,5,2); $('#cW').innerHTML=L.kind==='mixed'?mixedHTML():stretchParts(partsOf(txt),1,L.vc?'vc':''); }
  burst(V1.set(0,5,2),L.kind==='letters'?H[GS.h].markC:'#ffc83a',70); Snd.play('medal'); rumble(260,.35,.8); GS.medals++; MEDALS++; store.set('medals',MEDALS); flyMedal(V1.set(0,5,2)); bumpMedal(GS.medals);
  $('#hold').hidden=true; $('#meter').style.width='100%';
- if(L.kind==='sent'){ startAct(); return; }
+ if(L.kind==='sent'){ $('#cQ').textContent='أحسنت! اقرأ الجملة كاملة ثم اضغط التالي'; $('#nextBtn').hidden=false; setTimeout(()=>{ try{$('#nextBtn').focus({preventScroll:true});}catch(e){} },50); Speech.say(itemText(),.7); return; }
  const tn=/[ً-ٍ]/.test(txt); $('#cQ').innerHTML=tn?`نقرؤها: <b style="color:#ffc83a;font-size:1.5em">${tanRead(txt)}</b> ← ثم اضغط التالي`:'اقرأ معي! ثم اضغط التالي'; $('#nextBtn').hidden=false; setTimeout(()=>{ try{$('#nextBtn').focus({preventScroll:true});}catch(e){} },50); Speech.say(txt,.7); }
 function nextMag(){ if(!GS.done||(GS.acting&&!GS.acting.fin)) return; hideProps(); hideBubble(); boardsOn(); GS.acting=null; GS.i++; if(GS.i>=GS.list.length) afterMag(); else setupMag(); }
-function afterMag(){ if(GS.L.kind==='noon'){ const n=GS.list.length, r=GS.right||0; return finishLesson(r>=n*.85?3:r>=n*.6?2:1,`أجبت وحدك في ${AR(r)} من ${AR(n)}.`); } if(GS.L.kind==='sent') finishLesson(3,`قرأت ${AR(GS.list.length)} جمل ومثّلها ${H[GS.h].n}.`); else startRace(); }
-function updateMag(dt,t,I){ if(isN()) return updateNum(dt,t,I); if(isF()) return updateFahm(dt,t,I); if(GS.acting) return updateAct(dt,t);
+function afterMag(){ if(GS.L.kind==='noon'){ const n=GS.list.length, r=GS.right||0; return finishLesson(r>=n*.85?3:r>=n*.6?2:1,`أجبت وحدك في ${AR(r)} من ${AR(n)}.`); } if(GS.L.kind==='sent'){ const n=GS.list.length, r=GS.right||0; finishLesson(r>=n*.85?3:r>=n*.6?2:1,`قرأت ${AR(n)} جمل، وفهمت ${AR(r)} منها وحدك من أول مرة.`); } else startRace(); }
+function updateMag(dt,t,I){ if(isN()) return updateNum(dt,t,I); if(isF()) return updateFahm(dt,t,I); 
  const L=GS.L, holding=L.kind!=='mixed'&&L.kind!=='noon'&&L.kind!=='car'&&(holdDown||keys.Space||keys.Enter||I.a);
  if(L.kind==='car'){ if(!GS.done){ if(I.downE) carChoose('go'); if(I.midE) carChoose('stop'); if(I.upE&&L.shadda) carChoose('shadda'); } updateCar(dt,t); return; }
  if(L.kind==='mixed'){ if(!GS.done){ if(I.upE) chooseHero('fa'); if(I.midE) chooseHero('da'); if(I.downE) chooseHero('ka'); updateMixed(dt,t); } }
- else if(!GS.done){ if(holding){ if(!GS.said){ GS.said=true; sayParts(); } GS.p=Math.min(1,GS.p+dt*{slow:.22,normal:.3,fast:.42}[S.speed]*(L.madd?.8:1)); }
+ else if(GS.pix){ pixKeys(I); }
+ else if(!GS.done){ if(holding){ if(!GS.said&&L.kind!=='sent'){ GS.said=true; sayParts(); } GS.p=Math.min(1,GS.p+dt*{slow:.22,normal:.3,fast:.42}[S.speed]*(L.madd?.8:1)); }
   if(L.kind==='letters') placeLetter(GS.p,t); else { placeBlocks(GS.p,t); if(L.kind==='words') $('#cW').innerHTML=stretchParts(GS.parts,GS.p,wmode()); }
-  $('#meter').style.width=(GS.p*100)+'%'; if(GS.p>=1) doneMag(); }
+  $('#meter').style.width=(GS.p*100)+'%'; if(GS.p>=1){ if(L.kind==='sent') startPix(); else doneMag(); } }
  if(GS.done&&GS.merged){ GS.merged.position.y=5.0+Math.sin(t*2)*.08; GS.merged.rotation.y=Math.sin(t*1.2)*.08; }
  if(GS.acting) return;
  hero.g.position.set(0,0,4.6); hero.g.rotation.y=Math.PI; hero.g.scale.setScalar(1);
@@ -939,38 +964,48 @@ function updateMag(dt,t,I){ if(isN()) return updateNum(dt,t,I); if(isF()) return
  // energy sparks from the hero's hands to the blocks while pulling
  hero.arms[0].hand.getWorldPosition(V3); sparks.forEach((sp,i)=>{ if(!holding||GS.done||L.kind==='letters'||!GS.blocks.length){ sp.s.visible=false; return; } const b=GS.blocks[i%GS.blocks.length]; sp.ph=(sp.ph+dt*1.6)%1; sp.s.visible=true; sp.s.position.lerpVectors(V3,b.position,sp.ph); sp.s.position.y+=Math.sin(sp.ph*Math.PI)*.6; }); }
 
-/* ---------- sentences: the hero acts every verb in order ---------- */
-function sentHTML(words,cur){ return words.map((x,i)=>`<span style="color:${i===cur?'#ffc83a':i<cur?'#ffffff':'rgba(255,255,255,.45)'}">${x[0]}</span>`).join(' '); }
-function startAct(){ GS.acting={k:-1,t:0,fin:false,words:GS.list[GS.i]}; propsTo(hero); $('#cQ').textContent=`شاهد ${H[GS.h].n} يمثّل الجملة`; nextVerb(); }
-function nextVerb(){ const A=GS.acting; A.k++; A.t=0;
- if(A.k>=A.words.length){ A.fin=true; hideBubble(); boardsOn(); $('#cW').innerHTML=sentHTML(A.words,A.words.length); $('#cQ').textContent='أحسنت! اقرأ الجملة كاملة ثم اضغط التالي'; $('#nextBtn').hidden=false; setTimeout(()=>{ try{$('#nextBtn').focus({preventScroll:true});}catch(e){} },50); Speech.say(A.words.map(x=>x[0]).join(' '),.7); return; }
- const [w,v]=A.words[A.k], pk=PROPFOR[v], prev=A.k>0?A.words[A.k-1][1]:null; hideProps(v==='opendoor'?'door':v==='removehat'&&prev==='wearhat'?'hat':v==='drink'&&prev==='drink'?'cup':null); if(pk) PROPS[pk].visible=true; if(v==='plant') PROPS.plant.scale.setScalar(.2); if(v==='carry'){ PROPS.carry.position.set(0,3.35,.05); PROPS.carry.scale.setScalar(1); }
- showBubble(w,VEM[v]); bubble.visible=true; $('#cW').innerHTML=sentHTML(A.words,A.k); Speech.say(w,.7); }
-function updateAct(dt,t){ const A=GS.acting; A.t+=dt; hero.g.position.set(0,0,0); const v=!A.fin&&A.words[A.k][1], side=v==='bow'||v==='prostrate'; hero.g.rotation.y+=((side?-1.35:0)-hero.g.rotation.y)*Math.min(1,dt*5);
- if(!A.fin){ actPose(v,A.t); if(A.t>3.2) nextVerb(); } else hero.pose('victory',t,0); }
+/* ---------- sentences: read alone, then touch the real pictures in the order of the sentence ---------- */
+function pixShow(on){ $('#pix').hidden=!on; if(!on){ $('#pix').innerHTML=''; GS.pix=null; } }
+function pixWords(){ const it=GS.list[GS.i], P=GS.pix, all=P.k>=P.need.length; $('#cW').innerHTML=it.map(x=>`<span style="color:${all||(x[1]&&P.need.indexOf(x[1])<P.k)?'#7ef0a8':'#ffffff'}">${x[0]}</span>`).join(' '); }
+function startPix(){ const it=GS.list[GS.i], need=it.map(x=>x[1]).filter(Boolean), near=it.map(x=>x[2]).filter(Boolean), n=need.length>2?3:GS.i<2?2:3; let cards=need.slice(); if(need.length<2&&GS.i>0) cards.push(...near);
+ shuffle([...new Set(GS.L.sets.flat(2).map(x=>x[1]).filter(Boolean))]).forEach(p=>{ if(cards.length<n&&!cards.some(q=>pclash(p,q))) cards.push(p); });
+ let c=shuffle(cards.slice()); if(c.length>2&&need.length>2&&c.join()===need.join()) c.reverse();
+ clearMag(); holdDown=false; $('#hold').hidden=true; $('.meter').style.visibility='hidden'; pixShow(true); GS.pix={need,k:0,tries:0,heard:false}; $('#pix').className='n'+c.length;
+ $('#pix').innerHTML=c.map(p=>`<button class="px" data-px="${p}" aria-label="صورة"><img src="fahm_${p}.jpg" alt=""></button>`).join(''); pixWords();
+ const q=need.length>1?'المس الصور بالترتيب':'المس صورة الجملة'; $('#cQ').textContent=q; Speech.say(q,.8); }
+function pixPick(p){ const P=GS.pix, b=$(`#pix [data-px="${p}"]`); if(!P||GS.done||!b||b.classList.contains('ok')) return;
+ if(p===P.need[P.k]){ $$('#pix .hint').forEach(x=>x.classList.remove('hint')); P.k++; b.classList.add('ok'); if(P.need.length>1) b.insertAdjacentHTML('beforeend',`<span class="nm">${AR(P.k)}</span>`); Snd.play('place'); pixWords(); $('#pop').hidden=true;
+  if(P.k>=P.need.length){ if(!P.tries&&!P.heard) GS.right=(GS.right||0)+1; supAdd(P.tries||(P.heard?1:0),P.tries>1); $$('#pix .px:not(.ok)').forEach(x=>x.classList.add('off')); doneMag(); } return; }
+ P.tries++; Snd.play('no'); rumble(90,.1,.1); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); const order=P.need.includes(p);
+ pop(order?'اقرأ من البداية: ماذا حدث أولًا؟':`هذه: <b>${PNAME[p]}</b> — اقرأ مرة أخرى 🙂`,2800); Speech.say(order?'اقرأ من البداية: ماذا حدث أولًا؟':'اقرأ مرة أخرى',.8);
+ if(P.tries>1){ const r=$(`#pix [data-px="${P.need[P.k]}"]`); if(r) r.classList.add('hint'); } }
+// the arrows or the controller move between the pictures
+function pixKeys(I){ if(GS.done) return; const B=$$('#pix .px'), at=B.indexOf(document.activeElement); if(I.leftE||I.rightE){ const to=B[at<0?0:clamp(at+(I.leftE?1:-1),0,B.length-1)]; if(to) to.focus({preventScroll:true}); } else if(I.aE&&at>=0) pixPick(B[at].dataset.px); }
 
 /* ---------- race: read, then run through the matching gate ---------- */
 const RC={on:false,q:[],pool:[],round:0,total:6,first:0,lane:1,x:0,phase:'run',t:0,gate:null,correct:1,opts:null,cur:null,blendP:1,anim:false,spoke:false};
-function txtTex(text,wide,col){ const W=wide?512:256; return ctex(W,256,(x,w,h)=>{ x.fillStyle='#ffffff'; x.beginPath(); if(x.roundRect) x.roundRect(8,8,w-16,h-16,wide?70:120); else x.rect(8,8,w-16,h-16); x.fill(); x.lineWidth=12; x.strokeStyle=col; x.stroke(); x.font=`800 ${wide?118:140}px "Baloo Bhaijaan 2", Tahoma, sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#1a1a2e'; x.fillText(text,w/2,h/2+(wide?18:30)); },1,1); }
-function makeTextGate(opts,correct,wide){ const g=new THREE.Group(); g.userData.glow=[]; const FR=mat('#3a4560',{m:.4,r:.3}), col=GS.L.kind==='mixed'?'#ffc83a':H[GS.h].markC;
- opts.forEach((v,k)=>{ const x=LANEX[k]; const st=new THREE.MeshStandardMaterial({color:LIN('#ff9a1f'),emissive:LIN('#ffb347'),emissiveIntensity:1.6}); for(const s of [-1,1]){ mk(G.box(.3,4.6,.3),FR,x+s*1.6,2.3,0,g); mk(G.box(.06,4.2,.06),st,x+s*1.44,2.3,-.17,g,1); } mk(G.box(3.6,.35,.4),FR,x,4.65,0,g);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:txtTex(v,wide,isN()?MONTC[numOf(v)]:col),transparent:true,fog:false})); if(wide) sp.scale.set(3.1,1.55,1); else sp.scale.set(2.5,2.5,1); sp.position.set(x,2.6,0); g.add(sp); if(k===correct&&(RC.round<(S.diff==='easy'?3:2)||(RC.q[0]&&RC.q[0].retry>1))) g.userData.glow.push(st); });
+function txtTex(text,wide,col,px){ const W=wide?512:256; return ctex(W,256,(x,w,h)=>{ x.fillStyle='#ffffff'; x.beginPath(); if(x.roundRect) x.roundRect(8,8,w-16,h-16,wide?70:120); else x.rect(8,8,w-16,h-16); x.fill(); x.lineWidth=12; x.strokeStyle=col; x.stroke(); let fs=px||(wide?150:150); const fn=()=>x.font=`800 ${fs}px "Baloo Bhaijaan 2", Tahoma, sans-serif`; fn(); while(wide&&fs>90&&x.measureText(text).width>w-70){ fs-=6; fn(); } x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#1a1a2e'; x.fillText(text,w/2,h/2+(px?px*.2:wide?24:30)); },1,1); }
+// الأرقام: taller gates with a bigger digit, so the tallest tower (ten cubes) always fits under them. The ring shows the colour of the cubes
+// only while the right gate is lit; after that it is plain, so the child must count and not match the colour
+function makeTextGate(opts,correct,wide){ const g=new THREE.Group(); g.userData.glow=[]; const FR=mat('#3a4560',{m:.4,r:.3}), col=GS.L.kind==='mixed'?'#ffc83a':H[GS.h].markC, nn=isN(), PH=nn?6.6:6.2, PX=1.72, help=RC.round<(S.diff==='easy'?3:2)||(RC.q[0]&&RC.q[0].retry>1);
+ opts.forEach((v,k)=>{ const x=LANEX[k]; const st=new THREE.MeshStandardMaterial({color:LIN('#ff9a1f'),emissive:LIN('#ffb347'),emissiveIntensity:1.6}); for(const s of [-1,1]){ mk(G.box(.3,PH,.3),FR,x+s*PX,PH/2,0,g); mk(G.box(.06,PH-.4,.06),st,x+s*(PX-.16),PH/2,-.17,g,1); } mk(G.box(PX*2+.4,.35,.4),FR,x,PH+.05,0,g);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:txtTex(v,wide,nn?(help?MONTC[numOf(v)]:'#3a4560'):col,nn?(v.length>1?165:205):0),transparent:true,fog:false})); if(wide) sp.scale.set(3.36,1.68,1); else sp.scale.setScalar(nn?3.35:2.9); sp.position.set(x,nn?4.65:4.5,0); g.add(sp); if(k===correct&&help) g.userData.glow.push(st); });
  g.position.z=92; world.add(g); return g; }
 const shortKind=()=>isN()||GS.L.kind==='letters'||GS.L.kind==='mixed';
-function startRace(){ GS.on=false; clearMag(); hideProps(); hideBubble(); boardsOn(); const L=GS.L; let items, pool;
+function startRace(){ GS.on=false; if(GS.N) clearNumRound(); clearMag(); hideProps(); hideBubble(); boardsOn(); const L=GS.L; let items, pool; if(!isN()) setHero(GS.h);
  if(L.kind==='letters'){ pool=(L.groups?L.groups[GS.si]:GS.list).map(c=>markOn(c,GS.mark)); items=shuffle(pool.slice()); }
  else if(L.kind==='mixed'){ pool=[...new Set(GS.list.flatMap(clusters))]; items=shuffle(pool.slice()); setHero(L.heroes[0]); }
- else if(isN()){ const g=NGRP[L.grp]; RC.max=L.grp===3?10:Math.max(...g); pool=ALLN.slice(0,RC.max).map(n=>NUMS[n]); items=(L.grp===3?[10].concat(shuffle(ALLN.slice()).slice(0,5)):g.concat(shuffle(g.slice()))).map(n=>NUMS[n]); buildTower(numOf(items[0])); }
+ else if(isN()){ pool=numPool().map(n=>NUMS[n]); items=numList('cubes').map(n=>NUMS[n]); buildTower(numOf(items[0])); }
  else { pool=L.sets[GS.si]; items=GS.list.slice(); }
  while(items.length<6) items.push(pick(pool));
  RC.pool=pool; RC.q=(isN()?items:shuffle(items)).slice(0,6).map(v=>({v})); Object.assign(RC,{on:true,round:0,total:6,first:0,lit:0,lane:1,x:0,phase:'run',t:0,cur:null}); if(RC.gate){ dropObj(RC.gate); RC.gate=null; } clearStars(); for(let z=22;z<85;z+=20) addStarRow(z);
  $('#cue').hidden=false; show('play'); $('#cW').innerHTML=''; $('#cQ').textContent='اجمع النجوم ⭐'; updRace(); pop(`🏃 الآن السباق!<br><small>${raceQ()}</small>`,2600); }
-const raceQ=()=>GS.L.tan&&GS.L.kind==='mixed'||GS.L.marks?'اقرأ ما نسمعه، وادخل بوابة كتابته بالتنوين':isN()?'كم مكعبًا في البرج؟ ادخل بوابة رقمه':GS.L.kind==='car'?(GS.L.shadda?'انتبه للشدة! ادخل بوابة الكلمة نفسها':'انتبه للسكون! ادخل بوابة الكلمة نفسها'):GS.L.kind==='letters'?'ادخل بوابة الحرف نفسه':GS.L.kind==='mixed'?'انتبه للحركة! ادخل بوابة الحرف بحركته':'اقرأ المقاطع وادخل بوابة الكلمة';
+const raceQ=()=>GS.L.tan&&GS.L.kind==='mixed'||GS.L.marks?'اقرأ ما نسمعه، ثم المس بوابة كتابته بالتنوين':isN()?(GS.L.big?'عُدّ العصا الذهبية والخرز، ثم المس بوابة العدد':'عُدّ مكعبات البرج، ثم المس بوابة رقمه'):GS.L.kind==='car'?(GS.L.shadda?'انتبه للشدة! المس بوابة الكلمة نفسها':'انتبه للسكون! المس بوابة الكلمة نفسها'):GS.L.kind==='letters'?'اقرأ الحرف، ثم المس بوابته':GS.L.kind==='mixed'?'انتبه للحركة! المس بوابة الحرف بحركته':'اقرأ المقاطع، ثم المس بوابة الكلمة';
 function updRace(){ $('#sMedal').textContent='🏅 '+AR(GS.medals); $('#sRound').textContent=`${AR(Math.min(RC.round+1,RC.total))} / ${AR(RC.total)}`; }
 function raceOpts(v){ const L=GS.L;
+ if(isN()) return numOpts(numOf(v),RC.round).map(n=>NUMS[n]);
  // the first two gates of every race: the wrong answers look clearly different (no twin with the same letter); the look-alikes come after
- if(RC.round<2){ const far=isN()?ALLN.slice(0,Math.max(3,RC.max)).filter(n=>Math.abs(n-numOf(v))>=2).map(n=>NUMS[n]):RC.pool.filter(x=>x!==v&&baseOf(x)!==baseOf(v)); if(far.length>=2) return shuffle([v,...shuffle(far).slice(0,2)]); }
- if(isN()){ const o=[v]; let g=0; while(o.length<3&&g++<80){ const s=NUMS[1+((rnd()*Math.max(3,RC.max))|0)]; if(!o.includes(s)) o.push(s); } return shuffle(o); }
+ if(RC.round<2){ const far=RC.pool.filter(x=>x!==v&&baseOf(x)!==baseOf(v)); if(far.length>=2) return shuffle([v,...shuffle(far).slice(0,2)]); }
  // same letter with another vowel: the student has to look at the mark
  if(L.kind==='mixed'){ const b=baseOf(v)[0], on=(c,h)=>L.tan?tanOn(c,h):c+MK[h], o=L.heroes.map(h=>on(b,h)); if(o.length<3) o.push(on(pick(ABC.filter(c=>c!==b)),vowelOf(v))); return shuffle(o); }
  // sukun / shadda: the word against its twin without the sukun or the shadda
@@ -978,30 +1013,34 @@ function raceOpts(v){ const L=GS.L;
  // madd: the long syllable against its short twin
  if(L.madd&&syllables(v).length===1) return shuffle([v,clusters(v)[0],pick(RC.pool.filter(x=>x!==v))]);
  return shuffle([v,...shuffle(RC.pool.filter(x=>x!==v)).slice(0,2)]); }
-function raceCue(){ const v=RC.q[0].v, sk=shortKind(); RC.cur=v; if(isN()){ buildTower(numOf(v)); burst(V1.set(RC.x,2,0),MONTC[numOf(v)],30); } RC.phase='cue'; RC.t=0; RC.spoke=false; const opts=raceOpts(v); RC.opts=opts; RC.correct=opts.indexOf(v);
- RC.gate=makeTextGate(opts,RC.correct,!sk&&baseOf(v).length>2); RC.anim=!sk&&S.diff==='easy'&&partsOf(v).length>1; RC.blendP=sk||partsOf(v).length<2?1:0; $('#cQ').textContent=raceQ(); drawRaceWord(); }
-function drawRaceWord(){ const v=RC.cur; if(isN()){ const n=numOf(v); $('#cW').innerHTML=Array.from({length:n},()=>`<i class="nq" style="background:${MONT[n]}"></i>`).join(''); return; } // tanween: the cue is the sound (بُنْ), the gates carry the writing (بٌ)
+function raceCue(){ RC.sel=RC.go=false; RC.selT=RC.wait=0; const v=RC.q[0].v, sk=shortKind(); RC.cur=v; if(isN()){ buildTower(numOf(v)); burst(V1.set(RC.x,2,0),MONTC[numOf(v)],30); } RC.phase='cue'; RC.t=0; RC.spoke=false; const opts=raceOpts(v); RC.opts=opts; RC.correct=opts.indexOf(v);
+ RC.gate=makeTextGate(opts,RC.correct,!sk&&baseOf(v).length>2); RC.lane=1; RC.anim=!sk&&S.diff==='easy'&&partsOf(v).length>1; RC.blendP=sk||partsOf(v).length<2?1:0; $('#cQ').textContent=raceQ(); drawRaceWord(); }
+function drawRaceWord(){ const v=RC.cur; if(isN()){ const n=numOf(v); $('#cW').innerHTML=n>10?beadRows(n):Array.from({length:n},(_,i)=>`<i class="nq" style="background:${MONT[n]}${i===5?';margin-right:.4em':''}"></i>`).join(''); return; } // tanween: the cue is the sound (بُنْ), the gates carry the writing (بٌ)
  if((GS.L.tan&&GS.L.kind==='mixed')||GS.L.marks){ $('#cW').innerHTML=`<span style="color:${VC[vowelOf(v)]}">🔊 ${tanRead(v).slice(0,-2)}<span style="color:#cfd6f5">${tanRead(v).slice(-2)}</span></span>`; return; } $('#cW').innerHTML=shortKind()?`<span style="color:${VC[vowelOf(v)]}">${v}</span>`:stretchParts(partsOf(v),RC.blendP,S.diff==='hard'?'':wmode()); }
-function pop(html,ms){ const p=$('#pop'), top=state==='mag'&&GS.L&&GS.L.kind==='car'; p.style.top=top?'150px':''; p.style.bottom=top?'auto':''; p.innerHTML=html; p.hidden=false; p.style.animation='none'; void p.offsetWidth; p.style.animation=''; clearTimeout(pop.t); pop.t=setTimeout(()=>p.hidden=true,ms||2400); }
+function pop(html,ms){ const p=$('#pop'), top=state==='mag'&&GS.L&&GS.L.kind==='car'; p.style.top=top?'150px':''; p.style.bottom=top?'auto':GS.pix?'14px':''; p.innerHTML=html; p.hidden=false; p.style.animation='none'; void p.offsetWidth; p.style.animation=''; clearTimeout(pop.t); pop.t=setTimeout(()=>p.hidden=true,ms||2400); }
 function judgeRace(){ const v=RC.cur, it=RC.q[0];
  if(RC.lane===RC.correct){ const lit=RC.gate.userData.glow.length>0; if(!it.retry){ if(lit) RC.lit=(RC.lit||0)+1; else RC.first++; } supAdd(it.retry||0,(it.retry||0)>1,lit); GS.medals++; MEDALS++; store.set('medals',MEDALS); Snd.play('medal'); rumble(260,.35,.8); burst(V1.set(LANEX[RC.lane],2.6,0),'#ffc83a',60); flyMedal(V1.set(LANEX[RC.lane],2.6,0)); dropObj(RC.gate); RC.gate=null; bumpMedal(GS.medals);
   pop(`<div class="big">${v}</div>🏅 أحسنت!`,2200); Speech.say(isN()?NNAME[numOf(v)]:v,.7); RC.q.shift(); RC.round++; RC.phase='run'; RC.t=0; $('#cW').innerHTML=''; $('#cQ').textContent='اجمع النجوم ⭐'; }
- else { Snd.play('no'); rumble(90,.1,.1); const got=RC.opts[RC.lane]; pop(`<div class="big">${v}</div>🙂 هذه «${got}». نحاول مرة أخرى ✨`,3000); Speech.say(isN()?'عُدّ المكعبات مرة أخرى':v,.7); const again=RC.q.shift(); again.retry=(again.retry||0)+1; RC.q.splice(Math.min(2,RC.q.length),0,again); RC.phase='after'; }
+ else { Snd.play('no'); rumble(90,.1,.1); const got=RC.opts[RC.lane]; pop(`<div class="big">${v}</div>🙂 هذه «${got}». ${isN()?'سنعدّ مرة أخرى بعد قليل':'نحاول مرة أخرى'} ✨`,3000); Speech.say(isN()?(GS.L.big?'نعدّ مرة أخرى':'عُدّ المكعبات مرة أخرى'):v,.7); const again=RC.q.shift(); again.retry=(again.retry||0)+1; RC.q.splice(Math.min(2,RC.q.length),0,again); RC.phase='after'; }
  updRace(); }
-function finishRace(){ RC.on=false; const own=Math.max(1,RC.total-RC.lit), r=RC.first/own, st=r>=.85?3:r>=.6?2:1; finishLesson(st,`قرأت ${AR(RC.total)} ${isN()?'أرقام':shortKind()?'حروف':'كلمات'} في السباق، و${AR(RC.first)} من ${AR(own)} وحدك بلا ضوء يساعدك.`); }
+function finishRace(){ RC.on=false; const own=Math.max(1,RC.total-RC.lit), r=RC.first/own, st=r>=.85?3:r>=.6?2:1; finishLesson(st,`${isN()?'عددت':'قرأت'} ${AR(RC.total)} ${isN()?'أبراج':shortKind()?'حروف':'كلمات'} في السباق، و${AR(RC.first)} من ${AR(own)} وحدك بلا ضوء يساعدك.`); }
+// the hero (or the tower) waits in front of the gates until the child has read and chosen (a touch on a gate, or the arrows): no clock
+const raceHold=()=>state==='play'&&RC.on&&RC.phase==='cue'&&!RC.go&&!!RC.gate&&RC.gate.position.z<=(innerWidth<innerHeight*.8?12:isN()?4.5:6);
+function tapGate(cx){ if(!RC.on||RC.phase!=='cue'||RC.go||!RC.gate||RC.gate.position.z>45) return; let b=0,d=9; LANEX.forEach((x,k)=>{ const q=Math.abs(V1.set(x,2.6,RC.gate.position.z).project(camera).x-(cx/innerWidth*2-1)); if(q<d){ d=q; b=k; } }); RC.lane=b; RC.go=true; Snd.play('place'); }
 function updateRace(dt,t,I,sp){
- if(I.leftE) RC.lane=clamp(RC.lane+1,0,2); if(I.rightE) RC.lane=clamp(RC.lane-1,0,2);
+ if(RC.phase==='cue'){ if(!RC.go){ if(I.leftE||I.rightE){ RC.lane=clamp(RC.lane+(I.leftE?1:-1),0,2); RC.sel=true; RC.selT=0; } else if((I.upE||I.midE||I.aE)&&RC.gate&&RC.gate.position.z<45) RC.go=true; else if(raceHold()){ RC.wait+=dt; if(RC.sel&&(RC.selT+=dt)>2) RC.go=true; if(!RC.go&&RC.wait>9){ RC.wait=0; if(isN()||S.diff!=='hard') Speech.say(isN()?askN():RC.cur,.65); } } } }
+ else { if(I.leftE) RC.lane=clamp(RC.lane+1,0,2); if(I.rightE) RC.lane=clamp(RC.lane-1,0,2); }
  RC.t+=dt;
  if(RC.phase==='run'&&RC.t>2.4){ if(RC.round>=RC.total||!RC.q.length) return finishRace(); raceCue(); }
  if(RC.phase==='run'&&RC.t>.4&&RC.t<.45&&!RC.gate) addStarRow(70);
  if(RC.phase==='cue'&&RC.anim&&RC.blendP<1){ RC.blendP=Math.min(1,RC.t/1.8); drawRaceWord(); }
- if(RC.phase==='cue'&&!RC.spoke&&(RC.blendP>=1||!RC.anim)&&RC.t>.3){ RC.spoke=true; if(S.diff!=='hard') Speech.say(isN()?'كم مكعبًا؟':shortKind()||RC.anim?RC.cur:partsOf(RC.cur).join('، '),.65); }
+ if(RC.phase==='cue'&&!RC.spoke&&(RC.blendP>=1||!RC.anim)&&RC.t>.3){ RC.spoke=true; if(S.diff!=='hard') Speech.say(isN()?askN():shortKind()||RC.anim?RC.cur:partsOf(RC.cur).join('، '),.65); }
  if(RC.gate){ RC.gate.position.z-=sp*dt; RC.gate.userData.glow.forEach(m=>m.emissiveIntensity=1.2+1.6*Math.abs(Math.sin(t*4))); const z=RC.gate.position.z; if(RC.phase==='cue'&&z<.4) judgeRace(); if(RC.gate&&z<-24){ dropObj(RC.gate); RC.gate=null; if(RC.phase==='after'){ RC.phase='run'; RC.t=0; $('#cW').innerHTML=''; $('#cQ').textContent='اجمع النجوم ⭐'; } } }
  RC.x+=(LANEX[RC.lane]-RC.x)*Math.min(1,dt*8); }
 
 /* ---------- end of a lesson ---------- */
 function nextOf(li,si){ if(si+1<LESSONS[li].subs.length) return [li,si+1]; if(li+1<LESSONS.length) return [li+1,0]; return null; }
-function finishLesson(st,msg){ if(isN()) clearNum(); GS.on=false; RC.on=false; clearMag(); hideProps(); hideBubble(); boardsOn(); $('#cue').hidden=false; const L=GS.L; PR[L.id][GS.si]=Math.max(PR[L.id][GS.si]||0,st); store.set('progress',PR); Snd.play('win');
+function finishLesson(st,msg){ if(isN()) clearNum(); GS.on=false; RC.on=false; clearMag(); pixShow(false); hideProps(); hideBubble(); boardsOn(); $('#cue').hidden=false; const L=GS.L; PR[L.id][GS.si]=Math.max(PR[L.id][GS.si]||0,st); store.set('progress',PR); Snd.play('win');
  const nx=nextOf(GS.li,GS.si), btns=[]; if(nx&&unlocked(nx[0],nx[1])) btns.push([nx.join(','),nx[0]===GS.li?'التالي: '+LESSONS[nx[0]].subs[nx[1]]:'الدرس التالي: '+LESSONS[nx[0]].t,'primary']); btns.push([GS.li+','+GS.si,'مرة أخرى',btns.length?'':'primary']); btns.push(['menu','القائمة']);
  endScreen(isN()?'بطل الأرقام! 🏆':`${H[L.kind==='mixed'?hero===heroes.da?'da':hero===heroes.ka?'ka':'fa':GS.h].n} فخور بك! 🦸`,st,GS.medals,msg+` مجموع أوسمتك: ${AR(MEDALS)}.`,btns); }
 
@@ -1072,51 +1111,78 @@ function updateFahm(dt,t,I){ const F=GS.F; if(!F) return;
  // the choice buttons follow the heroes on screen
  if(!$('#sceneBtns').hidden) $$('#sceneBtns .sb').forEach((b,i)=>{ V1.set(SX[i],-.35,1.2).project(camera); b.style.left=((V1.x+1)/2*innerWidth)+'px'; b.style.top=Math.min(innerHeight-90,(1-V1.y)/2*innerHeight)+'px'; }); }
 
-/* ---------- الأرقام: count cubes, match the digit to its look-alike, drive the cube tower to its number ---------- */
+// the tower: columns of five, so ten cubes are never taller than the digits on the gates
+/* ---------- الأرقام: count cubes, count then choose the digit, drive the cube tower to its number ---------- */
 const isN=()=>GS.L&&GS.L.track==='num';
 let TOWER=null;
 const edgeMat=n=>new THREE.LineBasicMaterial({color:n===7?0x607d8b:0xffffff});
-function buildTower(n){ if(TOWER) dropObj(TOWER); const g=new THREE.Group(), s=Math.min(.95,4.3/n), geo=G.box(s,s,s), eg=new THREE.EdgesGeometry(geo), m=mat(MONT[n],{r:.35,m:.1}), em=edgeMat(n);
- for(let i=0;i<n;i++){ const c=mk(geo,m,0,.3+s/2+i*(s+.04),0,g); c.add(new THREE.LineSegments(eg,em)); }
+function buildTower(n){ if(TOWER) dropObj(TOWER); if(n>10) return bigTower(n); const g=new THREE.Group(), s=.64, two=n>5, geo=G.box(s,s,s), eg=new THREE.EdgesGeometry(geo), m=mat(MONT[n],{r:.35,m:.1}), em=edgeMat(n);
+ for(let i=0;i<n;i++){ const c=mk(geo,m,two?(i<5?1:-1)*(s/2+.05):0,.3+s/2+(i%5)*(s+.04),0,g); c.add(new THREE.LineSegments(eg,em)); }
  mk(G.box(1.1,.14,1.5),mat('#2a2f3a',{m:.5,r:.4}),0,.12,0,g); for(const z of [-.5,.5]) for(const x of [-.45,.45]){ const w=mk(G.cyl(.14,.14,.12,14),mat('#1c2230'),x,.1,z,g); w.rotation.z=Math.PI/2; }
  g.userData.n=n; world.add(g); TOWER=g; return g; }
 function clearNumRound(){ const N=GS.N; if(N){ (N.cubes||[]).forEach(c=>dropObj(c.m)); N.cubes=[]; if(N.block){ dropObj(N.block); N.block=null; } } $('#countBtn').hidden=true; $('#numBtns').hidden=true; }
 function clearNum(){ clearNumRound(); if(TOWER){ dropObj(TOWER); TOWER=null; } }
 const ALLN=[1,2,3,4,5,6,7,8,9,10];
-function numList(kind){ const g=NGRP[GS.L.grp];
+const askN=()=>GS.L.big?'ما العدد؟':'كم مكعبًا؟';
+// the numbers a wrong answer can come from: only what the child has met so far
+function numPool(){ const g=GS.L.grp, a=[]; const [lo,hi]=g===8?[20,50]:g===7?[10,20]:g>3?[10,Math.max(...NGRP[g])]:[1,g===3?10:Math.max(...NGRP[g])]; for(let i=lo;i<=hi;i++) a.push(i); return a; }
+// far from the number in the first two rounds, then close to it; after twenty also its mirror (٢٣ and ٣٢) and one ten more or less
+function numOpts(n,round){ const all=numPool().filter(m=>m!==n), rev=(n%10)*10+((n/10)|0), near=m=>n>20?m===rev||Math.abs(m-n)===10||Math.abs(m-n)===1:Math.abs(m-n)<3, want=shuffle(all.filter(m=>round<2?Math.abs(m-n)>(n>20?4:1)&&m!==rev:near(m))); return shuffle([n,...want.concat(shuffle(all.filter(m=>!want.includes(m)))).slice(0,2)]); }
+/* beyond ten: a number is made of parts, the golden ten bars first and then the single beads. One press = one part, and the voice counts عشرة، أحد عشر، اثنا عشر */
+const tensOf=n=>n>10?(n/10)|0:0, partN=n=>n>10?tensOf(n)+n%10:n, valAt=(n,k)=>n>10?(k<=tensOf(n)?k*10:tensOf(n)*10+k-tensOf(n)):k;
+const GOLD=()=>mat('#ffb300',{r:.28,m:.25}), BEAD=c=>mat(c,{r:.3,m:.1}), OFFB=()=>mat('#46507a',{r:.5,m:.1});
+function beadBar(count,s,color,up){ const g=new THREE.Group(), geo=G.sph(s*.5,18,12); for(let i=0;i<count;i++){ const q=(i-(count-1)/2)*s; mk(geo,color,up?0:q,up?q:0,0,g).userData.bead=1; } if(count>1){ const r=mk(G.cyl(s*.1,s*.1,count*s+s*.25,8),mat('#8a6d1f',{m:.6,r:.3}),0,0,0,g); if(!up) r.rotation.z=Math.PI/2; } return g; }
+// a standing phone is narrow: whatever is w wide is made smaller to stay inside the screen
+const fitW=w=>{ const a=innerWidth/innerHeight; return a<.95?Math.min(1,11.6*a/w):1; };
+function addPart(n,k,on){ const T=tensOf(n), rows=T+(n%10?1:0), s=(rows>4?.58:.74)*fitW(7.6), py=s+(rows>4?.1:.2), bar=k<T, y=3.1+((rows-1)/2-(bar?k:T))*py; const m=beadBar(bar?10:1,s,on?(bar?GOLD():BEAD(MONT[n])):OFFB()); m.position.set(bar?0:(k-T-4.5)*s,9,-1.5); m.userData.col=bar?'#ffb300':MONT[n]; world.add(m); return {m,t:0,y}; }
+// the tower of a big number: standing golden bars on the left (tens) and a column of beads on the right (units), as the number is written
+function bigTower(n){ const g=new THREE.Group(), T=tensOf(n), u=n%10, s=.33, cols=T+(u?1:0), w=.44; for(let i=0;i<T;i++){ const b=beadBar(10,s,GOLD(),true); b.position.set(((cols-1)/2-i)*w,.3+s*5,0); g.add(b); } if(u){ const b=beadBar(u,s,BEAD(MONT[n]),true); b.position.set(-(cols-1)/2*w,.3+s*u/2,0); g.add(b); }
+ mk(G.box(Math.max(1.1,cols*w+.3),.14,1.5),mat('#2a2f3a',{m:.5,r:.4}),0,.12,0,g); for(const z of [-.5,.5]) for(const x of [-.45,.45]){ const h=mk(G.cyl(.14,.14,.12,14),mat('#1c2230'),x,.1,z,g); h.rotation.z=Math.PI/2; } g.userData.n=n; world.add(g); TOWER=g; return g; }
+function beadRows(n){ const T=tensOf(n), u=n%10, z=T>2?.2:.27, bd=c=>`<i style="display:inline-block;width:${z}em;height:${z}em;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75) 0 14%,${c} 22%)"></i>`, row=(k,c)=>`<span style="display:flex">${bd(c).repeat(k)}</span>`; return `<span style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:.06em;vertical-align:middle;line-height:0;padding:.12em 0">${row(10,'#ffb300').repeat(T)}${u?row(u,MONT[n]):''}</span>`; }
+function numList(kind){ const g=NGRP[GS.L.grp], T19=[11,12,13,14,15,16,17,18,19];
+ if(GS.L.grp===7) return [20].concat(shuffle(T19).slice(0,kind==='meet'?3:5));
+ if(GS.L.grp===8){ const any=t=>t*10+1+((rnd()*9)|0); return kind==='meet'?[21,30,32,45]:[21,30].concat(shuffle([any(2),any(3),any(4),pick([40,50])])); }
  if(GS.L.grp===3) return kind==='meet'?[10].concat(shuffle(ALLN.slice(0,9)).slice(0,3)):[10].concat(shuffle(ALLN.slice()).slice(0,5));
  // in order first (١ then ٢ then ٣), then mixed
- return kind==='shape'?shuffle(g.concat(g)):g.concat(shuffle(g.slice())); }
-function startNum(){ GS.N={round:0,first:0,cubes:[]}; GS.N.list=numList(GS.kind); clearMag(); hideProps(); hideBubble(); boardsOn(); setHero('fa'); show('mag'); fahmShow(false); $('#hold').hidden=true; $('.meter').style.visibility='hidden'; $('#picks').hidden=true; $('#carbtns').hidden=true; $('#nextBtn').hidden=true; $('#cue').hidden=false; nextNum(); }
+ return g.concat(shuffle(g.slice())); }
+function startNum(){ if(TOWER){ dropObj(TOWER); TOWER=null; } clearNumRound(); GS.N={round:0,first:0,cubes:[]}; GS.N.list=numList(GS.kind); clearMag(); hideProps(); hideBubble(); boardsOn(); setHero('fa'); show('mag'); fahmShow(false); $('#hold').hidden=true; $('.meter').style.visibility='hidden'; $('#picks').hidden=true; $('#carbtns').hidden=true; $('#nextBtn').hidden=true; $('#cue').hidden=false; nextNum(); }
 function nextNum(){ const N=GS.N; clearNumRound(); if(N.round>=N.list.length) return numFinish(); const n=N.list[N.round]; Object.assign(N,{n,k:0,tries:0,done:false,sel:0,cubes:[]});
- N.block=letterBlock(NUMS[n],MONTC[n]); N.block.scale.setScalar(LBS*.85); N.block.position.set(0,5.6,2);
- $('#sRound').textContent=`${AR(N.round+1)} / ${AR(N.list.length)}`; $('#sMedal').textContent='🏅 '+AR(GS.medals); $('#cW').innerHTML=`<span style="color:${MONTC[n]}">${NUMS[n]}</span>`;
- if(GS.kind==='meet'){ $('#countBtn').hidden=false; $('#cQ').textContent=`اضغط ✋ عُدّ وضع المكعبات حتى ${NUMS[n]}`; Speech.say('هيا نعدّ حتى '+NNAME[n],.75); setTimeout(()=>{ try{ $('#countBtn').focus({preventScroll:true}); }catch(e){} },50); }
- else { const pool=GS.L.grp===3?ALLN:NGRP.slice(0,GS.L.grp+1).flat(), src=pool.length>=3?pool:ALLN; const opts=[n]; let g=0; while(opts.length<3&&g++<80){ const m=pick(src); if(!opts.includes(m)) opts.push(m); } N.opts=shuffle(opts);
-  $('#numBtns').innerHTML=N.opts.map(m=>`<button class="pk nb" data-n="${m}"><span class="obj">${NOBJ[m][0]}</span><b>${NOBJ[m][1]}</b></button>`).join(''); $('#numBtns').hidden=false; $('#cQ').textContent=`أي صورة تشبه شكل الرقم ${NUMS[n]}؟`; } }
+ const cnt=GS.kind==='count'; N.busy=false; N.block=letterBlock(cnt?'؟':NUMS[n],cnt?'#7e8bb0':MONTC[n]); N.block.scale.setScalar(LBS*.85); N.block.position.set(0,5.6,2); N.block.visible=!cnt;
+ $('#sRound').textContent=`${AR(N.round+1)} / ${AR(N.list.length)}`; $('#sMedal').textContent='🏅 '+AR(GS.medals); $('#cW').innerHTML=cnt?'؟':`<span style="color:${MONTC[n]}">${NUMS[n]}</span>`;
+ if(GS.kind==='meet'){ $('#countBtn').hidden=false; $('#cQ').textContent=n>10?`اضغط ✋: العصا الذهبية عشرة، ثم نكمل حتى ${NUMS[n]}`:`اضغط ✋ عُدّ وضع المكعبات حتى ${NUMS[n]}`; Speech.say('هيا نعدّ حتى '+NNAME[n],.75); setTimeout(()=>{ try{ $('#countBtn').focus({preventScroll:true}); }catch(e){} },50); }
+ // the cubes stand in rows of five (a ten frame); the wrong digits are far from the count in the first two rounds, then close to it
+ else { N.opts=numOpts(n,N.round); if(n>10) for(let i=0;i<partN(n);i++){ const c=addPart(n,i,false); c.t=-i*.07; N.cubes.push(c); }
+  const sz=1.3*fitW(7.9), st=sz*1.215; if(n<=10) for(let i=0;i<n;i++){ const r=(i/5)|0, c=i%5, y=(n>5?3.35:2.5)-r*st, m=mk(G.box(sz,sz,sz),mat('#46507a',{r:.5,m:.1}),(c-2)*st,9,-1.5); m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),edgeMat(n))); world.add(m); N.cubes.push({m,t:-i*.07,y}); }
+  $('#numBtns').innerHTML=N.opts.map(m=>`<button class="pk nb" data-n="${m}"><span class="dg">${NUMS[m]}</span></button>`).join(''); $('#countBtn').hidden=false; $('#cQ').textContent=n>10?'اضغط ✋ وعُدّ: العصا الذهبية عشرة، ثم الخرز':'اضغط ✋ وعُدّ المكعبات واحدًا واحدًا'; Speech.say(n>10?'هيا نعدّ':'هيا نعدّ المكعبات',.75); setTimeout(()=>{ try{ $('#countBtn').focus({preventScroll:true}); }catch(e){} },50); } }
+// one press lights one cube, and the voice says its number; the digits come only after the last cube
+function litCube(k,on){ const N=GS.N, c=N.cubes[k]; if(N.n>10) c.m.traverse(q=>{ if(q.userData.bead) q.material=on?(c.m.userData.col==='#ffb300'?GOLD():BEAD(c.m.userData.col)):OFFB(); }); else c.m.material=on?mat(MONT[N.n],{r:.35,m:.1}):mat('#46507a',{r:.5,m:.1}); if(on) c.hop=.35; }
+function countLight(){ const N=GS.N; litCube(N.k,true); N.k++; Snd.play('place'); rumble(60,.1,.3); Speech.say(NNAME[valAt(N.n,N.k)],.85);
+ if(N.k===partN(N.n)){ $('#countBtn').hidden=true; N.busy=true; setTimeout(()=>{ if(GS.N!==N||N.done||state!=='mag') return; N.busy=false; $('#cQ').textContent=askN()+' اختر الرقم'; $('#numBtns').hidden=false; Speech.say(askN(),.7); },1000); } }
 // one press = one cube, so the count always matches the presses
-function numCount(){ const N=GS.N; if(!N||GS.kind!=='meet'||N.done||N.k>=N.n) return; N.k++; const sz=N.n>7?1.15:1.4, x=(N.k-1-(N.n-1)/2)*(sz+.25); const m=mk(G.box(sz,sz,sz),mat(MONT[N.n],{r:.35,m:.1}),x,9,-1.5); m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),edgeMat(N.n))); world.add(m); N.cubes.push({m,t:0});
- Snd.play('place'); rumble(60,.1,.3); Speech.say(NNAME[N.k],.85); $('#cQ').innerHTML=Array.from({length:N.n},(_,j)=>`<b style="display:inline-block;margin:0 4px;font-size:1.6em;color:${j<N.k?MONTC[N.n]:'rgba(255,255,255,.22)'}">${NUMS[j+1]}</b>`).join(' ');
- if(N.k===N.n){ $('#countBtn').hidden=true; setTimeout(()=>{ if(GS.N===N) numGood(); },650); } }
-function numGood(){ const N=GS.N; N.done=true; if(N.tries===0) N.first++; GS.medals++; MEDALS++; store.set('medals',MEDALS); Snd.play('medal'); rumble(260,.35,.8); burst(V1.set(0,5.6,2),MONTC[N.n],80); burst(V1.set(0,5.6,2),'#ffc83a',40); flyMedal(V1.set(0,5.6,2)); bumpMedal(GS.medals);
- pop(`<div class="big"><span style="color:${MONTC[N.n]}">${NUMS[N.n]}</span> = ${NOBJ[N.n][0]}</div>${NUMS[N.n]} مثل ${NOBJ[N.n][1]} 🎉`,2600); Speech.say(NNAME[N.n],.75);
+function numCount(){ const N=GS.N; if(!N||N.done||N.busy||N.k>=partN(N.n)||GS.kind==='cubes') return; if(GS.kind==='count') return countLight(); N.k++; if(N.n>10) N.cubes.push(addPart(N.n,N.k-1,true)); else { const s0=N.n>7?1.15:1.4, ft=fitW(N.n*(s0+.25)), sz=s0*ft, x=(N.k-1-(N.n-1)/2)*(s0+.25)*ft; const m=mk(G.box(sz,sz,sz),mat(MONT[N.n],{r:.35,m:.1}),x,9,-1.5); m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),edgeMat(N.n))); world.add(m); N.cubes.push({m,t:0}); }
+ Snd.play('place'); rumble(60,.1,.3); Speech.say(NNAME[valAt(N.n,N.k)],.85); $('#cQ').innerHTML=Array.from({length:partN(N.n)},(_,j)=>`<b style="display:inline-block;margin:0 4px;font-size:1.6em;color:${j<N.k?MONTC[N.n]:'rgba(255,255,255,.22)'}">${NUMS[valAt(N.n,j+1)]}</b>`).join(' ');
+ if(N.k===partN(N.n)){ $('#countBtn').hidden=true; setTimeout(()=>{ if(GS.N===N) numGood(); },650); } }
+function numGood(){ const N=GS.N; N.done=true; if(GS.kind==='count'){ $('#cW').innerHTML=`<span style="color:${MONTC[N.n]}">${NUMS[N.n]}</span>`; } if(N.tries===0) N.first++; GS.medals++; MEDALS++; store.set('medals',MEDALS); Snd.play('medal'); rumble(260,.35,.8); burst(V1.set(0,5.6,2),MONTC[N.n],80); burst(V1.set(0,5.6,2),'#ffc83a',40); flyMedal(V1.set(0,5.6,2)); bumpMedal(GS.medals);
+ pop(`<div class="big"><span style="color:${MONTC[N.n]}">${NUMS[N.n]}</span></div>${partsName(N.n)} 🎉`,2600); Speech.say(N.n>10?NNAME[N.n]:NCUB[N.n],.75);
  setTimeout(()=>{ if(GS.N===N&&state==='mag'){ N.round++; nextNum(); } },2900); }
-function numPick(m){ const N=GS.N; if(!N||N.done||GS.kind!=='shape') return; const b=$(`#numBtns [data-n="${m}"]`);
- if(m===N.n){ b.classList.add('morph'); b.querySelector('.obj').innerHTML=`${NOBJ[m][0]}<span style="color:${MONTC[m]}">${NUMS[m]}</span>`; return numGood(); }
- N.tries++; Snd.play('no'); rumble(90,.1,.1); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); pop(`${NOBJ[m][0]} يشبه الرقم <b style="color:${MONTC[m]}">${NUMS[m]}</b><br>انظر جيدًا إلى شكل الرقم <b style="color:${MONTC[N.n]}">${NUMS[N.n]}</b> 👀`,2800);
- if(N.tries>=1){ const c=$(`#numBtns [data-n="${N.n}"]`); if(c) c.classList.add('hint'); } }
-function numFinish(){ const N=GS.N, r=N.first/N.list.length; clearNum(); finishLesson(r>=.85?3:r>=.6?2:1,`${GS.kind==='meet'?'عددت':'طابقت'} ${AR(N.list.length)} أرقام، ${AR(N.first)} منها من أول محاولة.`); }
+function numPick(m){ const N=GS.N; if(!N||N.done||N.busy||GS.kind!=='count') return; const b=$(`#numBtns [data-n="${m}"]`);
+ if(m===N.n){ b.classList.add('morph'); return numGood(); }
+ N.tries++; Snd.play('no'); rumble(90,.1,.1); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); pop(`هذا الرقم <b>${NUMS[m]}</b><br>${N.n>10?'نعدّ معًا مرة أخرى':'نعدّ المكعبات معًا مرة أخرى'} 👀`,2600); Speech.say(N.n>10?'نعدّ معًا مرة أخرى':'نعدّ المكعبات معًا مرة أخرى',.8);
+ // the error corrector: the cubes go grey and are counted again with the child, then the right digit glows
+ N.busy=true; $('#numBtns').style.opacity=.35; const alive=()=>GS.N===N&&!N.done&&N.busy, step=k=>{ if(!alive()) return; if(state!=='mag') return void setTimeout(()=>step(k),400); if(k<partN(N.n)){ litCube(k,true); Snd.play('place'); Speech.say(NNAME[valAt(N.n,k+1)],.9); setTimeout(()=>step(k+1),850); return; } N.busy=false; $('#numBtns').style.opacity=''; const c=$(`#numBtns [data-n="${N.n}"]`); if(c) c.classList.add('hint'); };
+ setTimeout(()=>{ if(alive()) for(let k=0;k<partN(N.n);k++) litCube(k,false); },500); setTimeout(()=>step(0),2300); }
+function numFinish(){ const N=GS.N, r=N.first/N.list.length; clearNum(); finishLesson(r>=.85?3:r>=.6?2:1,`عددت ${AR(N.list.length)} أرقام، ${AR(N.first)} منها من أول محاولة.`); }
 function updateNum(dt,t,I){ const N=GS.N; if(!N) return;
- if(GS.kind==='meet'){ if(I.aE||I.midE) numCount(); }
+ if(GS.kind==='meet'||$('#numBtns').hidden){ if(I.aE||I.midE) numCount(); }
  else { const opts=$$('#numBtns .pk'); if(I.leftE||I.rightE) N.sel=clamp(N.sel+(I.leftE?1:-1),0,opts.length-1); if(I.pad||I.kl||I.kr) opts.forEach((b,i)=>b.classList.toggle('sel',i===N.sel)); if(I.aE&&!N.done&&opts[N.sel]) opts[N.sel].click(); }
  if(N.block){ N.block.position.y=5.6+Math.sin(t*2)*.08; N.block.rotation.y=N.done?Math.sin(t*5)*.3:Math.sin(t*1.2)*.08; }
- N.cubes.forEach((c,i)=>{ c.t+=dt; const e=Math.min(1,c.t/.45); c.m.position.y=9-(9-2.0)*e*e+(N.done?Math.abs(Math.sin(t*6+i*.5))*.4:0); c.m.rotation.y=(1-e)*2.5; });
+ N.cubes.forEach((c,i)=>{ c.t+=dt; const e=clamp(c.t/.45,0,1); if(c.hop>0) c.hop=Math.max(0,c.hop-dt); c.m.position.y=9-(9-(c.y||2))*e*e+(c.hop>0?Math.sin(c.hop/.35*Math.PI)*.45:0)+(N.done?Math.abs(Math.sin(t*6+i*.5))*.4:0); c.m.rotation.y=(1-e)*2.5; });
  hero.g.position.set(6.2,0,3); hero.g.rotation.y=Math.PI+.35; if(N.done) hero.pose('victory',t,0); else hero.pose('idle',t,0); }
 
 /* ---------- shared frame update ---------- */
 let CL=new THREE.Vector3(0,2,10);
 function endScreen(title,stars,medals,msg,btns){ $('#eTitle').textContent=title; $('#eStars').innerHTML=starsHTML(stars); $('#eMedals').textContent='🏅'.repeat(Math.min(medals,12)); $('#eMsg').textContent=msg; $('#eBtns').innerHTML=btns.map(([g,t,c],i)=>`<button class="btn ${c||''}" data-go="${g}">${i===0?`<i class="ps">${PS.x}</i>`:''}${t}</button>`).join(''); show('end'); Speech.say(title); }
-function update(dt,t,I){ const racing=state==='play'&&RC.on; const sp=racing?SPEED[S.speed]*(S.calm?.85:1):0;
+function update(dt,t,I){ const racing=state==='play'&&RC.on; const sp=racing&&!raceHold()?SPEED[S.speed]*(S.calm?.85:1):0;
  for(const [tx,u] of scroll) tx.offset.y-=sp*dt/u; for(const o of props){ o.position.z-=sp*dt; if(o.position.z<-40) o.position.z+=300; }
  for(let i=stars.length-1;i>=0;i--){ const s=stars[i]; s.position.z-=sp*dt; s.children[0].rotation.y=t*3+i; if(racing&&Math.abs(s.position.z)<1.2&&Math.abs(s.position.x-RC.x)<1.4){ Snd.play('star'); world.remove(s); stars.splice(i,1); continue; } if(s.position.z<-10){ world.remove(s); stars.splice(i,1); } }
  if(state==='mag'&&GS.on) updateMag(dt,t,I);
@@ -1126,8 +1192,8 @@ function update(dt,t,I){ const racing=state==='play'&&RC.on; const sp=racing?SPE
  else if(inMag&&isF()){ const one=GS.F&&(GS.F.kind==='tf'||GS.F.kind==='cloze'); camera.position.lerp(V2.set(0,one?3.0:3.6,one?8.2:12.8),k); CL.lerp(V1.set(0,one?2.0:1.9,0),k); }
  else if(inMag&&GS.L&&GS.L.kind==='car'){ camera.position.lerp(V2.set(0,4.2,-12.5),k); CL.lerp(V1.set(0,3.2,4),k); }
  else if(inMag){ camera.position.lerp(V2.set(0,2.6,-10),k); CL.lerp(V1.set(0,4.8,4),k); }
- else if(inRace&&isN()&&TOWER){ HK.forEach(k=>heroes[k].g.visible=false); TOWER.position.set(RC.x,state==='play'?Math.abs(Math.sin(t*8))*.06:0,0); TOWER.rotation.z=(LANEX[RC.lane]-RC.x)*-.05; const near=RC.gate&&RC.gate.position.z<24; camera.position.lerp(V2.set(RC.x*.4,near?5.6:4.6,near?-11:-9),k); CL.lerp(V1.set(RC.x*.25,near?2.8:2.4,10),k); }
- else if(inRace){ hero.g.position.set(RC.x,0,0); hero.g.rotation.y=0; if(state==='play'){ hero.pose('run',t,1); if(!hero.board) hero.rig.rotation.z=(LANEX[RC.lane]-RC.x)*-.04; } const near=RC.gate&&RC.gate.position.z<24; camera.position.lerp(V2.set(RC.x*.4,near?5.2:4.0,near?-11:-8.5),k); CL.lerp(V1.set(RC.x*.25,near?2.8:2.2,10),k); }
+ else if(inRace&&isN()&&TOWER){ HK.forEach(k=>heroes[k].g.visible=false); TOWER.position.set(RC.x,state==='play'?Math.abs(Math.sin(t*8))*.06:0,0); TOWER.rotation.z=(LANEX[RC.lane]-RC.x)*-.05; const near=RC.gate&&RC.gate.position.z<24; camera.position.lerp(V2.set(RC.x*.4,near?5.6:4.6,near?-11:-9),k); CL.lerp(V1.set(RC.x*.25,near?4.2:2.6,10),k); }
+ else if(inRace){ hero.g.position.set(RC.x,0,0); hero.g.rotation.y=0; if(state==='play'){ if(raceHold()) hero.pose('idle',t,0); else hero.pose('run',t,1); if(!hero.board) hero.rig.rotation.z=(LANEX[RC.lane]-RC.x)*-.04; } const near=RC.gate&&RC.gate.position.z<24; const pt=innerWidth<innerHeight*.8; camera.position.lerp(V2.set(RC.x*.4,near?5.4:4.0,near?(pt?-11:-8.6):-8.5),k); CL.lerp(V1.set(RC.x*.25,near?(pt?3.2:4.1):2.2,10),k); }
  else { hero.g.position.set(2.8,0,6); hero.g.rotation.y=Math.PI-.35; hero.pose(state==='end'?'victory':'idle',t,0); hero.head.rotation.set(0,0,0); camera.position.lerp(V2.set(1.2,2.6,-2.6),k); CL.lerp(V1.set(1.6,1.8,6),k); }
  camera.lookAt(CL); sky.position.copy(camera.position);
  for(let i=flying.length-1;i>=0;i--){ const f=flying[i]; f.t+=dt; const u=Math.min(1,f.t/1.1); V1.copy(camera.position).add(V2.set(3.4,2.0,-5).applyQuaternion(camera.quaternion)); f.m.position.lerpVectors(f.from,V1,u*u); f.m.rotation.y=t*8; f.m.scale.setScalar(1.4-u*.9); if(u>=1){ world.remove(f.m); flying.splice(i,1); } }
@@ -1147,7 +1213,7 @@ addEventListener('keyup',e=>{ keys[e.code]=false; });
 (function(){ let sx=null,sy=null; canvas.addEventListener('pointerdown',e=>{ sx=e.clientX; sy=e.clientY; }); canvas.addEventListener('pointerup',e=>{ if(sx==null||state!=='play') return; const dx=e.clientX-sx, dy=e.clientY-sy; if(Math.max(Math.abs(dx),Math.abs(dy))>40){ if(Math.abs(dx)>Math.abs(dy)) tq[dx<0?'l':'r']=1; else tq[dy<0?'u':'d']=1; } sx=null; }); })();
 
 function pauseGame(){ if(state!=='play'&&state!=='mag') return; resumeTo=state; show('pause'); }
-function goMenu(){ fahmShow(false); GS.F=null; clearNum(); GS.N=null; GS.on=false; RC.on=false; GS.acting=null; clearMag(); if(RC.gate){ dropObj(RC.gate); RC.gate=null; } clearStars(); hideProps(); hideBubble(); setHero('fa'); refreshMenu(); show('menu'); }
+function goMenu(){ fahmShow(false); pixShow(false); GS.F=null; clearNum(); GS.N=null; GS.on=false; RC.on=false; GS.acting=null; clearMag(); if(RC.gate){ dropObj(RC.gate); RC.gate=null; } clearStars(); hideProps(); hideBubble(); setHero('fa'); refreshMenu(); show('menu'); }
 function back(){ if(state==='settings'||state==='end') goMenu(); else if(state==='pause') show(resumeTo); }
 function go(code){ Snd.init(); if(code==='menu') return goMenu(); const [li,si]=code.split(',').map(Number); if(!unlocked(li,si)){ Snd.play('no'); toast('🔒 أكمل الدرس الذي قبله أولًا (كما في الكتاب)'); return; } startLesson(li,si); }
 (function(){ const h=$('#hold'); const on=e=>{ e.preventDefault(); holdDown=true; h.classList.add('down'); }, off=()=>{ holdDown=false; h.classList.remove('down'); }; h.addEventListener('pointerdown',on); h.addEventListener('pointerup',off); h.addEventListener('pointerleave',off); h.addEventListener('pointercancel',off); h.addEventListener('keydown',e=>{ if(e.code==='Enter'||e.code==='Space'){ e.preventDefault(); } }); })();
@@ -1155,6 +1221,7 @@ document.addEventListener('click',e=>{ Snd.init();
  const ml=e.target.closest('#mainLink'); if(ml&&window.parent!==window){ e.preventDefault(); try{speechSynthesis.cancel();}catch(_){} window.parent.postMessage('ayn-close','*'); return; }
  const g=e.target.closest('[data-go]'); if(g){ Snd.play('click'); go(g.dataset.go); return; }
  const pk=e.target.closest('[data-pick]'); if(pk){ chooseHero(pk.dataset.pick); return; }
+ const px=e.target.closest('[data-px]'); if(px){ pixPick(px.dataset.px); return; }
  const cb=e.target.closest('[data-car]'); if(cb){ carChoose(cb.dataset.car); return; }
  const nb=e.target.closest('[data-n]'); if(nb){ numPick(+nb.dataset.n); return; }
  if(e.target.closest('#countBtn')){ numCount(); return; }
@@ -1165,7 +1232,7 @@ document.addEventListener('click',e=>{ Snd.init();
  if(e.target.closest('#hold')) return;
  const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act; Snd.play('click');
  if(a==='settings'){ syncSet(); show('settings'); } else if(a==='back') back(); else if(a==='pause') pauseGame(); else if(a==='resume') show(resumeTo); else if(a==='menu') goMenu(); else if(a==='next') nextMag();
- else if(a==='repeat'){ if(state==='mag'&&isF()&&GS.F){ Speech.say(GS.F.say,.7); } else if(state==='mag'){ const A=GS.acting; if(A&&!A.fin) Speech.say(A.words[A.k][0],.7); else if(GS.done) Speech.say(itemText(),.7); else sayParts(); } else if(RC.cur) Speech.say(RC.cur,.7); } });
+ else if(a==='repeat'){ if(state==='mag'&&isF()&&GS.F){ Speech.say(GS.F.say,.7); } else if(state==='mag'){ if(GS.L.kind==='sent'&&!GS.done&&GS.pix) GS.pix.heard=true; if(GS.done||GS.pix) Speech.say(itemText(),.7); else sayParts(); } else if(RC.cur) Speech.say(RC.cur,.7); } });
 function syncSet(){ $$('.seg').forEach(sg=>{ const k=sg.dataset.key; sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v)===String(S[k]))); }); }
 $$('.seg').forEach(sg=>sg.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; let v=b.dataset.v; if(v==='true') v=true; else if(v==='false') v=false; S[sg.dataset.key]=v; store.set('settings',S); syncSet(); if(sg.dataset.key==='quality') applyQuality(); }));
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pauseGame(); });
@@ -1175,11 +1242,13 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
  if(state==='play'||state==='mag'){ if(I.stE) pauseGame(); if(state==='mag'&&GS.done&&I.aE&&!$('#nextBtn').hidden) nextMag(); }
  else if(I.pad&&state!=='loading'){ navCd-=dt; if((I.x||I.y)&&navCd<=0){ moveFocus(I.x,I.x?0:I.y); navCd=.22; } if(!I.x&&!I.y) navCd=0; if(I.aE){ const a=document.activeElement; if(a&&visibleButtons().includes(a)) a.click(); else { const f=visibleButtons()[0]; if(f) f.focus(); } } if(I.bE) back(); if(I.stE&&state==='pause') show(resumeTo); }
  update(dt,T,I); renderer.render(scene,camera); }
-async function boot(){ applyQuality(); syncSet(); Speech.init(); camera.position.set(1.2,2.6,-2.6); try{ await Promise.race([document.fonts.load('800 100px "Baloo Bhaijaan 2"','كَتَبَ'),new Promise(r=>setTimeout(r,3000))]); }catch(e){} refreshMenu(); show('menu'); requestAnimationFrame(frame); }
+(function(){ let x=0,y=0; canvas.addEventListener('pointerdown',e=>{ x=e.clientX; y=e.clientY; }); canvas.addEventListener('pointerup',e=>{ if(state==='play'&&Math.max(Math.abs(e.clientX-x),Math.abs(e.clientY-y))<=20) tapGate(e.clientX); }); })();
+async function boot(){ applyQuality(); syncSet(); Speech.init(); camera.position.set(1.2,2.6,-2.6); try{ await Promise.race([document.fonts.load('800 100px "Baloo Bhaijaan 2"','كَتَبَ٢١٠'),new Promise(r=>setTimeout(r,3000))]); }catch(e){} refreshMenu(); show('menu'); requestAnimationFrame(frame); }
 boot();
 })();
 </script>
 
 <script>(function(){ var p=document.querySelector('#menu > .panel'); if(!p) return; var c=document.createElement('p'); c.dir='rtl'; c.style.cssText='margin:6px 0 0;text-align:center;font-size:12px;line-height:1.6;opacity:.75'; c.textContent='© ٢٠٢٦ أحمد حازم عبد الله — جميع الحقوق محفوظة. لا يجوز نسخ أو استخدام أو إعادة نشر أي جزء من هذه الألعاب أو محتواها دون إذن مسبق من صاحبها.'; p.appendChild(c); })();</script>
+<!--TWO--><style>@font-face{font-family:'Baloo Bhaijaan 2';font-weight:500;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmgxX+UAAACsAAAAYGNtYXAADAaVAAABDAAAACxnbHlmCBoFHAAAATgAAABoaGVhZGEeQ2cAAAGgAAAANmhoZWEF9v9/AAAB2AAAACRobXR4A+gASwAAAfwAAAAIbG9jYQAAAGgAAAIEAAAADG1heHAABAAUAAACEAAAACBuYW1lBGoYYgAAAjAAAABocG9zdP+fADIAAAKYAAAAIAAEAfQB9AAFAAACigJYAAAASwKKAlgAAAFeADIBLAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAABOT05FAEAGYgZiBDj9iAAABDgCeAAAAEAAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEACAAAAAEAAQAAQAABmL//wAABmL///mfAAEAAAAAAAEASwAAAb0CgQARAAABAAEBAAEBAAEBAAEBAAEBAAEASwAAACgAEAAoAAAAAAAAABMA1wAoAAAAAAAA/9j+8P/GAAAAKP/YAAAAAAAAACgB5gATAAAAAAAAACgAEAAoAAAAAAAA/8YAAQAAAAEAAObVCjNfDzz1AAMD6AAAAAAAAAAAAAAAAAAAAAAASwAAAb0CgQAAAAgAAgABAAAAAAABAAAEOP2IAAAB9AAAAAABvQABAAAAAAAAAAAAAAAAAAAAAgH0AAAB9ABLAAAAAAAAAAAAAABoAAEAAAACABIAAQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAFAEIAAwABBAkAAQAGAAAAAwABBAkAAgAOAAYAAwABBAkAAwAGABQAAwABBAkABAAGABoAAwABBAkABgAGACAAVAB3AG8AUgBlAGcAdQBsAGEAcgBUAHcAbwBUAHcAbwBUAHcAbwADAAAAAAAA/5wAMgAAAAAAAAAAAAAAAAAAAAAAAAAA) format('truetype');unicode-range:U+0662}@font-face{font-family:'Baloo Bhaijaan 2';font-weight:700;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmj5X/kAAACsAAAAYGNtYXAADAaVAAABDAAAACxnbHlmCAcFJgAAATgAAABoaGVhZGEoQ3AAAAGgAAAANmhoZWEGD/+TAAAB2AAAACRobXR4BBAAPAAAAfwAAAAIbG9jYQAAAGgAAAIEAAAADG1heHAABAAUAAACEAAAACBuYW1lBGoYYgAAAjAAAABocG9zdP+fADIAAAKYAAAAIAAEAggCvAAFAAACigJYAAAASwKKAlgAAAFeADIBLAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAABOT05FAEAGYgZiBDj9iAAABDgCeAAAAEAAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEACAAAAAEAAQAAQAABmL//wAABmL///mfAAEAAAAAAAEAPAAAAdYCigARAAABAAEBAAEBAAEBAAEBAAEBAAEAPAAAADgAFgA4AAAAAAAAABsAwQA4AAAAAAAA/8j+7v+wAAAAOP/IAAAAAAAAADgBsQAbAAAAAAAAADgAFgA4AAAAAAAA/7AAAQAAAAEAAOTVCdtfDzz1AAMD6AAAAAAAAAAAAAAAAAAAAAAAPAAAAdYCigAAAAgAAgABAAAAAAABAAAEOP2IAAACCAAAAAAB1gABAAAAAAAAAAAAAAAAAAAAAgIIAAACCAA8AAAAAAAAAAAAAABoAAEAAAACABIAAQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAFAEIAAwABBAkAAQAGAAAAAwABBAkAAgAOAAYAAwABBAkAAwAGABQAAwABBAkABAAGABoAAwABBAkABgAGACAAVAB3AG8AUgBlAGcAdQBsAGEAcgBUAHcAbwBUAHcAbwBUAHcAbwADAAAAAAAA/5wAMgAAAAAAAAAAAAAAAAAAAAAAAAAA) format('truetype');unicode-range:U+0662}@font-face{font-family:'Baloo Bhaijaan 2';font-weight:800;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmldYAMAAACsAAAAYGNtYXAADAaVAAABDAAAACxnbHlmB/wFKwAAATgAAABoaGVhZGEtQ3YAAAGgAAAANmhoZWEGHv+dAAAB2AAAACRobXR4BCQAMgAAAfwAAAAIbG9jYQAAAGgAAAIEAAAADG1heHAABAAUAAACEAAAACBuYW1lBGoYYgAAAjAAAABocG9zdP+fADIAAAKYAAAAIAAEAhIDIAAFAAACigJYAAAASwKKAlgAAAFeADIBLAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAABOT05FAEAGYgZiBDj9iAAABDgCeAAAAEAAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEACAAAAAEAAQAAQAABmL//wAABmL///mfAAEAAAAAAAEAMgAAAeUCkAARAAABAAEBAAEBAAEBAAEBAAEBAAEAMgAAAEEAGQBBAAAAAAAAAB8AuABBAAAAAAAA/7/+6/+jAAAAQf+/AAAAAAAAAEEBlQAfAAAAAAAAAEEAGQBBAAAAAAAA/6MAAQAAAAEAAOPTCbFfDzz1AAMD6AAAAAAAAAAAAAAAAAAAAAAAMgAAAeUCkAAAAAgAAgABAAAAAAABAAAEOP2IAAACEgAAAAAB5QABAAAAAAAAAAAAAAAAAAAAAgISAAACEgAyAAAAAAAAAAAAAABoAAEAAAACABIAAQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAFAEIAAwABBAkAAQAGAAAAAwABBAkAAgAOAAYAAwABBAkAAwAGABQAAwABBAkABAAGABoAAwABBAkABgAGACAAVAB3AG8AUgBlAGcAdQBsAGEAcgBUAHcAbwBUAHcAbwBUAHcAbwADAAAAAAAA/5wAMgAAAAAAAAAAAAAAAAAAAAAAAAAA) format('truetype');unicode-range:U+0662}@font-face{font-family:'Lalezar';font-weight:400;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmc8X5gAAACsAAAAYGNtYXAADAaVAAABDAAAACxnbHlmB14E/gAAATgAAABoaGVhZGEAQygAAAGgAAAANmhoZWEFkf+XAAAB2AAAACRobXR4A8AALQAAAfwAAAAIbG9jYQAAAGgAAAIEAAAADG1heHAABAAUAAACEAAAACBuYW1lBGoYYgAAAjAAAABocG9zdP+fADIAAAKYAAAAIAAEAeABkAAFAAACigJYAAAASwKKAlgAAAFeADIBLAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAABOT05FAEAGYgZiA9P9tAAAA9MCTAAAAEAAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEACAAAAAEAAQAAQAABmL//wAABmL///mfAAEAAAAAAAEALQAAAb0CQgARAAABAAEBAAEBAAEBAAEBAAEBAAEALQAAAD8AGAA/AAAAAAAAAB4AnQA/AAAAAAAA/8H/Cf+mAAAAP//BAAAAAAAAAD8BTwAeAAAAAAAAAD8AGAA/AAAAAAAA/6YAAQAAAAEAAOuNC5NfDzz1AAMD6AAAAAAAAAAAAAAAAAAAAAAALQAAAb0CQgAAAAgAAgABAAAAAAABAAAD0/20AAAB4AAAAAABvQABAAAAAAAAAAAAAAAAAAAAAgHgAAAB4AAtAAAAAAAAAAAAAABoAAEAAAACABIAAQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAFAEIAAwABBAkAAQAGAAAAAwABBAkAAgAOAAYAAwABBAkAAwAGABQAAwABBAkABAAGABoAAwABBAkABgAGACAAVAB3AG8AUgBlAGcAdQBsAGEAcgBUAHcAbwBUAHcAbwBUAHcAbwADAAAAAAAA/5wAMgAAAAAAAAAAAAAAAAAAAAAAAAAA) format('truetype');unicode-range:U+0662}</style><script>try{['500 20px "Baloo Bhaijaan 2"','700 20px "Baloo Bhaijaan 2"','800 20px "Baloo Bhaijaan 2"','20px Lalezar'].forEach(function(f){document.fonts.load(f,String.fromCharCode(1634))})}catch(e){}</script><!--/TWO-->
 </body>
 </html>
