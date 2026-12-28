@@ -22,8 +22,22 @@
 /* Lighter pages (injected by build.ps1 in every game, and used by the hub).
    Every device: no frosted-glass blur behind the panels (the browser had to blur the moving picture again for every frame).
    «الوضع الخفيف» (localStorage huroof_lite): no soft shadows, no decoration that moves without end, no blur; the hints stay visible. */
+// is this a weak device (a classroom board, a cheap tablet)? Looked at once a month: a short sum, the memory, and the name of the graphics chip
+function huroofDevice(){
+ try{
+  var now=Date.now(), d=JSON.parse(localStorage.getItem('huroof_dev')||'null');
+  if(!d||now-d.t>2592e6){
+   var best=1e9; for(var r=0;r<4;r++){ var a=new Float32Array(1024), o={x:1,y:2,z:3}, t0=performance.now(); for(var i=0;i<60000;i++){ var j=i&1023; o.x=o.x*.999+a[j]*.5+1; o.y=Math.sqrt(o.x*o.x+o.z); o.z=(o.y+j)%7; a[j]=o.x+o.y*o.z; } best=Math.min(best,performance.now()-t0); }
+   var g='', n=navigator, m=n.deviceMemory||0, c=n.hardwareConcurrency||0, dr=/Android|Linux arm|aarch64/i.test(n.userAgent+' '+n.platform);
+   try{ var gl=document.createElement('canvas').getContext('webgl'); if(gl){ var x=gl.getExtension('WEBGL_debug_renderer_info'); g=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)); x=gl.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); } }catch(e){}
+   var weak=best>34||(m&&m<=2)||(dr&&((m&&m<=4)||(c&&c<=4)))||/SwiftShader|llvmpipe|Basic Render|Mali-(4|T|G3|G5)|PowerVR|Adreno[^0-9]*(3|4|5|60|61)\d|Intel\(R\) HD Graphics( [2-5]\d{3})?(?! ?\d)/i.test(g);
+   d={t:now,ms:Math.round(best*100)/100,gpu:g.slice(0,80),mem:m,cores:c,weak:!!weak}; localStorage.setItem('huroof_dev',JSON.stringify(d));
+  }
+  if(d.weak&&!(+localStorage.getItem('huroof_auto')>now)) localStorage.setItem('huroof_auto',String(now+12096e5));
+ }catch(e){} }
+huroofDevice();
 (function(){
- var lite=false; try{ lite=localStorage.getItem('huroof_lite')==='1'||+localStorage.getItem('huroof_auto')>Date.now(); }catch(e){}
+ var lite=false; try{ var L=localStorage.getItem('huroof_lite'); lite=L==='1'||(L!=='0'&&+localStorage.getItem('huroof_auto')>Date.now()); }catch(e){}
  window.HUROOF_LITE=lite;
  var D=document.documentElement, st=document.createElement('style');
  st.textContent='*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html body .panel{--glass:rgba(14,20,58,.93)}'
@@ -88,11 +102,19 @@
   var ctx = null, decoded = {}, playing = [], token = 0, busy = false;
   function ac(){ if(!ctx){ var C = W.AudioContext || W.webkitAudioContext; if(C) try{ ctx = new C(); }catch(e){} } if(ctx && ctx.state === 'suspended') try{ ctx.resume(); }catch(e){} return ctx; }
   ['pointerdown','touchstart','keydown','click'].forEach(function(e){ W.addEventListener(e, function(){ if(ctx || idx) ac(); }, {capture:true, passive:true}); });
+  // the sound of a sentence takes about 25 times its recorded size once it is unpacked: only the latest ones stay in memory (about 8 MB)
+  var kept = [], KEEP = 8e6;
+  function trim(){ var sum = 0; for(var i = kept.length - 1; i >= 0; i--){ sum += kept[i].n; if(sum > KEEP && i < kept.length - 1){ kept.splice(0, i + 1).forEach(function(x){ delete decoded[x.k]; }); return; } } }
+  function touch(k){ for(var i = 0; i < kept.length; i++) if(kept[i].k === k){ kept.push(kept.splice(i, 1)[0]); return; } }
+  W.addEventListener('pagehide', function(){ stopOwn(); decoded = {}; kept = []; buf = null; idx = null; try{ if(ctx) ctx.close(); }catch(e){} ctx = null; });
+  W.addEventListener('pageshow', function(e){ if(e.persisted) location.reload(); });
+  // unpack at the rate of the recording (22 kHz): less than half the memory of the device's own rate, the same sound
+  var DC = null; function dec(){ if(!DC){ try{ var O = W.OfflineAudioContext || W.webkitOfflineAudioContext; DC = new O(1, 1, 22050); }catch(e){ DC = ctx; } } return DC; }
   function clip(k){
-    if(decoded[k]) return decoded[k];
+    if(decoded[k]){ touch(k); return decoded[k]; }
     var e = idx && idx[k]; if(!e || !ac()) return null;
     var off = (new DataView(buf).getUint32(0, true)) + 4 + e[0];
-    decoded[k] = new Promise(function(ok){ try{ ctx.decodeAudioData(buf.slice(off, off + e[1]), ok, function(){ ok(null); }); }catch(x){ ok(null); } });
+    decoded[k] = new Promise(function(ok){ try{ dec().decodeAudioData(buf.slice(off, off + e[1]), function(b){ if(decoded[k]){ kept.push({k:k, n:b.length * b.numberOfChannels * 4}); trim(); } ok(b); }, function(){ delete decoded[k]; ok(null); }); }catch(x){ delete decoded[k]; ok(null); } });
     return decoded[k];
   }
   // what to play for a text: the whole sentence, else its words (.full = no word missing)

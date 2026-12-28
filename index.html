@@ -663,8 +663,8 @@ let gameUrl='', loadT=0, loadedAt=0, retried=false;
 function loadFrame(){ const f=$('#gameFrame'); clearTimeout(loadT); loadedAt=0; f.src=gameUrl; loadT=setTimeout(gameFailed,25000); }
 function gameFailed(){ if(!frameOpen) return; clearTimeout(loadT); if(!retried){ retried=true; loadFrame(); return; } showStuck('اللعبة لم تفتح','قد يكون الإنترنت ضعيفًا الآن. تقدّم الطالب محفوظ، ولن يضيع شيء.',false); }
 function showStuck(t,x,canStay){ $('#stuckTitle').textContent=t; $('#stuckText').textContent=x; $('#stuckStay').hidden=!canStay; $('#gameStuck').hidden=false; }
-function openGame(g,u){ const f=$('#gameFrame'); document.body.classList.toggle('extgame',EXTG.some(x=>x[0]===g)); try{ sessionStorage.setItem('hub_kid',player&&!player.guest&&player.name||''); }catch(e){} gameUrl=g+'.html?v='+encodeURIComponent(VERSION)+(u?'&u='+u:''); retried=false; try{ sessionStorage.removeItem('__guardCrash'); }catch(e){} loadFrame(); $('#gameWrap').hidden=false; frameOpen=true; document.body.classList.add('playing'); document.body.style.overflow='hidden'; setTimeout(()=>{ try{ f.focus(); }catch(e){} },300); }
-function closeGame(){ if(!frameOpen) return; frameOpen=false; penOff(); $('#evBox').hidden=true; clearTimeout(loadT); $('#gameStuck').hidden=true; const f=$('#gameFrame'); f.src='about:blank'; $('#gameWrap').hidden=true; document.body.classList.remove('playing'); document.body.style.overflow=''; syncNow(); if(player) showHubProgress(); }
+function openGame(g,u){ const f=$('#gameFrame'); document.body.classList.toggle('extgame',EXTG.some(x=>x[0]===g)); try{ sessionStorage.setItem('hub_kid',player&&!player.guest&&player.name||''); }catch(e){} gameUrl=g+'.html?v='+encodeURIComponent(VERSION)+(u?'&u='+u:''); retried=false; try{ sessionStorage.removeItem('__guardCrash'); }catch(e){} loadFrame(); $('#gameWrap').hidden=false; frameOpen=true; openMark(); document.body.classList.add('playing'); document.body.style.overflow='hidden'; setTimeout(()=>{ try{ f.focus(); }catch(e){} },300); }
+function closeGame(){ if(!frameOpen) return; frameOpen=false; openMark(); penOff(); $('#evBox').hidden=true; clearTimeout(loadT); $('#gameStuck').hidden=true; const f=$('#gameFrame'); f.src='about:blank'; $('#gameWrap').hidden=true; document.body.classList.remove('playing'); document.body.style.overflow=''; syncNow(); if(player) showHubProgress(); }
 $('#gameFrame').addEventListener('load',()=>{ if(frameOpen&&$('#gameFrame').src.indexOf(gameUrl)>=0){ clearTimeout(loadT); loadedAt=Date.now(); } });
 addEventListener('message',e=>{ if(e.source!==$('#gameFrame').contentWindow) return; if(e.data==='ayn-close') closeGame();
  else if(e.data&&e.data.t==='game-stuck') showStuck('الجهاز مشغول الآن','أغلق النوافذ الأخرى ثم أعد تشغيل اللعبة، أو فعّل «الوضع الخفيف» من صفحة الألعاب. تقدّم الطالب محفوظ.',false);
@@ -787,8 +787,26 @@ $('#evvSave').onclick=()=>{ if(!evOpen) return; const a=document.createElement('
 $('#evvDel').onclick=async()=>{ if(!evOpen) return; const {v,sid}=evOpen; $('#evView').hidden=true; if(!await ask('حذف هذا الشاهد؟','سيُحذف من سجل الطالب نهائيًا. لا يمكن التراجع.')) { $('#evView').hidden=false; return; }
  try{ await db.doc(`students/${sid}/evidenceImg/${v.id}`).delete(); await db.doc(`students/${sid}/evidence/${v.id}`).delete(); evOpen=null; loadEvidence(sid); }catch(err){ alert('تعذّر الحذف: '+errText(err)); } };
 // «الوضع الخفيف» for an old device: remembered on this device only, read by every 3D game when it opens
-(function(){ const b=$('#btnLite'); const on=()=>{ try{ return localStorage.getItem('huroof_lite')==='1'; }catch(e){ return false; } }; const show=()=>{ b.textContent=on()?'⚡ الوضع الخفيف: يعمل':'⚡ الوضع الخفيف: متوقف'; b.setAttribute('aria-pressed',String(on())); document.documentElement.classList.toggle('lite',on()); }; show();
- b.onclick=()=>{ try{ if(on()){ localStorage.removeItem('huroof_lite'); localStorage.removeItem('huroof_auto'); } else localStorage.setItem('huroof_lite','1'); }catch(e){} show(); }; })();
+// is this a weak device (a classroom board, a cheap tablet)? Looked at once a month: a short sum, the memory, and the name of the graphics chip
+function huroofDevice(){
+ try{
+  var now=Date.now(), d=JSON.parse(localStorage.getItem('huroof_dev')||'null');
+  if(!d||now-d.t>2592e6){
+   var best=1e9; for(var r=0;r<4;r++){ var a=new Float32Array(1024), o={x:1,y:2,z:3}, t0=performance.now(); for(var i=0;i<60000;i++){ var j=i&1023; o.x=o.x*.999+a[j]*.5+1; o.y=Math.sqrt(o.x*o.x+o.z); o.z=(o.y+j)%7; a[j]=o.x+o.y*o.z; } best=Math.min(best,performance.now()-t0); }
+   var g='', n=navigator, m=n.deviceMemory||0, c=n.hardwareConcurrency||0, dr=/Android|Linux arm|aarch64/i.test(n.userAgent+' '+n.platform);
+   try{ var gl=document.createElement('canvas').getContext('webgl'); if(gl){ var x=gl.getExtension('WEBGL_debug_renderer_info'); g=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)); x=gl.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); } }catch(e){}
+   var weak=best>34||(m&&m<=2)||(dr&&((m&&m<=4)||(c&&c<=4)))||/SwiftShader|llvmpipe|Basic Render|Mali-(4|T|G3|G5)|PowerVR|Adreno[^0-9]*(3|4|5|60|61)\d|Intel\(R\) HD Graphics( [2-5]\d{3})?(?! ?\d)/i.test(g);
+   d={t:now,ms:Math.round(best*100)/100,gpu:g.slice(0,80),mem:m,cores:c,weak:!!weak}; localStorage.setItem('huroof_dev',JSON.stringify(d));
+  }
+  if(d.weak&&!(+localStorage.getItem('huroof_auto')>now)) localStorage.setItem('huroof_auto',String(now+12096e5));
+ }catch(e){} }
+// the page was closed by the device while a game was open (no goodbye was said): start light from now on
+try{ const d=+localStorage.getItem('huroof_open'); localStorage.removeItem('huroof_open'); if(d&&Date.now()-d<36e5){ localStorage.setItem('huroof_auto',String(Date.now()+12096e5)); if(localStorage.getItem('huroof_lite')==='0') localStorage.removeItem('huroof_lite'); } }catch(e){}
+const openMark=()=>{ try{ if(frameOpen&&!document.hidden) localStorage.setItem('huroof_open',String(Date.now())); else localStorage.removeItem('huroof_open'); }catch(e){} };
+document.addEventListener('visibilitychange',openMark); addEventListener('pagehide',()=>{ try{ localStorage.removeItem('huroof_open'); }catch(e){} }); setInterval(()=>{ if(frameOpen) openMark(); },60000);
+huroofDevice();
+(function(){ const b=$('#btnLite'); const get=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, on=()=>{ const l=get('huroof_lite'); return l==='1'||(l!=='0'&&+get('huroof_auto')>Date.now()); }; const show=()=>{ b.textContent=on()?(get('huroof_lite')==='1'?'⚡ الوضع الخفيف: يعمل':'⚡ الوضع الخفيف: يعمل تلقائيًا'):'⚡ الوضع الخفيف: متوقف'; b.setAttribute('aria-pressed',String(on())); document.documentElement.classList.toggle('lite',on()); }; show();
+ b.onclick=()=>{ try{ localStorage.setItem('huroof_lite',on()?'0':'1'); }catch(e){} show(); }; })();
 addEventListener('pagehide',()=>{ syncNow(); });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) syncNow(); else checkUpdate(); });
 
