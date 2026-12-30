@@ -60,6 +60,49 @@ huroofDevice();
 })();
 </script>
 <script>
+/* Praise that changes every time (the teacher: «أحسنت» alone is not good praise).
+   Cheer.next(level): 0 = answered alone, 1 = a hint was lit, 2 = after a mistake. Returns {show, say, em}.
+   No phrase comes back before the others of its list were used. A child who tried again is praised for trying.
+   Every "say" is recorded in voice_cheer.bin (node _src/voice_cheer.js after a change here). */
+window.Cheer = (function(){
+  /*LISTS*/
+  var ANY = [['أحسنت','أَحْسَنْتَ','👏'],['ممتاز','ممتاز','🌟'],['رائع','رائع','🤩'],['عمل رائع','عَمَل رائع','🎉'],['ما شاء الله','ما شاءَ الله','✨'],
+    ['يا سلام','يا سَلام','😍'],['إجابة صحيحة','إجابة صحيحة','✅'],['تفكير سليم','تفكير سليم','🧠'],['تركيز ممتاز','تركيز ممتاز','🎯'],
+    ['بارك الله فيك','بارَكَ اللهُ فيك','💚'],['أداء جميل','أداء جميل','🌈'],['استمر هكذا','اِسْتَمِرَّ هكذا','🚀'],['أحسنت يا بطل','أَحْسَنْتَ يا بَطَل','🏆'],['أنا فخور بك','أنا فَخور بِك','🥇']];
+  var ALONE = [['عرفتها وحدك','عَرَفْتَها وَحْدَك','💪'],['أتقنتها','أَتْقَنْتَها','💯'],['من أول مرة','مِنْ أَوَّلِ مَرَّة','⚡']];
+  var TRIED = [['حاولت ونجحت','حاوَلْتَ ونَجَحْت','💪'],['لم تستسلم، رائع','لَمْ تَسْتَسْلِمْ، رائع','🦁'],['الآن عرفتها','الآنَ عَرَفْتَها','💡'],['محاولة ناجحة','مُحاوَلة ناجِحة','🌱'],
+    ['أعجبني إصرارك','أَعْجَبَني إِصْرارُك','🔥'],['صبرك جميل','صَبْرُكَ جميل','🌻'],['وصلت إليها','وَصَلْتَ إلَيْها','🏁']];
+  var ROW = {3:['ثلاث إجابات متتالية','ثلاث إجابات مُتَتالية','🔥'],5:['خمس إجابات متتالية','خمس إجابات مُتَتالية','🚀'],8:['لا يوقفك أحد','لا يوقِفُكَ أَحَد','🌠']};
+  var END = [['عمل عظيم','عَمَل عظيم','🏆'],['أكملت المهمة','أَكْمَلْتَ المُهِمّة','🎖️'],['جهد رائع اليوم','جُهْد رائع اليوم','🌟'],['أنت تتقدم كل يوم','أَنْتَ تَتَقَدَّمُ كُلَّ يوم','📈'],['تستحق التصفيق','تَسْتَحِقُّ التَّصْفيق','👏']];
+  /*/LISTS*/
+  var bags = {}, last = '', run = 0;
+  function draw(name, list){
+    var b = bags[name]; if(!b || !b.length){ b = bags[name] = list.slice(); for(var i = b.length - 1; i > 0; i--){ var j = Math.random() * (i + 1) | 0, x = b[i]; b[i] = b[j]; b[j] = x; } }
+    if(b.length > 1 && b[b.length - 1][0] === last) b.unshift(b.pop());
+    var p = b.pop(); last = p[0]; return {show:p[0], say:p[1], em:p[2]};
+  }
+  function next(level){
+    level = level === true ? 2 : +level || 0;
+    if(level > 1){ run = 0; return draw('tried', TRIED); }
+    run++; if(ROW[run]){ var r = ROW[run]; last = r[0]; return {show:r[0], say:r[1], em:r[2]}; }
+    return level ? draw('any', ANY) : draw('alone', ANY.concat(ALONE));
+  }
+  // «أحسنت! القطار جاهز» -> the same sentence with a new praise: {show, say}
+  function swap(text, level){ var c = next(level), rest = String(text || '').replace(/^\s*(أحسنت|ممتاز)\s*!?\s*/, ''); return {show:c.show + '! ' + c.em + ' ' + rest, say:c.say + '! ' + rest, em:c.em}; }
+  // a small shower of pictures, another kind each time (none in the calm mode)
+  var SETS = ['⭐✨🌟','🎈🎉🎊','👏👏💚','💪🔥🏆','🌸🌼🌈','🚀⭐🌙'], si = Math.random() * 6 | 0, css = 0;
+  function party(quiet){
+    if(quiet || !document.body || document.body.classList.contains('nomo')) return;
+    try{ if(matchMedia('(prefers-reduced-motion:reduce)').matches) return; }catch(e){}
+    if(!css){ css = 1; var s = document.createElement('style'); s.textContent = '.chr{position:fixed;z-index:24;pointer-events:none;left:50%;top:42%;font-size:clamp(28px,5vw,54px);line-height:1;animation:chr 1.3s ease-out forwards}@keyframes chr{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}20%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1) rotate(var(--r));opacity:0}}'; document.head.appendChild(s); }
+    var set = Array.from(SETS[si++ % SETS.length]);
+    for(var i = 0; i < 8; i++){ var e = document.createElement('i'), a = i / 8 * 6.283 + Math.random() * .5; e.className = 'chr'; e.setAttribute('aria-hidden','true'); e.textContent = set[i % set.length]; e.style.fontStyle = 'normal';
+      e.style.setProperty('--x', Math.cos(a) * 36 + 'vw'); e.style.setProperty('--y', Math.sin(a) * 34 + 'vh'); e.style.setProperty('--r', (Math.random() * 80 - 40 | 0) + 'deg'); document.body.appendChild(e); (function(n){ setTimeout(function(){ n.remove(); }, 1400); })(e); }
+  }
+  return {next:next, swap:swap, party:party, end:function(){ run = 0; return draw('end', END); }, all:function(){ return [].concat(ANY, ALONE, TRIED, ROW[3] && [ROW[3], ROW[5], ROW[8]], END); }};
+})();
+</script>
+<script>
 /* The games' voice.
    Every game asks the device to read its words (speechSynthesis). Many classroom screens have no Arabic voice, so the
    games were silent there. Now every word and sentence of the game is recorded (a Saudi man's voice) and packed in
@@ -93,11 +136,13 @@ huroofDevice();
 
   // ---- the pack of this game ----
   var id = (location.pathname.split('/').pop() || '').replace(/\.html?$/i, '');
-  var idx = null, buf = null, ready = null;
+  var idx = null, cidx = {}, ready = null;
   if(id && !/^(index|_t)/.test(id) && W.fetch){
-    ready = fetch('voice_' + encodeURIComponent(id) + '.bin?v=' + PV).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
-      .then(function(b){ var n = new DataView(b).getUint32(0, true); idx = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); buf = b; return true; })
-      .catch(function(){ return false; });
+    // the game's own pack, the shared praise phrases (small), and for some games the ends of their praise sentences
+    var load = function(name, ver, cheer){ return fetch('voice_' + encodeURIComponent(name) + '.bin?v=' + ver).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(function(b){ var n = new DataView(b).getUint32(0, true), ix = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); idx = idx || {}; for(var k in ix){ if(!idx[k] || cheer) idx[k] = [ix[k][0] + n + 4, ix[k][1], b]; if(cheer) cidx[k] = 1; } return true; })
+      .catch(function(){ return false; }); };
+    ready = Promise.all([load(id, PV), W.Cheer ? load('cheer', 'cb037856ea', true) : 0, ' arb14 arb15 arb5 arb6 arb9 ayn math19 math25 math27 math28 math3 math31 math32 math33 math34 math35 math36 math37 math38 math39 math40 math41 math42 math43 math44 math6 qissa '.indexOf(' ' + id + ' ') >= 0 ? load('x_' + id, 'cb037856ea') : 0]).then(function(){ return !!idx; });
   }
   var ctx = null, decoded = {}, playing = [], token = 0, busy = false;
   function ac(){ if(!ctx){ var C = W.AudioContext || W.webkitAudioContext; if(C) try{ ctx = new C(); }catch(e){} } if(ctx && ctx.state === 'suspended') try{ ctx.resume(); }catch(e){} return ctx; }
@@ -106,23 +151,28 @@ huroofDevice();
   var kept = [], KEEP = 8e6;
   function trim(){ var sum = 0; for(var i = kept.length - 1; i >= 0; i--){ sum += kept[i].n; if(sum > KEEP && i < kept.length - 1){ kept.splice(0, i + 1).forEach(function(x){ delete decoded[x.k]; }); return; } } }
   function touch(k){ for(var i = 0; i < kept.length; i++) if(kept[i].k === k){ kept.push(kept.splice(i, 1)[0]); return; } }
-  W.addEventListener('pagehide', function(){ stopOwn(); decoded = {}; kept = []; buf = null; idx = null; try{ if(ctx) ctx.close(); }catch(e){} ctx = null; });
+  W.addEventListener('pagehide', function(){ stopOwn(); decoded = {}; kept = []; idx = null; try{ if(ctx) ctx.close(); }catch(e){} ctx = null; });
   W.addEventListener('pageshow', function(e){ if(e.persisted) location.reload(); });
   // unpack at the rate of the recording (22 kHz): less than half the memory of the device's own rate, the same sound
   var DC = null; function dec(){ if(!DC){ try{ var O = W.OfflineAudioContext || W.webkitOfflineAudioContext; DC = new O(1, 1, 22050); }catch(e){ DC = ctx; } } return DC; }
   function clip(k){
     if(decoded[k]){ touch(k); return decoded[k]; }
     var e = idx && idx[k]; if(!e || !ac()) return null;
-    var off = (new DataView(buf).getUint32(0, true)) + 4 + e[0];
+    var off = e[0], buf = e[2];
     decoded[k] = new Promise(function(ok){ try{ dec().decodeAudioData(buf.slice(off, off + e[1]), function(b){ if(decoded[k]){ kept.push({k:k, n:b.length * b.numberOfChannels * 4}); trim(); } ok(b); }, function(){ delete decoded[k]; ok(null); }); }catch(x){ delete decoded[k]; ok(null); } });
     return decoded[k];
   }
   // what to play for a text: the whole sentence, else its words (.full = no word missing)
   function plan(t){
     var k = norm(t); if(!k || !idx) return null;
+    var ws = k.split(' '), out = [], i, j; out.full = true;
+    // a praise phrase, then the rest of the sentence
+    for(j = Math.min(ws.length - 1, 6); j > 0; j--) if(cidx[ws.slice(0, j).join(' ')]){ var rest = plan(ws.slice(j).join(' ')); if(rest && rest.full){ rest.unshift(ws.slice(0, j).join(' ')); return rest; } }
     if(idx[k]){ var one = [k]; one.full = true; return one; }
-    var ws = k.split(' '), out = []; out.full = true;
-    for(var i = 0; i < ws.length; i++){
+    for(i = 0; i < ws.length; i++){
+      // the longest recorded piece that starts here, so the voice stays natural
+      for(j = Math.min(ws.length, i + 9); j > i + 1; j--) if(idx[ws.slice(i, j).join(' ')]) break;
+      if(j > i + 1){ out.push(ws.slice(i, j).join(' ')); i = j - 1; continue; }
       if(idx[ws[i]]) out.push(ws[i]);
       else if(ws[i].length > 1 && ws[i][0] === 'و' && idx[ws[i].slice(1)]){ if(idx['و']) out.push('و'); out.push(ws[i].slice(1)); }
       else out.full = false;
@@ -139,7 +189,7 @@ huroofDevice();
     Promise.all(keys.map(clip)).then(function(bs){
       if(my !== token) return;
       var t = c.currentTime + 0.03, any = false;
-      bs.forEach(function(b){ if(!b) return; var s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(t); playing.push(s); t += b.duration + (keys.length > 1 ? 0.06 : 0); any = true; });
+      bs.forEach(function(b, bi){ if(!b) return; if(bi && (cidx[keys[bi]] || cidx[keys[bi - 1]])) t += .1; var s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(t); playing.push(s); t += b.duration + (keys.length > 1 ? 0.06 : 0); any = true; });
       fire(u, 'start');
       setTimeout(function(){ if(my !== token) return; busy = false; playing = []; fire(u, 'end'); }, Math.max(0, (t - c.currentTime) * 1000));
       if(!any){ busy = false; }
@@ -823,8 +873,8 @@ function renderStep(){ const st=LS.steps[LS.i]; LS.miss=false; LS.busy=false; LS
 function choiceEls(){ return [...$('#lScene').querySelectorAll('button[data-a]'),...$('#lAns').querySelectorAll('button[data-a]')]; }
 function markHint(st){ choiceEls().forEach(b=>{ if(st.ans.map(String).includes(b.dataset.a)) b.classList.add('hint'); }); }
 function answer(btn){ const st=LS.steps[LS.i]; if(LS.busy) return; const a=btn.dataset.a, fb=$('#lFb');
- if(st.type==='order'){ const need=LS.orderK; if(+a===need){ Snd.play('ok'); const slot=$(`#lScene [data-slot="${need}"]`); slot.textContent=st.word[need]; slot.classList.remove('empty'); slot.classList.add('ok'); btn.classList.add('used'); const p=posOf(need,3); Speech.say(st.word[need]+' '+POS[p].full); LS.orderK++; $$('#lScene .hint').forEach(e=>e.classList.remove('hint')); if(LS.orderK===st.word.length){ LS.busy=true; fb.textContent=`أحسنت! القطار جاهز: ${st.word}`; fb.className='feedback ok'; if(!LS.miss) LS.first++; setTimeout(()=>Speech.say('أحسنت! '+st.word),700); setTimeout(nextStep,2000); } } else { LS.miss=true; Snd.play('no'); btn.classList.remove('no'); void btn.offsetWidth; btn.classList.add('no'); fb.textContent=`نبدأ من رأس القطار في اليمين 🚂 ابحث عن: ${st.word[need]}`; fb.className='feedback no'; $$('#lScene .tile').forEach(t=>{ if(+t.dataset.a===need) t.classList.add('hint'); }); } return; }
- if(st.ans.map(String).includes(a)){ LS.busy=true; if(!LS.miss) LS.first++; Snd.play('ok'); btn.classList.add('ok'); fb.textContent=st.okText||'أحسنت!'; fb.className='feedback ok'; Speech.say(st.okText||'أحسنت'); setTimeout(nextStep,1900); }
+ if(st.type==='order'){ const need=LS.orderK; if(+a===need){ Snd.play('ok'); const slot=$(`#lScene [data-slot="${need}"]`); slot.textContent=st.word[need]; slot.classList.remove('empty'); slot.classList.add('ok'); btn.classList.add('used'); const p=posOf(need,3); Speech.say(st.word[need]+' '+POS[p].full); LS.orderK++; $$('#lScene .hint').forEach(e=>e.classList.remove('hint')); if(LS.orderK===st.word.length){ LS.busy=true; const c=Cheer.next(LS.miss?2:1); fb.textContent=`${c.show}! ${c.em} القطار جاهز: ${st.word}`; fb.className='feedback ok'; if(!LS.miss) LS.first++; setTimeout(()=>Speech.say(c.say+'! '+st.word),700); setTimeout(nextStep,2700); } } else { LS.miss=true; Snd.play('no'); btn.classList.remove('no'); void btn.offsetWidth; btn.classList.add('no'); fb.textContent=`نبدأ من رأس القطار في اليمين 🚂 ابحث عن: ${st.word[need]}`; fb.className='feedback no'; $$('#lScene .tile').forEach(t=>{ if(+t.dataset.a===need) t.classList.add('hint'); }); } return; }
+ if(st.ans.map(String).includes(a)){ LS.busy=true; if(!LS.miss) LS.first++; Snd.play('ok'); btn.classList.add('ok'); const c=Cheer.swap(st.okText,LS.miss?2:1); fb.textContent=c.show; fb.className='feedback ok'; Speech.say(c.say); setTimeout(nextStep,2500); }
  else { LS.miss=true; Snd.play('no'); btn.classList.remove('no'); void btn.offsetWidth; btn.classList.add('no'); fb.textContent='قريب! انظر إلى الذي يضيء وحاول مرة أخرى 🙂'; fb.className='feedback no'; Speech.say('حاول مرة أخرى'); markHint(st); } }
 function nextStep(){ LS.i++; if(LS.i>=LS.steps.length) return finishStage(); renderStep(); }
 function finishStage(){ const r=LS.asked?LS.first/LS.asked:1, st=r>=.85?3:r>=.6?2:1; PR.lesson[LS.st]=Math.max(PR.lesson[LS.st]||0,st); saveP(); Snd.play('win');
@@ -848,7 +898,7 @@ function renderBuild(){ const it=BG.q[0], [w,pic,p]=it.w, i=posIdx(w,BG.L,p); BG
  if(S.diff==='easy') setTimeout(()=>$(`#bTiles [data-form="${p}"]`)?.classList.add('hint'),900);
  Speech.say($('#bCap').textContent); setTimeout(()=>{ try{$('#bTiles button').focus({preventScroll:true});}catch(e){} },50); }
 function buildAnswer(btn){ if(BG.busy) return; const it=BG.q[0], [w,pic,p]=it.w, i=posIdx(w,BG.L,p), k=btn.dataset.form, fb=$('#bFb');
- if(k===p){ BG.busy=true; if(!BG.miss) BG.first++; Snd.play('ok'); btn.classList.add('ok'); $('#bWord').innerHTML=wordHTML(w,i,'hi'); fb.textContent=`أحسنت! ${LN[BG.L]} ${POS[p].full}: ${w}`; fb.className='feedback ok'; Speech.say(w+'. '+fb.textContent); BG.q.shift(); BG.n++; setTimeout(()=>{ if(BG.n>=BG.total||!BG.q.length) finishBuild(); else renderBuild(); },2100); }
+ if(k===p){ BG.busy=true; if(!BG.miss) BG.first++; Snd.play('ok'); btn.classList.add('ok'); $('#bWord').innerHTML=wordHTML(w,i,'hi'); const c=Cheer.swap(`${LN[BG.L]} ${POS[p].full}: ${w}`,BG.miss?2:1); fb.textContent=c.show; fb.className='feedback ok'; Speech.say(c.say); BG.q.shift(); BG.n++; setTimeout(()=>{ if(BG.n>=BG.total||!BG.q.length) finishBuild(); else renderBuild(); },2100); }
  else { BG.miss=true; Snd.play('no'); btn.classList.remove('no'); void btn.offsetWidth; btn.classList.add('no'); fb.textContent=`انظر أين مكان الحرف: هل هو في أول الكلمة أم وسطها أم آخرها؟`; fb.className='feedback no'; Speech.say('حاول مرة أخرى'); $(`#bTiles [data-form="${p}"]`).classList.add('hint'); if(!it.req){ it.req=1; BG.q.push({w:it.w,miss:1,req:1}); } } }
 function finishBuild(){ const r=BG.first/BG.total, st=r>=.85?3:r>=.6?2:1; PR.build[BG.L]=Math.max(PR.build[BG.L]||0,st); saveP(); Snd.play('win'); const ni=LETTERS[(LETTERS.indexOf(BG.L)+1)%28]; endScreen('كلمات كاملة! 🧩',st,`ركّبت ${AR(BG.total)} كلمات بحرف ${BG.L}.`,[[`build:${ni}`,`الحرف التالي: ${ni}`,'primary'],[`build:${BG.L}`,'العب مرة أخرى'],['menu','القائمة']]); }
 
@@ -1006,7 +1056,7 @@ function nextRound(){ const it=RS.q[0]; const [w,pic,p]=it.w, i=posIdx(w,curL,p)
 function setLane(k){ RS.lane=clamp(k,0,2); $$('#lanes .lane').forEach((b,i)=>b.classList.toggle('cur',i===RS.lane)); }
 function rpop(html,ms){ const p=$('#rPop'); p.innerHTML=html; p.hidden=false; p.style.animation='none'; void p.offsetWidth; p.style.animation=''; clearTimeout(rpop.t); rpop.t=setTimeout(()=>p.hidden=true,ms||2000); }
 function judge(){ const it=RS.q[0], [w,pic,p]=it.w, i=posIdx(w,curL,p), lp=PK[RS.lane];
- if(lp===p){ if(!it.retry) RS.first++; Snd.play('ok'); burst(LANEX[RS.lane],R.hy+2,1); rumble(200,.3,.7); $('#qWord').innerHTML=wordHTML(w,i,'hi'); rpop(`✔ أحسنت! ${LN[curL]} ${POS[p].full}`,2000); Speech.say(`أحسنت! ${LN[curL]} ${POS[p].full}. ${w}`); RS.q.shift(); RS.round++; }
+ if(lp===p){ if(!it.retry) RS.first++; Snd.play('ok'); burst(LANEX[RS.lane],R.hy+2,1); rumble(200,.3,.7); $('#qWord').innerHTML=wordHTML(w,i,'hi'); const c=Cheer.swap(`${LN[curL]} ${POS[p].full}`,it.retry?2:1); rpop('✔ '+c.show,2300); Speech.say(c.say+'. '+w); RS.q.shift(); RS.round++; }
  else { Snd.play('no'); rumble(100,.1,.1); $('#qWord').innerHTML=wordHTML(w,i,'hi'); rpop(`🙂 انظر: ${LN[curL]} ${POS[p].full}<br><span style="font-size:18px">بوابتها: ${POS[p].ic} ${POS[p].n}</span>`,2600); Speech.say(`${LN[curL]} ${POS[p].full}. نجرب مرة أخرى`); const again=RS.q.shift(); again.retry=1; RS.q.splice(Math.min(2,RS.q.length),0,again); }
  RS.phase='fb'; RS.t=0; }
 function finishRace(){ RS.on=false; const r=RS.first/RS.total, st=r>=.85?3:r>=.6?2:1; PR.race[curL]=Math.max(PR.race[curL]||0,st); saveP(); Snd.play('win'); const ni=LETTERS[(LETTERS.indexOf(curL)+1)%28]; endScreen('وصلت خط النهاية! 🏁',st,`عرفت أين يسكن حرف ${curL} في ${AR(RS.total)} كلمات.`,[[`race:${ni}`,`الحرف التالي: ${ni}`,'primary'],[`race:${curL}`,'سباق مرة أخرى'],[`build:${curL}`,'ركّب الكلمة'],['menu','القائمة']]); }

@@ -60,6 +60,49 @@ huroofDevice();
 })();
 </script>
 <script>
+/* Praise that changes every time (the teacher: «أحسنت» alone is not good praise).
+   Cheer.next(level): 0 = answered alone, 1 = a hint was lit, 2 = after a mistake. Returns {show, say, em}.
+   No phrase comes back before the others of its list were used. A child who tried again is praised for trying.
+   Every "say" is recorded in voice_cheer.bin (node _src/voice_cheer.js after a change here). */
+window.Cheer = (function(){
+  /*LISTS*/
+  var ANY = [['أحسنت','أَحْسَنْتَ','👏'],['ممتاز','ممتاز','🌟'],['رائع','رائع','🤩'],['عمل رائع','عَمَل رائع','🎉'],['ما شاء الله','ما شاءَ الله','✨'],
+    ['يا سلام','يا سَلام','😍'],['إجابة صحيحة','إجابة صحيحة','✅'],['تفكير سليم','تفكير سليم','🧠'],['تركيز ممتاز','تركيز ممتاز','🎯'],
+    ['بارك الله فيك','بارَكَ اللهُ فيك','💚'],['أداء جميل','أداء جميل','🌈'],['استمر هكذا','اِسْتَمِرَّ هكذا','🚀'],['أحسنت يا بطل','أَحْسَنْتَ يا بَطَل','🏆'],['أنا فخور بك','أنا فَخور بِك','🥇']];
+  var ALONE = [['عرفتها وحدك','عَرَفْتَها وَحْدَك','💪'],['أتقنتها','أَتْقَنْتَها','💯'],['من أول مرة','مِنْ أَوَّلِ مَرَّة','⚡']];
+  var TRIED = [['حاولت ونجحت','حاوَلْتَ ونَجَحْت','💪'],['لم تستسلم، رائع','لَمْ تَسْتَسْلِمْ، رائع','🦁'],['الآن عرفتها','الآنَ عَرَفْتَها','💡'],['محاولة ناجحة','مُحاوَلة ناجِحة','🌱'],
+    ['أعجبني إصرارك','أَعْجَبَني إِصْرارُك','🔥'],['صبرك جميل','صَبْرُكَ جميل','🌻'],['وصلت إليها','وَصَلْتَ إلَيْها','🏁']];
+  var ROW = {3:['ثلاث إجابات متتالية','ثلاث إجابات مُتَتالية','🔥'],5:['خمس إجابات متتالية','خمس إجابات مُتَتالية','🚀'],8:['لا يوقفك أحد','لا يوقِفُكَ أَحَد','🌠']};
+  var END = [['عمل عظيم','عَمَل عظيم','🏆'],['أكملت المهمة','أَكْمَلْتَ المُهِمّة','🎖️'],['جهد رائع اليوم','جُهْد رائع اليوم','🌟'],['أنت تتقدم كل يوم','أَنْتَ تَتَقَدَّمُ كُلَّ يوم','📈'],['تستحق التصفيق','تَسْتَحِقُّ التَّصْفيق','👏']];
+  /*/LISTS*/
+  var bags = {}, last = '', run = 0;
+  function draw(name, list){
+    var b = bags[name]; if(!b || !b.length){ b = bags[name] = list.slice(); for(var i = b.length - 1; i > 0; i--){ var j = Math.random() * (i + 1) | 0, x = b[i]; b[i] = b[j]; b[j] = x; } }
+    if(b.length > 1 && b[b.length - 1][0] === last) b.unshift(b.pop());
+    var p = b.pop(); last = p[0]; return {show:p[0], say:p[1], em:p[2]};
+  }
+  function next(level){
+    level = level === true ? 2 : +level || 0;
+    if(level > 1){ run = 0; return draw('tried', TRIED); }
+    run++; if(ROW[run]){ var r = ROW[run]; last = r[0]; return {show:r[0], say:r[1], em:r[2]}; }
+    return level ? draw('any', ANY) : draw('alone', ANY.concat(ALONE));
+  }
+  // «أحسنت! القطار جاهز» -> the same sentence with a new praise: {show, say}
+  function swap(text, level){ var c = next(level), rest = String(text || '').replace(/^\s*(أحسنت|ممتاز)\s*!?\s*/, ''); return {show:c.show + '! ' + c.em + ' ' + rest, say:c.say + '! ' + rest, em:c.em}; }
+  // a small shower of pictures, another kind each time (none in the calm mode)
+  var SETS = ['⭐✨🌟','🎈🎉🎊','👏👏💚','💪🔥🏆','🌸🌼🌈','🚀⭐🌙'], si = Math.random() * 6 | 0, css = 0;
+  function party(quiet){
+    if(quiet || !document.body || document.body.classList.contains('nomo')) return;
+    try{ if(matchMedia('(prefers-reduced-motion:reduce)').matches) return; }catch(e){}
+    if(!css){ css = 1; var s = document.createElement('style'); s.textContent = '.chr{position:fixed;z-index:24;pointer-events:none;left:50%;top:42%;font-size:clamp(28px,5vw,54px);line-height:1;animation:chr 1.3s ease-out forwards}@keyframes chr{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}20%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1) rotate(var(--r));opacity:0}}'; document.head.appendChild(s); }
+    var set = Array.from(SETS[si++ % SETS.length]);
+    for(var i = 0; i < 8; i++){ var e = document.createElement('i'), a = i / 8 * 6.283 + Math.random() * .5; e.className = 'chr'; e.setAttribute('aria-hidden','true'); e.textContent = set[i % set.length]; e.style.fontStyle = 'normal';
+      e.style.setProperty('--x', Math.cos(a) * 36 + 'vw'); e.style.setProperty('--y', Math.sin(a) * 34 + 'vh'); e.style.setProperty('--r', (Math.random() * 80 - 40 | 0) + 'deg'); document.body.appendChild(e); (function(n){ setTimeout(function(){ n.remove(); }, 1400); })(e); }
+  }
+  return {next:next, swap:swap, party:party, end:function(){ run = 0; return draw('end', END); }, all:function(){ return [].concat(ANY, ALONE, TRIED, ROW[3] && [ROW[3], ROW[5], ROW[8]], END); }};
+})();
+</script>
+<script>
 /* The games' voice.
    Every game asks the device to read its words (speechSynthesis). Many classroom screens have no Arabic voice, so the
    games were silent there. Now every word and sentence of the game is recorded (a Saudi man's voice) and packed in
@@ -93,11 +136,13 @@ huroofDevice();
 
   // ---- the pack of this game ----
   var id = (location.pathname.split('/').pop() || '').replace(/\.html?$/i, '');
-  var idx = null, buf = null, ready = null;
+  var idx = null, cidx = {}, ready = null;
   if(id && !/^(index|_t)/.test(id) && W.fetch){
-    ready = fetch('voice_' + encodeURIComponent(id) + '.bin?v=' + PV).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
-      .then(function(b){ var n = new DataView(b).getUint32(0, true); idx = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); buf = b; return true; })
-      .catch(function(){ return false; });
+    // the game's own pack, the shared praise phrases (small), and for some games the ends of their praise sentences
+    var load = function(name, ver, cheer){ return fetch('voice_' + encodeURIComponent(name) + '.bin?v=' + ver).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(function(b){ var n = new DataView(b).getUint32(0, true), ix = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); idx = idx || {}; for(var k in ix){ if(!idx[k] || cheer) idx[k] = [ix[k][0] + n + 4, ix[k][1], b]; if(cheer) cidx[k] = 1; } return true; })
+      .catch(function(){ return false; }); };
+    ready = Promise.all([load(id, PV), W.Cheer ? load('cheer', 'cb037856ea', true) : 0, ' arb14 arb15 arb5 arb6 arb9 ayn math19 math25 math27 math28 math3 math31 math32 math33 math34 math35 math36 math37 math38 math39 math40 math41 math42 math43 math44 math6 qissa '.indexOf(' ' + id + ' ') >= 0 ? load('x_' + id, 'cb037856ea') : 0]).then(function(){ return !!idx; });
   }
   var ctx = null, decoded = {}, playing = [], token = 0, busy = false;
   function ac(){ if(!ctx){ var C = W.AudioContext || W.webkitAudioContext; if(C) try{ ctx = new C(); }catch(e){} } if(ctx && ctx.state === 'suspended') try{ ctx.resume(); }catch(e){} return ctx; }
@@ -106,23 +151,28 @@ huroofDevice();
   var kept = [], KEEP = 8e6;
   function trim(){ var sum = 0; for(var i = kept.length - 1; i >= 0; i--){ sum += kept[i].n; if(sum > KEEP && i < kept.length - 1){ kept.splice(0, i + 1).forEach(function(x){ delete decoded[x.k]; }); return; } } }
   function touch(k){ for(var i = 0; i < kept.length; i++) if(kept[i].k === k){ kept.push(kept.splice(i, 1)[0]); return; } }
-  W.addEventListener('pagehide', function(){ stopOwn(); decoded = {}; kept = []; buf = null; idx = null; try{ if(ctx) ctx.close(); }catch(e){} ctx = null; });
+  W.addEventListener('pagehide', function(){ stopOwn(); decoded = {}; kept = []; idx = null; try{ if(ctx) ctx.close(); }catch(e){} ctx = null; });
   W.addEventListener('pageshow', function(e){ if(e.persisted) location.reload(); });
   // unpack at the rate of the recording (22 kHz): less than half the memory of the device's own rate, the same sound
   var DC = null; function dec(){ if(!DC){ try{ var O = W.OfflineAudioContext || W.webkitOfflineAudioContext; DC = new O(1, 1, 22050); }catch(e){ DC = ctx; } } return DC; }
   function clip(k){
     if(decoded[k]){ touch(k); return decoded[k]; }
     var e = idx && idx[k]; if(!e || !ac()) return null;
-    var off = (new DataView(buf).getUint32(0, true)) + 4 + e[0];
+    var off = e[0], buf = e[2];
     decoded[k] = new Promise(function(ok){ try{ dec().decodeAudioData(buf.slice(off, off + e[1]), function(b){ if(decoded[k]){ kept.push({k:k, n:b.length * b.numberOfChannels * 4}); trim(); } ok(b); }, function(){ delete decoded[k]; ok(null); }); }catch(x){ delete decoded[k]; ok(null); } });
     return decoded[k];
   }
   // what to play for a text: the whole sentence, else its words (.full = no word missing)
   function plan(t){
     var k = norm(t); if(!k || !idx) return null;
+    var ws = k.split(' '), out = [], i, j; out.full = true;
+    // a praise phrase, then the rest of the sentence
+    for(j = Math.min(ws.length - 1, 6); j > 0; j--) if(cidx[ws.slice(0, j).join(' ')]){ var rest = plan(ws.slice(j).join(' ')); if(rest && rest.full){ rest.unshift(ws.slice(0, j).join(' ')); return rest; } }
     if(idx[k]){ var one = [k]; one.full = true; return one; }
-    var ws = k.split(' '), out = []; out.full = true;
-    for(var i = 0; i < ws.length; i++){
+    for(i = 0; i < ws.length; i++){
+      // the longest recorded piece that starts here, so the voice stays natural
+      for(j = Math.min(ws.length, i + 9); j > i + 1; j--) if(idx[ws.slice(i, j).join(' ')]) break;
+      if(j > i + 1){ out.push(ws.slice(i, j).join(' ')); i = j - 1; continue; }
       if(idx[ws[i]]) out.push(ws[i]);
       else if(ws[i].length > 1 && ws[i][0] === 'و' && idx[ws[i].slice(1)]){ if(idx['و']) out.push('و'); out.push(ws[i].slice(1)); }
       else out.full = false;
@@ -139,7 +189,7 @@ huroofDevice();
     Promise.all(keys.map(clip)).then(function(bs){
       if(my !== token) return;
       var t = c.currentTime + 0.03, any = false;
-      bs.forEach(function(b){ if(!b) return; var s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(t); playing.push(s); t += b.duration + (keys.length > 1 ? 0.06 : 0); any = true; });
+      bs.forEach(function(b, bi){ if(!b) return; if(bi && (cidx[keys[bi]] || cidx[keys[bi - 1]])) t += .1; var s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(t); playing.push(s); t += b.duration + (keys.length > 1 ? 0.06 : 0); any = true; });
       fire(u, 'start');
       setTimeout(function(){ if(my !== token) return; busy = false; playing = []; fire(u, 'end'); }, Math.max(0, (t - c.currentTime) * 1000));
       if(!any){ busy = false; }
@@ -317,6 +367,8 @@ kbd{display:inline-block;font-family:var(--body);font-weight:700;padding:1px 8px
 /* touch */
 #touch{position:fixed;inset:auto 0 0 0;height:0;z-index:6}
 #stick{position:fixed;left:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);touch-action:none}
+#finger{position:fixed;left:0;top:0;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:4px solid rgba(255,214,102,.95);background:rgba(255,214,102,.22);pointer-events:none;z-index:4}
+body.playing{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .face{position:fixed;right:22px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:190px;height:190px}
 .face button{position:absolute;width:66px;height:66px;border-radius:50%;background:rgba(10,16,48,.7);border:2px solid rgba(255,255,255,.3);display:grid;place-items:center;touch-action:none;cursor:pointer}
@@ -332,6 +384,7 @@ kbd{display:inline-block;font-family:var(--body);font-weight:700;padding:1px 8px
   .tcount{font-size:22px}.dots{display:none}
   .pop .pw{font-size:34px}.pop .pe{font-size:44px}
   #stick{width:124px;height:124px}
+  .hint{bottom:calc(212px + env(safe-area-inset-bottom,0px));width:max-content;font-size:15px}
   .face{transform:scale(.85);transform-origin:bottom right}
 }
 #aynWrap{position:fixed;inset:0;z-index:50;background:var(--night)}
@@ -401,7 +454,7 @@ kbd{display:inline-block;font-family:var(--body);font-weight:700;padding:1px 8px
         <small>الفائقة ترسم بدقة الشاشة الكاملة. اختر المتوسطة للأجهزة الضعيفة.</small></div>
       <div class="set"><h3>أزرار اللمس على الشاشة</h3>
         <div class="seg" data-key="touch"><button data-v="auto">تلقائي</button><button data-v="on">إظهار</button><button data-v="off">إخفاء</button></div>
-        <small>للأجهزة اللوحية والجوال.</small></div>
+        <small>للأجهزة اللوحية والجوال. لمس أي مكان في الشاشة يحرك البطل حتى لو أخفيت الأزرار.</small></div>
     </div>
     <p class="note">للمعلم: لا توجد خسارة أو وقت محدد في اللعبة. عند لمس حرف خاطئ تظهر رسالة لطيفة ويكمل الطالب. السهم الذهبي فوق البطل يدل دائمًا على أقرب حرف. التقدم والنجوم تُحفظ على هذا الجهاز.</p>
   </div>
@@ -413,9 +466,9 @@ kbd{display:inline-block;font-family:var(--body);font-weight:700;padding:1px 8px
     <div class="tbl-wrap"><table>
       <thead><tr><th>الحركة</th><th>يد بلايستيشن</th><th>لوحة المفاتيح</th><th>الشاشة اللمسية</th></tr></thead>
       <tbody>
-        <tr><td>الالتفاف يمينًا ويسارًا</td><td>العصا اليسرى أو الأسهم</td><td><kbd>←</kbd> <kbd>→</kbd> أو <kbd>A</kbd> <kbd>D</kbd></td><td>عصا التحكم</td></tr>
-        <tr><td>التقدم / الصعود في الطيران والسباحة</td><td>العصا للأعلى أو <kbd>R2</kbd></td><td><kbd>↑</kbd> أو <kbd>W</kbd></td><td>العصا للأعلى</td></tr>
-        <tr><td>الرجوع / النزول</td><td>العصا للأسفل أو <kbd>L2</kbd></td><td><kbd>↓</kbd> أو <kbd>S</kbd></td><td>العصا للأسفل</td></tr>
+        <tr><td>الالتفاف يمينًا ويسارًا</td><td>العصا اليسرى أو الأسهم</td><td><kbd>←</kbd> <kbd>→</kbd> أو <kbd>A</kbd> <kbd>D</kbd></td><td>ضع إصبعك يمين البطل أو يساره، أو استخدم عصا التحكم</td></tr>
+        <tr><td>التقدم / الصعود في الطيران والسباحة</td><td>العصا للأعلى أو <kbd>R2</kbd></td><td><kbd>↑</kbd> أو <kbd>W</kbd></td><td>ضع إصبعك فوق البطل</td></tr>
+        <tr><td>الرجوع / النزول</td><td>العصا للأسفل أو <kbd>L2</kbd></td><td><kbd>↓</kbd> أو <kbd>S</kbd></td><td>ضع إصبعك تحت البطل</td></tr>
         <tr><td><div class="cell"><i class="ps mini" data-b="x"></i>قفز الحيوان · انطلاق السيارة · تسريع الطائرة</div></td><td>زر إكس ✕</td><td><kbd>Space</kbd></td><td>زر ✕</td></tr>
         <tr><td><div class="cell"><i class="ps mini" data-b="o"></i>تيربو (سرعة إضافية)</div></td><td>زر الدائرة ○</td><td><kbd>Shift</kbd></td><td>زر ○</td></tr>
         <tr><td><div class="cell"><i class="ps mini" data-b="sq"></i>صوت البطل (زئير، بوق…)</div></td><td>زر المربع □</td><td><kbd>E</kbd></td><td>زر □</td></tr>
@@ -481,6 +534,7 @@ kbd{display:inline-block;font-family:var(--body);font-weight:700;padding:1px 8px
   <div class="pop panel" id="pop" hidden></div>
 </div>
 
+<div id="finger" hidden></div>
 <div id="touch" hidden>
   <div id="stick"><div id="knob"></div></div>
   <div class="face">
@@ -1381,7 +1435,7 @@ addEventListener('gamepadconnected',e=>{ padIdx=e.gamepad.index; const n=/dualse
 addEventListener('gamepaddisconnected',()=>{ padIdx=null; padStatus(false); toast('انفصلت يد التحكم'); });
 function padStatus(on,n){ const el=$('#padStatus'); el.classList.toggle('on',on); el.textContent=on?`🎮 ${n} جاهزة — استخدم الأسهم و ✕ للاختيار`:'🎮 وصّل يد بلايستيشن ٤ أو ٥ (USB أو بلوتوث) واضغط أي زر'; }
 function getPad(){ let pads=[]; try{ pads=navigator.getGamepads?navigator.getGamepads():[]; }catch(e){} if(padIdx!=null&&pads[padIdx]) return pads[padIdx]; for(const p of pads) if(p&&p.connected){ padIdx=p.index; padStatus(true,'يد التحكم'); return p; } return null; }
-function readInput(){ let sx=0,sy=0; if(keys.ArrowLeft||keys.KeyA) sx-=1; if(keys.ArrowRight||keys.KeyD) sx+=1; if(keys.ArrowUp||keys.KeyW) sy+=1; if(keys.ArrowDown||keys.KeyS) sy-=1; sx+=touch.x; sy+=touch.y;
+function readInput(){ let sx=0,sy=0; if(keys.ArrowLeft||keys.KeyA) sx-=1; if(keys.ArrowRight||keys.KeyD) sx+=1; if(keys.ArrowUp||keys.KeyW) sy+=1; if(keys.ArrowDown||keys.KeyS) sy-=1; fingerSteer(); sx+=touch.x+finger.x; sy+=touch.y+finger.y;
  let a=keys.Space||touch.a, b=keys.ShiftLeft||keys.ShiftRight||keys.KeyK||touch.b, c=keys.KeyE||keys.KeyJ||touch.c, d=keys.KeyQ||keys.KeyH||touch.d, l2=0, r2=0, st=false;
  const gp=getPad(); if(gp){ const ax=gp.axes[0]||0, ay=gp.axes[1]||0; if(Math.abs(ax)>.18) sx+=ax; if(Math.abs(ay)>.18) sy-=ay; const bt=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed), val=i=>gp.buttons[i]?gp.buttons[i].value:0; if(bt(12)) sy+=1; if(bt(13)) sy-=1; if(bt(14)) sx-=1; if(bt(15)) sx+=1; a=a||bt(0); b=b||bt(1); c=c||bt(2); d=d||bt(3); l2=val(6); r2=val(7); st=bt(9); if(gp.buttons.some(x=>x&&x.pressed)){ AudioSys.init(); AudioSys.resume(); } }
  const I={x:clamp(sx,-1,1),y:clamp(sy,-1,1),a,b,c,d,l2,r2,st,pad:!!gp};
@@ -1389,6 +1443,22 @@ function readInput(){ let sx=0,sy=0; if(keys.ArrowLeft||keys.KeyA) sx-=1; if(key
 function rumble(ms,s,w){ if(S.calm) {s*=.4;w*=.4;} try{ const gp=getPad(); if(gp&&gp.vibrationActuator) gp.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s,weakMagnitude:w}).catch(()=>{}); }catch(e){} }
 
 // touch controls
+// the whole screen steers: the hero goes towards the finger, measured from where the hero is drawn
+const finger={id:null,px:0,py:0,x:0,y:0}, fingV=new THREE.Vector3();
+function fingerOff(){ finger.id=null; finger.x=finger.y=0; $('#finger').hidden=true; }
+function fingerSteer(){ if(finger.id===null) return; if(state!=='play'||!W||!hero){ fingerOff(); return; }
+ const w=innerWidth, h=innerHeight, m=Math.min(w,h), fly=W.type==='air'||W.type==='sea'; (fly?heroCenter(fingV):fingV.copy(PL.pos)).project(camera); // walkers: measured from the feet, so a far letter behind the head still means "go"
+ const ox=clamp((fingV.x+1)/2*w,w*.3,w*.7)||w/2, oy=clamp((1-fingV.y)/2*h,h*.35,fly?h*.7:h*.8)||h/2;
+ const dx=finger.px-ox, dy=oy-finger.py, ax=Math.abs(dx), ay=Math.abs(dy), near=m*.05, part=(a,r)=>{ const t=Math.min(1,Math.max(0,a-near)/r); return t*(.45+.55*t); };
+ finger.x=Math.sign(dx)*part(ax,m*.5);
+ if(fly) finger.y=Math.sign(dy)*part(ay,m*.32);
+ else finger.y=dy<-m*.09&&ax<ay*1.6?-1:dy>near?1:.7;    // below the feet: go back; above: go; beside: go and turn
+}
+function initFinger(){ const el=$('#finger'), put=e=>{ finger.px=e.clientX; finger.py=e.clientY; el.style.transform=`translate(${e.clientX}px,${e.clientY}px)`; };
+ addEventListener('pointerdown',e=>{ if(state!=='play'||e.button>0||(e.target.closest&&e.target.closest('button,#stick,.face'))) return; finger.id=e.pointerId; put(e); el.hidden=false; try{ $('#gl').setPointerCapture(e.pointerId); }catch(_){} });
+ addEventListener('pointermove',e=>{ if(e.pointerId===finger.id) put(e); });
+ const up=e=>{ if(e.pointerId===finger.id) fingerOff(); }; addEventListener('pointerup',up); addEventListener('pointercancel',up); addEventListener('blur',fingerOff);
+ addEventListener('contextmenu',e=>{ if(state==='play') e.preventDefault(); }); }
 function initTouch(){ const stick=$('#stick'), knob=$('#knob'); let sid=null; const mv=e=>{ const r=stick.getBoundingClientRect(), R=r.width/2; let dx=(e.clientX-r.left-R)/R, dy=(e.clientY-r.top-R)/R; const l=Math.hypot(dx,dy); if(l>1){dx/=l;dy/=l;} touch.x=dx; touch.y=-dy; knob.style.transform=`translate(${dx*R*.6}px,${dy*R*.6}px)`; };
  stick.addEventListener('pointerdown',e=>{ sid=e.pointerId; try{stick.setPointerCapture(sid);}catch(_){} mv(e); }); stick.addEventListener('pointermove',e=>{ if(e.pointerId===sid) mv(e); }); const up=e=>{ if(e.pointerId!==sid) return; sid=null; touch.x=touch.y=0; knob.style.transform=''; }; stick.addEventListener('pointerup',up); stick.addEventListener('pointercancel',up);
  $$('.face button').forEach(bn=>{ const k=bn.dataset.t; bn.innerHTML=PS[{a:'x',b:'o',c:'sq',d:'tri'}[k]]; const on=e=>{ e.preventDefault(); touch[k]=true; bn.classList.add('down'); }, off=()=>{ touch[k]=false; bn.classList.remove('down'); }; bn.addEventListener('pointerdown',on); bn.addEventListener('pointerup',off); bn.addEventListener('pointerleave',off); bn.addEventListener('pointercancel',off); }); }
@@ -1400,7 +1470,7 @@ function updTouchVis(){ $('#touch').hidden=!(state==='play'&&(S.touch==='on'||(S
 PS={x:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="#7fb2ff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>',o:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.3" fill="none" stroke="#ff6f7d" stroke-width="2.6"/></svg>',tri:'<svg viewBox="0 0 24 24"><path d="M12 5.2l7 12.1H5z" fill="none" stroke="#3fe0a2" stroke-width="2.4" stroke-linejoin="round"/></svg>',sq:'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1" fill="none" stroke="#ff8fe4" stroke-width="2.4"/></svg>'};
 $$('i.ps[data-b]').forEach(el=>el.innerHTML=PS[el.dataset.b]);
 const SCREENS=['loading','menu','levels','settings','help','intro','pause','end'];
-function show(id){ SCREENS.forEach(s=>$('#'+s).hidden=s!==id); $('#hud').hidden=!(id==='play'||id==='pause'); state=id; updTouchVis(); const sc=$('#'+id); if(sc&&!sc.hidden){ const f=id==='levels'?$(`.lvl[data-i="${cur}"]`):sc.querySelector('.btn.primary,.btn,button'); if(f) setTimeout(()=>{ try{f.focus({preventScroll:id!=='levels'});}catch(e){} },30); } }
+function show(id){ SCREENS.forEach(s=>$('#'+s).hidden=s!==id); $('#hud').hidden=!(id==='play'||id==='pause'); state=id; document.body.classList.toggle('playing',id==='play'); if(id!=='play') fingerOff(); updTouchVis(); const sc=$('#'+id); if(sc&&!sc.hidden){ const f=id==='levels'?$(`.lvl[data-i="${cur}"]`):sc.querySelector('.btn.primary,.btn,button'); if(f) setTimeout(()=>{ try{f.focus({preventScroll:id!=='levels'});}catch(e){} },30); } }
 function visibleButtons(){ const sc=$('#'+state); if(!sc||sc.hidden) return []; return [...sc.querySelectorAll('button')].filter(b=>b.offsetParent!==null); }
 function moveFocus(dx,dy){ const bs=visibleButtons(); if(!bs.length) return; const a=document.activeElement; if(!bs.includes(a)){ bs[0].focus(); return; } const r=a.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2; let best=null,bd=1e9; for(const b of bs){ if(b===a) continue; const q=b.getBoundingClientRect(), x=q.left+q.width/2-cx, y=q.top+q.height/2-cy; const pr=dx?x*dx:y*dy, sec=dx?Math.abs(y):Math.abs(x); if(pr<=4) continue; const sc=pr+sec*2.2; if(sc<bd){bd=sc;best=b;} } if(best){ best.focus(); best.scrollIntoView({block:'nearest'}); AudioSys.play('click'); } }
 function back(){ if(state==='levels'||state==='settings'||state==='help') show('menu'); else if(state==='intro') openLevels(); else if(state==='pause') resume(); else if(state==='end') show('menu'); }
@@ -1411,18 +1481,18 @@ function openLevels(){ buildLevelGrid(); show('levels'); }
 function syncSettingsUI(){ $$('.seg').forEach(sg=>{ const k=sg.dataset.key; sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v)===String(S[k]))); }); $('#bMute').textContent=S.sound?'🔊':'🔇'; }
 $$('.seg').forEach(sg=>sg.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const k=sg.dataset.key; let v=b.dataset.v; if(v==='true') v=true; else if(v==='false') v=false; else if(k==='count') v=+v; S[k]=v; store.set('settings',S); syncSettingsUI(); AudioSys.play('click'); if(k==='quality') applyQuality(); }));
 function legendFor(){ const t=W.type, veh=HZ.veh; const L=[]; const sp=(b,txt)=>`<span><i class="ps mini" data-b="${b}">${PS[b]}</i>${txt}</span>`;
- L.push(`<span>⬅️ ➡️ للالتفاف</span>`);
+ L.push(`<span>👆 المس الشاشة ليذهب البطل إلى إصبعك</span>`,`<span>⬅️ ➡️ للالتفاف</span>`);
  if(t==='air'||t==='sea') L.push(`<span>⬆️ ⬇️ للصعود والنزول</span>`,sp('x','أسرع')); else if(veh) L.push(`<span>⬆️ أو R2 للتقدم</span>`,sp('x','انطلق')); else L.push(`<span>⬆️ للتقدم</span>`,sp('x','اقفز'));
  L.push(sp('o','تيربو'),sp('sq','صوت البطل'),sp('tri','اسمع الحرف')); return L.join(''); }
 function openIntro(i){ loadLevel(i); $('#iKick').textContent=`المستوى ${AR(i+1)} من ${AR(28)}`; $('#iLetter').textContent=LV.l; $('#iTitle').textContent=LV.title; $('#iGoal').textContent=LV.goal; $('#iLegend').innerHTML=legendFor(); show('intro'); setTimeout(()=>Speech.say('حرف '+LN[LV.l]+'. '+LV.goal),250); }
-function startPlay(){ show('play'); AudioSys.init(); AudioSys.resume(); const e=ENGINE[LV.hero]; if(e) AudioSys.engineStart(e[0],e[1]); hint(W.type==='air'||W.type==='sea'?'اتبع السهم الذهبي ✨ واستخدم الأسهم للصعود والنزول':'اتبع السهم الذهبي ✨ لتجد حرف '+LV.l,5); Speech.say('ابحث عن حرف '+LN[LV.l]); }
+function startPlay(){ show('play'); AudioSys.init(); AudioSys.resume(); const e=ENGINE[LV.hero]; if(e) AudioSys.engineStart(e[0],e[1]); hint(W.type==='air'||W.type==='sea'?'اتبع السهم الذهبي ✨ وضع إصبعك حيث تريد أن يذهب البطل':'ضع إصبعك حيث تريد أن يذهب البطل ✨ وابحث عن حرف '+LV.l,5); Speech.say('ابحث عن حرف '+LN[LV.l]); }
 function pauseGame(){ if(state!=='play') return; AudioSys.engineSet(0,false); show('pause'); }
 function resume(){ if(state!=='pause') return; show('play'); }
 function hint(t,sec){ const h=$('#hint'); h.textContent=t; h.style.opacity=1; hintT=sec||3; }
 function updHUD(){ $('#hLetter').textContent=LV.l; $('#hCount').textContent=AR(collected); $('#hTotal').textContent=AR(total); $('#hDots').innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<collected?'on':''}"></i>`).join(''); }
 function popup(html,bad){ const p=$('#pop'); p.innerHTML=html; p.classList.toggle('bad',!!bad); p.hidden=false; p.style.animation='none'; void p.offsetWidth; p.style.animation=''; popT=bad?2.2:1.9; }
 function finishLevel(){ const st=wrongs<=1?3:wrongs<=3?2:1; progress[cur]=Math.max(progress[cur]||0,st); store.set('progress',progress); AudioSys.engineStop(); AudioSys.play('win'); rumble(500,.6,.8);
- const last=cur===LEVELS.length-1; $('#eKick').textContent=`حرف ${LN[LV.l]} · المستوى ${AR(cur+1)}`; $('#eTitle').textContent=last?'أكملت كل الحروف من الألف إلى الياء! 🏆':pick(['أحسنت!','رائع جدًا!','بطل الحروف!','ممتاز!']); $('#eStars').innerHTML=starsHTML(st); $('#eMsg').textContent=`جمعت ${AR(total)} من حرف ${LV.l}. هذه كلمات فيها حرف ${LV.l}:`; $('#eWords').innerHTML=LV.words.map(w=>`<span class="wchip">${w[1]} ${hiHTML(w[0],LV.l)}</span>`).join(''); $('#eNext').hidden=last; show('end'); Speech.say('أحسنت! '+LV.words.map(w=>w[0]).join('، '));
+ const last=cur===LEVELS.length-1; $('#eKick').textContent=`حرف ${LN[LV.l]} · المستوى ${AR(cur+1)}`; const ce=Cheer.end(); $('#eTitle').textContent=last?'أكملت كل الحروف من الألف إلى الياء! 🏆':ce.show+'! '+ce.em; $('#eStars').innerHTML=starsHTML(st); $('#eMsg').textContent=`جمعت ${AR(total)} من حرف ${LV.l}. هذه كلمات فيها حرف ${LV.l}:`; $('#eWords').innerHTML=LV.words.map(w=>`<span class="wchip">${w[1]} ${hiHTML(w[0],LV.l)}</span>`).join(''); $('#eNext').hidden=last; show('end'); Speech.say(ce.say+'! '+LV.words.map(w=>w[0]).join('، '));
  for(let i=0;i<(S.calm?2:6);i++) setTimeout(()=>{ if(W) burst(V1.copy(PL.pos).add(new THREE.Vector3(rand(-4,4),rand(2,6),rand(-4,4))),Math.random()*360,60); },i*220); }
 
 document.addEventListener('click',e=>{ const lv=e.target.closest('.lvl'); if(lv){ AudioSys.init(); AudioSys.play('click'); openIntro(+lv.dataset.i); return; } const b=e.target.closest('[data-act]'); if(!b) return; AudioSys.init(); AudioSys.resume(); const a=b.dataset.act; if(a!=='mute') AudioSys.play('click');
@@ -1481,7 +1551,7 @@ function updateItems(dt,t,passive){ let near=null, nd=1e9; heroCenter(HC); const
 function hit(it){ it.alive=false; fx.push({g:it.g,t:0,kind:'pop'}); if(it.beam) it.beam.visible=false;
  if(it.k==='t'){ collected++; burst(it.g.position,null,S.calm?25:55); AudioSys.play('collect'); rumble(180,.3,.7); updHUD();
   const w=it.word?[it.txt,it.em]:LV.words[popIdx++%LV.words.length];
-  popup(`<div class="pe">${w[1]}</div><div><div class="pw">${it.word?hiHTML(w[0],LV.l):`<span class="hl">${it.txt}</span> · ${hiHTML(w[0],LV.l)}`}</div><div class="ps2">${pick(['أحسنت!','رائع!','ممتاز!','برافو!'])} حرف ${LV.l} في كلمة ${w[0]}</div></div>`);
+  popup(`<div class="pe">${w[1]}</div><div><div class="pw">${it.word?hiHTML(w[0],LV.l):`<span class="hl">${it.txt}</span> · ${hiHTML(w[0],LV.l)}`}</div><div class="ps2">${Cheer.next(1).show}! حرف ${LV.l} في كلمة ${w[0]}</div></div>`);
   Speech.say(it.word?w[0]:LN[LV.l]+'، '+w[0]);
   if(collected>=total) endTimer=1.4; }
  else { wrongs++; AudioSys.play('wrong'); rumble(120,.15,.1); popup(`<div class="pe">🙂</div><div><div class="pw">${it.word?it.txt:it.txt}</div><div class="ps2">${it.word?'هذه الكلمة ليس فيها حرف '+LV.l:'هذا حرف '+(LN[it.txt]||it.txt)+'، ابحث عن حرف '+LV.l}</div></div>`,true); Speech.say(it.word?'ليس فيها حرف '+LN[LV.l]:'هذا '+(LN[it.txt]||'')+'. ابحث عن '+LN[LV.l]); } }
@@ -1513,7 +1583,7 @@ function frame(){ requestAnimationFrame(frame); const dt=Math.min(clock.getDelta
  renderer.render(scene,camera); }
 
 /* ---------------- boot ---------------- */
-async function boot(){ initTouch(); if(window.parent!==window&&/[?&]v=/.test(location.search)) $('#platformBtn').hidden=false; applyQuality(); syncSettingsUI(); Speech.init(); $('#hint').style.opacity=0;
+async function boot(){ initTouch(); initFinger(); if(window.parent!==window&&/[?&]v=/.test(location.search)) $('#platformBtn').hidden=false; applyQuality(); syncSettingsUI(); Speech.init(); $('#hint').style.opacity=0;
  try{ await Promise.race([Promise.all([document.fonts.load('800 100px "Baloo Bhaijaan 2"','أبتثجحخ'),document.fonts.load('100px Lalezar','أبت')]),new Promise(r=>setTimeout(r,3000))]); }catch(e){}
  const last=clamp(store.get('last',0),0,LEVELS.length-1); loadLevel(last); $('#playLbl').textContent=Object.keys(progress).length?'أكمل اللعب':'ابدأ اللعب'; show('menu'); requestAnimationFrame(frame); }
 boot();
